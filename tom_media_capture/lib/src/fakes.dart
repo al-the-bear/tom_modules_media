@@ -28,6 +28,7 @@ class FakeRecordingSession implements AudioRecordingSession {
 
   final StreamController<AudioLevel> _levels = StreamController.broadcast();
   final StreamController<AudioChunk> _samples = StreamController.broadcast();
+  final Completer<RecordingEnd> _ended = Completer<RecordingEnd>();
 
   /// The calls made, in order: `pause`, `resume`, `stop`, `cancel`.
   final List<String> calls = [];
@@ -53,6 +54,13 @@ class FakeRecordingSession implements AudioRecordingSession {
   /// A chunk of raw samples as the microphone would deliver it.
   void emitSamples(AudioChunk chunk) => _samples.add(chunk);
 
+  /// Ends the session as the system would: [stop] then gives [recording].
+  Future<void> endBySystem(RecordingEndReason reason, [String? message]) =>
+      _close(RecordingEnd(reason, message));
+
+  @override
+  Future<RecordingEnd> get ended => _ended.future;
+
   void _mustBeOpen() {
     if (state == RecordingState.stopped) {
       throw const MediaFailed('The recording has ended.');
@@ -76,17 +84,24 @@ class FakeRecordingSession implements AudioRecordingSession {
     state = RecordingState.recording;
   }
 
-  Future<void> _close() async {
+  Future<void> _close(RecordingEnd end) async {
     state = RecordingState.stopped;
+    if (!_ended.isCompleted) {
+      _ended.complete(end);
+    }
     await _levels.close();
     await _samples.close();
   }
 
   @override
   Future<MediaRecording> stop() async {
+    if (_ended.isCompleted && (await _ended.future).bySystem) {
+      calls.add('stop');
+      return recording;
+    }
     _mustBeOpen();
     calls.add('stop');
-    await _close();
+    await _close(const RecordingEnd(RecordingEndReason.stopped));
     return recording;
   }
 
@@ -96,7 +111,7 @@ class FakeRecordingSession implements AudioRecordingSession {
       return;
     }
     calls.add('cancel');
-    await _close();
+    await _close(const RecordingEnd(RecordingEndReason.cancelled));
   }
 }
 

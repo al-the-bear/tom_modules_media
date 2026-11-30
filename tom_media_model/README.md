@@ -42,6 +42,11 @@ implementations produce and consume them; `tom_media_ui` draws them.
 - **JSON.** Every value has `toJson` and a `fromJson` that reads it back
   equal and names the key that is wrong. Durations are whole milliseconds,
   binary data is base64.
+- **What a file is.** `readMediaHeader` reads a header back — WAV, MP4 and
+  M4A, FLAC, Ogg Opus; WebM named — and says the container, codecs,
+  duration, sound and picture size: a recorder reports what it recorded,
+  not what it asked for. Bytes come from memory, or from a file through
+  `package:tom_media_model/io.dart`.
 - **Cancellation and progress.** `TomCancellationToken` (from `tom_basics`,
   exported here) and `MediaProgress`.
 

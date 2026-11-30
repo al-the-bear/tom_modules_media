@@ -203,6 +203,36 @@ void main() {
       expect(session.pause, throwsA(isA<MediaUnavailable>()));
     });
 
+    test('a session says how it ended', () async {
+      final recorder = FakeAudioRecorder();
+      final stopped = await recorder.start(const AudioRecordingSettings());
+      await stopped.stop();
+      expect(
+        await stopped.ended,
+        const RecordingEnd(RecordingEndReason.stopped),
+      );
+      expect((await stopped.ended).bySystem, isFalse);
+
+      final cancelled = await recorder.start(const AudioRecordingSettings());
+      await cancelled.cancel();
+      expect((await cancelled.ended).reason, RecordingEndReason.cancelled);
+    });
+
+    test('a session the system ended still gives what was recorded', () async {
+      final recorder = FakeAudioRecorder();
+      final session = await recorder.start(const AudioRecordingSettings());
+      await (session as FakeRecordingSession).endBySystem(
+        RecordingEndReason.interrupted,
+        'A call came in.',
+      );
+      final end = await session.ended;
+      expect(end.bySystem, isTrue);
+      expect(end.toString(), 'interrupted: A call came in.');
+      expect(session.state, RecordingState.stopped);
+      expect((await session.stop()).mimeType, 'audio/mp4');
+      expect(session.pause, throwsA(isA<MediaFailed>()));
+    });
+
     test('dispose cancels an open session, whose streams end', () async {
       final recorder = FakeAudioRecorder();
       final session = await recorder.start(const AudioRecordingSettings());

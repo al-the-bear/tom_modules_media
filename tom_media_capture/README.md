@@ -26,7 +26,9 @@ no camera plugin. The repository's README says which packages exist.
   second, can pause and resume where the platform can, and ends with
   `stop()`, which gives a `MediaRecording` that says what was recorded, or
   with `cancel()`. An audio session also streams the raw samples, for a live
-  transcript or analysis.
+  transcript or analysis. `ended` says how a session ended, and whether the
+  system ended it (a call, a lost device, a withdrawn permission); `stop()`
+  then still gives what was recorded.
 - **Typed refusals.** A start that cannot happen throws a `MediaException`:
   permission refused, no device, a format this platform does not record,
   unavailable.

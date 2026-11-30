@@ -1,0 +1,50 @@
+# The media widgets
+
+The widgets take `tom_media_model`'s values and callbacks; they never call a
+recorder. An application keeps the state (the session, the level, the
+devices) and rebuilds them.
+
+## MediaLevelMeter
+
+Shows an `AudioLevel` as a bar: `level.meter(range: range)` of the way
+filled. The colour says how loud: green below `warnDbfs` (−12), amber from
+there, red from `clipDbfs` (−3), where sound is about to distort. A null
+level (not recording) shows an empty, grey bar. `axis: Axis.vertical` stands
+it upright; `thickness` is its height or width. A screen reader hears
+`semanticsLabel` and the level in decibels.
+
+Fed from a session:
+
+```dart
+session.levels.listen((level) => setState(() => this.level = level));
+...
+MediaLevelMeter(level: level)
+```
+
+## MediaRecordButton
+
+| State | Shows |
+| --- | --- |
+| `idle` | a red Record button (`onRecord`) |
+| `starting` | a waiting button (a camera's first start takes seconds) |
+| `recording` | Stop (`onStop`), and Pause beside it when `onPause` is given |
+| `paused` | Stop, and Resume (`onResume`) |
+| `stopping` | a waiting button while the recording is saved |
+| `unavailable` | an inactive button and `unavailableReason` beside it |
+
+With `elapsed` the time recorded is shown while recording, `m:ss`, from an
+hour `h:mm:ss` (`MediaRecordButton.formatElapsed`). Leave `onPause` out
+where the recorder cannot pause (`capabilities().pause` is false). The
+words come from `MediaRecordButtonLabels`.
+
+## MediaDevicePicker
+
+A drop-down of `devices` with `defaultLabel` first, which stands for the
+system's default and gives null. `enabled: false` while recording. A
+selected device no longer in the list is shown as the default; with no
+device at all the field says `emptyLabel`.
+
+## Texts
+
+Every text the widgets show is a parameter with an English default, so an
+application passes its own words.

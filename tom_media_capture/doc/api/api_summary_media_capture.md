@@ -28,6 +28,8 @@ MediaRecorder (interface)
 
 RecordingSession (interface)
 └── AudioRecordingSession (interface)   ← FakeRecordingSession
+
+RecordingEnd
 ```
 
 ## Classes
@@ -70,12 +72,13 @@ A recording in progress.
 | `state` | `RecordingState` | Recording, paused or stopped. |
 | `elapsed` | `Duration` | The time recorded, pauses left out. |
 | `levels` | `Stream<AudioLevel>` | The level about ten times a second; ends with the session. |
+| `ended` | `Future<RecordingEnd>` | Completes when the session has ended: by `stop` or `cancel`, or by the system. |
 
 | Method | Returns | Description |
 | --- | --- | --- |
 | `pause` | `Future<void>` | Holds the recording. |
 | `resume` | `Future<void>` | Goes on. |
-| `stop` | `Future<MediaRecording>` | Ends the recording and gives it. |
+| `stop` | `Future<MediaRecording>` | Ends the recording and gives it; after a system end, what was kept. |
 | `cancel` | `Future<void>` | Ends the recording and deletes it. |
 
 ### AudioRecordingSession
@@ -85,6 +88,20 @@ An audio recording in progress. Implements `RecordingSession`.
 | Property | Type | Description |
 | --- | --- | --- |
 | `samples` | `Stream<AudioChunk>` | The raw samples while recording, in the device's format. |
+
+### RecordingEnd
+
+How a session ended, and in words why when the system ended it.
+
+| Constructor | Description |
+| --- | --- |
+| `RecordingEnd` | `reason` and an optional `message`. |
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `reason` | `RecordingEndReason` | Why the session ended. |
+| `message` | `String?` | The platform's own words. |
+| `bySystem` | `bool` | Whether the session ended without the application asking. |
 
 ### AudioRecorderCapabilities
 
@@ -147,7 +164,18 @@ What a video recorder offers here. Extends `MediaCapability`.
 | --- | --- |
 | `recording` | Recording. |
 | `paused` | Held. |
-| `stopped` | Ended by `stop` or `cancel`. |
+| `stopped` | Ended by `stop` or `cancel`, or by the system. |
+
+### RecordingEndReason
+
+| Value | Description |
+| --- | --- |
+| `stopped` | `stop` was called. |
+| `cancelled` | `cancel` was called; nothing was kept. |
+| `interrupted` | The system took the device: a call, another program, the background. |
+| `deviceLost` | The device went away and no other took its place. |
+| `permissionRevoked` | The permission was withdrawn while recording. |
+| `failed` | The platform failed. |
 
 ## Testing
 
@@ -170,11 +198,13 @@ A session a test drives. Implements `AudioRecordingSession`.
 | `elapsed` | `Duration` | Follows the last level emitted. |
 | `levels` | `Stream<AudioLevel>` | What `emitLevel` feeds. |
 | `samples` | `Stream<AudioChunk>` | What `emitSamples` feeds. |
+| `ended` | `Future<RecordingEnd>` | How the session ended. |
 
 | Method | Returns | Description |
 | --- | --- | --- |
 | `emitLevel` | `void` | A level as the microphone would report it. |
 | `emitSamples` | `void` | A chunk as the microphone would deliver it. |
+| `endBySystem` | `Future<void>` | Ends the session as the system would; `stop` then gives `recording`. |
 | `pause` | `Future<void>` | As the interface. |
 | `resume` | `Future<void>` | As the interface. |
 | `stop` | `Future<MediaRecording>` | As the interface. |

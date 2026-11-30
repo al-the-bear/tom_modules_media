@@ -40,8 +40,8 @@ repository; the others are designed and not yet written.
 | [`tom_media_model`](tom_media_model/) | plain Dart | The shared values: media sources, audio formats and sample chunks, frames, recordings, transcripts (text, SRT, WebVTT, speakers), analysis results, capabilities, typed errors; JSON for every value. | present |
 | `tom_media_model_store` | plain Dart | Fetching, verifying, caching and listing model files, with their licences and attributions. | planned |
 | [`tom_media_capture`](tom_media_capture/) | plain Dart, API | The recorder interfaces for audio and video, capabilities, sessions, permission states. | present |
-| `tom_media_capture_record` | Flutter, implementation | Audio recording over `record`; a WAV writer. | planned |
-| `tom_media_capture_camera` | Flutter, implementation | Video with sound over `camera` and `camera_desktop`; the camera preview. | planned |
+| [`tom_media_capture_record`](tom_media_capture_record/) | Flutter, implementation | Audio recording over `record`; a WAV writer. | present |
+| [`tom_media_capture_camera`](tom_media_capture_camera/) | Flutter, implementation | Video with sound over `camera` and `camera_desktop`; the camera preview. | present |
 | [`tom_media_extract`](tom_media_extract/) | plain Dart, API | The extractor interface: a file's facts, sound as chunks or a file, frames, thumbnail strips. | present |
 | `tom_media_extract_platform` | Flutter plugin, implementation | Native code over each platform's decoders; Web Audio and WebCodecs in the browser. | planned |
 | [`tom_media_transcribe`](tom_media_transcribe/) | plain Dart, API | The transcriber interface and the description of an engine (languages, word times, where the sound goes). | present |
@@ -52,7 +52,7 @@ repository; the others are designed and not yet written.
 | `tom_media_analysis_dart` | plain Dart, implementation | Levels, EBU R128 loudness, waveform, spectrogram over `fftea`. | planned |
 | `tom_media_analysis_sherpa` | Flutter, implementation | Speech stretches, who speaks when, sound events, over sherpa-onnx. | planned |
 | `tom_media_sherpa` | Flutter, shared by the two sherpa implementations | Starting the engine, running it off the UI thread, the voice activity detector. | planned |
-| `tom_media_ui` | Flutter | Widgets over `tom_media_model` alone: level meter, record button, device picker, waveform, spectrogram, transcript view. | planned |
+| [`tom_media_ui`](tom_media_ui/) | Flutter | Widgets over `tom_media_model` alone: level meter, record button, device picker (present); waveform, spectrogram, transcript view (planned). | present |
 
 Each package has its own README, changelog, guide (`doc/`), API summary
 (`doc/api/`) and example. Inside the workspace they are taken by path.

@@ -9,6 +9,56 @@ import 'permission.dart';
 /// Where a recording session stands.
 enum RecordingState { recording, paused, stopped }
 
+/// Why a recording session ended.
+enum RecordingEndReason {
+  /// [RecordingSession.stop] was called.
+  stopped,
+
+  /// [RecordingSession.cancel] was called; nothing was kept.
+  cancelled,
+
+  /// The system took the device: a call, another program, the application
+  /// sent to the background.
+  interrupted,
+
+  /// The device went away (unplugged, switched off) and no other took its
+  /// place.
+  deviceLost,
+
+  /// The permission to record was withdrawn while recording.
+  permissionRevoked,
+
+  /// The platform failed.
+  failed,
+}
+
+/// How a recording session ended, and in words why when it was not the
+/// application's own [RecordingSession.stop] or [RecordingSession.cancel].
+final class RecordingEnd {
+  const RecordingEnd(this.reason, [this.message]);
+
+  final RecordingEndReason reason;
+
+  /// The platform's own words, where it gave any.
+  final String? message;
+
+  /// Whether the session ended without the application asking.
+  bool get bySystem =>
+      reason != RecordingEndReason.stopped &&
+      reason != RecordingEndReason.cancelled;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RecordingEnd && other.reason == reason && other.message == message;
+
+  @override
+  int get hashCode => Object.hash(reason, message);
+
+  @override
+  String toString() =>
+      message == null ? reason.name : '${reason.name}: $message';
+}
+
 /// A recording in progress. It ends with [stop], which gives the recording,
 /// or with [cancel], which throws it away.
 abstract interface class RecordingSession {
@@ -29,7 +79,14 @@ abstract interface class RecordingSession {
   /// Goes on after [pause].
   Future<void> resume();
 
-  /// Ends the recording and gives it, with its format as recorded.
+  /// Completes once the session has ended: by [stop] or [cancel], or by the
+  /// system (an interruption, a lost device, a withdrawn permission). After a
+  /// system end [stop] still gives what was recorded up to then.
+  Future<RecordingEnd> get ended;
+
+  /// Ends the recording and gives it, with its format as recorded. After the
+  /// system ended the session it gives what was kept, or throws a
+  /// [MediaFailed] when nothing was.
   Future<MediaRecording> stop();
 
   /// Ends the recording and deletes what was recorded.

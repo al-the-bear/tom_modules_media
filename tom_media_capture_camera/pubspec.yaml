@@ -1,0 +1,24 @@
+name: tom_media_capture_camera
+description: >-
+  Video recording with sound for the Tom media packages over the camera plugin, with camera_desktop on macOS, Windows and Linux: sizes named in pixels, a waiting state for the first camera start, the camera preview, and the recording as a file or, in the browser, a WebM blob. Implements tom_media_capture's video recorder.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=3.38.0"
+
+dependencies:
+  camera: ^0.12.2
+  camera_desktop: ^2.0.0
+  flutter:
+    sdk: flutter
+  tom_media_capture:
+    path: ../tom_media_capture
+  tom_media_model:
+    path: ../tom_media_model
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

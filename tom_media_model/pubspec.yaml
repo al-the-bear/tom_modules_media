@@ -4,7 +4,7 @@ description: >-
   and sample chunks, frames, recordings, transcripts with timed segments
   (text, SRT, WebVTT), audio analysis results, capabilities and typed errors,
   each with JSON. Plain Dart, for every platform.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/al-the-bear/tom_modules_media
 
 environment:

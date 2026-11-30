@@ -15,6 +15,7 @@ export 'src/capability.dart';
 export 'src/errors.dart';
 export 'src/frame.dart';
 export 'src/info.dart';
+export 'src/media_header.dart';
 export 'src/json.dart' show JsonMap, MediaJsonException;
 export 'src/progress.dart';
 export 'src/recording.dart';

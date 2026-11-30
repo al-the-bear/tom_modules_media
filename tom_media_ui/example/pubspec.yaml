@@ -1,0 +1,20 @@
+name: tom_media_ui_example
+description: "The tom_media_ui widgets fed by a simulated recording: a level meter, the record button through its states and the device picker."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tom_media_ui:
+    path: ..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

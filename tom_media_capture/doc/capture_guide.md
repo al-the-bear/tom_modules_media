@@ -55,6 +55,12 @@ default) with `notDetermined`; an implementation never waits for ever.
 | `pause()`, `resume()` | hold and go on; `MediaUnavailable` where the recorder cannot pause |
 | `stop()` | ends the recording and gives the `MediaRecording` with its format as recorded; a second call fails with `MediaFailed` |
 | `cancel()` | ends the recording and deletes what was recorded; safe to call twice |
+| `ended` | completes once the session has ended, with a `RecordingEnd`: `stopped` or `cancelled` when the application ended it, or `interrupted`, `deviceLost`, `permissionRevoked`, `failed` when the system did (`bySystem`), with the platform's words in `message` |
+
+The system may end a session: a call or another program takes the device,
+the device goes away, the permission is withdrawn. `stop()` then gives what
+was recorded up to that moment, or throws `MediaFailed` when nothing was
+kept; an application listens to `ended` to tell the user.
 
 A `MediaRecording` says what was recorded. The channel count is the
 device's, a browser records WebM, and a platform may choose another sample

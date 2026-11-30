@@ -1,0 +1,25 @@
+name: tom_media_capture_record_example
+description: "Records sound with tom_media_capture_record: a screen with device and format choice, a level meter and the record button, and a check that records every format and verifies what was recorded."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.6
+  tom_media_capture_record:
+    path: ..
+  tom_media_ui:
+    path: ../../tom_media_ui
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

@@ -97,6 +97,26 @@ longest, several turns of one speaker counted together; a segment that
 overlaps no turn keeps the speaker it had. Speakers are told apart, not
 identified: the labels are those of the analysis (`S1`, `S2`).
 
+## What a file is
+
+A platform records what its device has: a mono microphone records mono, a
+browser records WebM, a codec may pick another sample rate. A recorder
+therefore reads its result back with `readMediaHeader`, which takes a
+`MediaByteReader` and gives `MediaHeaderFacts`: the container, the codecs,
+the duration, the sound's rate and channels, the picture's size.
+
+| Container | What is read |
+| --- | --- |
+| WAV | format, channels, rate; the duration from the data's length (a writer that died before it wrote the length is read to the end of the file) |
+| MP4, M4A, MOV | the movie box, before or after the data: duration, the sound's codec, channels and rate, the picture's codec and display size |
+| FLAC | the stream information: rate, channels, duration |
+| Ogg | Opus's identification header and the last page's position: channels, rate, duration |
+| WebM, Matroska | named; nothing more is read |
+
+The default entry point reads bytes in memory (`MemoryMediaByteReader`);
+`package:tom_media_model/io.dart` adds `FileMediaByteReader`, which reads a
+file piece by piece without loading it.
+
 ## Analysis results
 
 | Value | Holds |

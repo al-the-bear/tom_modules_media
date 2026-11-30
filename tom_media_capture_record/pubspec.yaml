@@ -1,0 +1,23 @@
+name: tom_media_capture_record
+description: >-
+  Audio recording for the Tom media packages over the record plugin, on macOS, Windows, Linux, iOS, Android and the web: formats tested by starting, the format as recorded read back, pause, interruptions, live levels and the raw samples. Implements tom_media_capture's audio recorder.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  record: ^7.2.0
+  tom_media_capture:
+    path: ../tom_media_capture
+  tom_media_model:
+    path: ../tom_media_model
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

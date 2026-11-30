@@ -46,26 +46,44 @@ void main() {
     return seen;
   }
 
-  test('every entry point reaches only platform-neutral libraries, so a '
-      'browser build links it', () {
-    final entries = sources.keys.where((p) => p.split('/').length == 2);
-    expect(entries, contains('lib/$package.dart'));
-    final reached = <String>{for (final e in entries) ...closure(e)};
-    expect(reached, hasLength(sources.length), reason: 'no orphan library');
-    for (final path in reached) {
+  const neutral = {
+    'dart:async',
+    'dart:convert',
+    'dart:math',
+    'dart:typed_data',
+  };
+
+  void expectReaches(String entry, Set<String> platformLibraries) {
+    for (final path in closure(entry)) {
       for (final uri in importsOf(sources[path]!)) {
         if (!uri.contains(':')) continue;
         final ok =
-            const {
-              'dart:async',
-              'dart:convert',
-              'dart:math',
-              'dart:typed_data',
-            }.contains(uri) ||
+            neutral.contains(uri) ||
+            platformLibraries.contains(uri) ||
             allowedDependencies.any((d) => uri.startsWith('package:$d/'));
-        expect(ok, isTrue, reason: '$path imports $uri');
+        expect(ok, isTrue, reason: '$entry reaches $path, which imports $uri');
       }
     }
+  }
+
+  test('the default entry point reaches only platform-neutral libraries, '
+      'so a browser build links it', () {
+    expectReaches('lib/$package.dart', const {});
+  });
+
+  test('io.dart adds dart:io and nothing else', () {
+    expectReaches('lib/io.dart', const {'dart:io'});
+    expect(
+      closure('lib/$package.dart'),
+      isNot(contains('lib/src/file_reader.dart')),
+    );
+  });
+
+  test('every library is reached from an entry point', () {
+    final entries = sources.keys.where((p) => p.split('/').length == 2);
+    expect(entries, unorderedEquals(['lib/$package.dart', 'lib/io.dart']));
+    final reached = <String>{for (final e in entries) ...closure(e)};
+    expect(reached, hasLength(sources.length), reason: 'no orphan library');
   });
 
   test('the pubspec depends on what the design allows alone', () {
