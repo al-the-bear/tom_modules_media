@@ -1,0 +1,16 @@
+name: tom_media_capture
+description: >-
+  The recording API of the Tom media packages: the audio and the video recorder, recording sessions, devices and permission states. Interfaces only, plain Dart; implementations are packages of their own.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  tom_media_model:
+    path: ../tom_media_model
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6
