@@ -31,6 +31,7 @@ final class FakeExtractBackend implements ExtractBackend {
     this.hasFiles = true,
     this.requirements = const [],
     this.unavailable,
+    this.statedEnd,
   });
 
   final int sampleRate;
@@ -51,6 +52,10 @@ final class FakeExtractBackend implements ExtractBackend {
 
   final List<String> requirements;
   final String? unavailable;
+
+  /// Where the file says the sound ends; the decoder runs on past it, by
+  /// the codec's padding, to [duration].
+  final Duration? statedEnd;
 
   /// Locations that fail with `unsupported` and this reason.
   final Map<String, String> unsupported = {};
@@ -136,6 +141,9 @@ final class FakeExtractBackend implements ExtractBackend {
       channels: channels,
       granule: convertsRate ? null : packetFrames,
       leadIn: 0,
+      end: statedEnd == null
+          ? null
+          : (statedEnd!.inMicroseconds * rate) ~/ 1000000,
     );
   }
 

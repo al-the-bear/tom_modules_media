@@ -80,14 +80,15 @@ What each platform does, as measured on the fixtures:
 | Platform | AAC in MP4 / QuickTime | AAC in Matroska | Opus in WebM |
 | --- | --- | --- | --- |
 | macOS, iOS | priming off (`AVAudioFile` applies an MP4's edit list, not a QuickTime file's: the package does; it leaves out an empty edit before the sound: the package puts it back) | not readable | not readable |
-| Android | priming off where `MediaExtractor` states the encoder delay | priming kept: taken off | pre-skip off |
+| Android | priming off where `MediaExtractor` states the encoder delay | priming kept: taken off | times without `CodecDelay` (taken off); the first packet after a start or a seek comes out 648 of its 960 samples long, stamped with the packet's time |
 | Windows | priming kept: taken off | priming kept: taken off | times without `CodecDelay` (taken off); the first packet after a start or a seek comes out 648 of its 960 samples long, stamped with the packet's time |
 | Linux | priming kept: taken off | priming kept: taken off | pre-skip off; the first buffer after a seek is the packet's end, stamped with the seek's time |
 | Web | this package's demuxer takes the lead-in off | the same | the decoder is told there is no pre-skip (Chrome cuts it from the first packet of every decoder, also after a seek) |
 
 The example's check measures it: the fixtures' tone is a sine with phase 0
 at time 0, and a range from 1.5 s must lie within 0.1 ms of it. On every
-platform the fixtures measure 0.0002 ms (AAC) and 0.002 ms (Opus).
+platform that reads them the fixtures measure 0.0002 ms (AAC; 0.0011 ms for
+the Matroska one in the browser) and 0.002 ms (Opus).
 
 A recording made on Apple's platforms starts its sound track with an empty
 edit (76 ms in the macOS fixture) and drops 2112 priming samples: on macOS,
@@ -96,21 +97,24 @@ iOS, Linux and in the browser its sound comes out on the movie's timeline,
 first three blocks 0 and the fourth at 960 frames: Windows places such a
 recording's sound 48 ms early.
 
-One limit is the platform's: what Media Foundation's Opus decoder gives for
-the first packet after a start or a seek is 648 samples and not where its
-stamp says. After a seek it lies in the 200 ms read before the range; at
-the very start of a file the first 13.5 ms are not exact (the tone measured
-0.7 ms early there, the sound after it exact).
+One limit is the platforms': what Media Foundation's and Android's Opus
+decoders give for the first packet after a start or a seek is 648 samples
+and not where its stamp says. After a seek it lies in the 200 ms read before
+the range; at the very start of a file the first 13.5 ms are not exact (the
+tone measured 0.7 ms early there on Windows, the sound after it exact).
 
 ### The end
 
 A decoder's last block runs past the media's end by the codec's padding.
-Where the container states the end exactly, the package cuts there
-(`AudioDemuxer.mediaEnd`), on the platforms with files and in the browser:
+Where the container states the end exactly (`AudioDemuxer.mediaEnd`), the
+backend says so (`AudioOpened.end`) and the extractor stops there, on the
+platforms with files and in the browser, on the same grid-placed timeline as
+the sound:
 an MP4's or QuickTime file's edit for the sound track (or the track's own
 duration), which may end before the movie (a recording's sound track can be
 shorter than its video); a WebM's or Matroska file's padding marked on its
-last block (`DiscardPadding`, found from the last cue). Media Foundation
+last block (`DiscardPadding`, found from the last cue; the block's
+millisecond time put on Opus's packet grid). Media Foundation
 keeps WebM's padding (13.5 ms in the fixture); GStreamer cuts it itself. A
 Matroska file that marks no padding (the fixture's AAC one) keeps it on
 every platform: the file does not say where its sound ends.

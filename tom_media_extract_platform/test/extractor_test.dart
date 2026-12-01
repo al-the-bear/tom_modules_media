@@ -299,4 +299,23 @@ void main() {
     expect(info.hasVideo, isFalse);
     expect(wavHeader(PcmFormat.speech, 32000).length, 44);
   });
+
+  test('sound stops where the file says it ends, before the padding', () async {
+    final PlatformMediaExtractor extractor = PlatformMediaExtractor(
+      backend: FakeExtractBackend(
+        duration: const Duration(seconds: 2),
+        statedEnd: const Duration(milliseconds: 1950),
+      ),
+    );
+    int frames = 0;
+    Duration? last;
+    await for (final AudioChunk chunk in extractor.audio(
+      MediaSource.file('/media/padded.mp4'),
+    )) {
+      frames += chunk.samples.length;
+      last = chunk.end;
+    }
+    expect(frames, 16000 * 1950 ~/ 1000);
+    expect(last, const Duration(milliseconds: 1950));
+  });
 }

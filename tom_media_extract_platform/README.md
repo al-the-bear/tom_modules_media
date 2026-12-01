@@ -28,7 +28,8 @@ web. `PlatformMediaExtractor` implements `tom_media_extract`'s
   package's own MP4/QuickTime and WebM/Matroska demuxers and applied where
   the platform's decoder does not: the fixtures' tone lies within 0.002 ms
   of where it is on every platform.
-- **Frames exact or at the key frame before**, scaled, as JPEG or PNG;
+- **Frames exact or at a key frame** (the one before, or the nearest where
+  the platform seeks so), scaled, as JPEG or PNG;
   **thumbnails** with one reader kept open; the media's **facts** (duration,
   codecs, rate, channels, size, frame rate).
 - **Long media** as streams with progress and cancellation; the native work
@@ -95,14 +96,15 @@ The example's check over its fixtures (H.264 and AAC in MP4, HEVC and AAC
 in QuickTime, VP9 and Opus in WebM, H.264 and AAC in Matroska) and two
 recordings (macOS, and Android's AMR-NB) on 2026-12-01: the tone's frequency
 and level, ranges exact against their neighbours, the tone's phase within
-0.1 ms, frames 30, 101 and 225 exact at 1 s, 3.367 s and 7.5 s, the key
-frame before 3.367 s:
+0.1 ms, frames 30, 101 and 225 exact at 1 s, 3.367 s and 7.5 s, a key
+frame for 3.367 s (60 or 120 by platform; the browser has no key-frame
+seek and gives 101):
 
 | Platform | Machine | Result |
 | --- | --- | --- |
 | macOS 15.7 | mbp | all; WebM and Matroska refused by AVFoundation |
 | iOS 18.6 | simulator on mbp | all; WebM, Matroska and AMR-NB refused |
-| Android 13 | emulator on mbp | see the research document |
+| Android 13 | emulator on mbp | all |
 | Windows | legiondary01 | all |
 | Linux | bigbeast | all with the libav and bad plug-ins; without them WebM, the others refused naming the plug-in |
 | Web | Chrome 158 | all; AMR-NB refused by the browser |

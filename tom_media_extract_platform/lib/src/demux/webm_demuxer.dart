@@ -334,11 +334,26 @@ final class WebmAudioDemuxer implements AudioDemuxer {
     final int? opusFrames = track.codec == 'opus'
         ? opusPacketFrames(last.data)
         : null;
-    final Duration? length = opusFrames != null
-        ? Duration(microseconds: opusFrames * 1000000 ~/ 48000)
-        : last.packet.duration;
-    if (length == null) return null;
-    return last.packet.timestamp + length - last.packet.discardEnd!;
+    if (opusFrames == null) {
+      final Duration? length = last.packet.duration;
+      if (length == null) return null;
+      return last.packet.timestamp + length - last.packet.discardEnd!;
+    }
+    // The block's time is in whole milliseconds; Opus's packets lie on a
+    // grid of their length that starts the pre-skip before the media.
+    int at = (last.packet.timestamp.inMicroseconds * 48 / 1000).round();
+    final int delay = (_codecDelayTime.inMicroseconds * 48 / 1000).round();
+    final int off = (at + delay) % opusFrames;
+    if (off <= 49) {
+      at -= off;
+    } else if (opusFrames - off <= 49) {
+      at += opusFrames - off;
+    }
+    final int discard = (last.packet.discardEnd!.inMicroseconds * 48 / 1000)
+        .round();
+    return Duration(
+      microseconds: ((at + opusFrames - discard) * 1000000 / 48000).round(),
+    );
   }
 
   /// Nanoseconds per timecode tick.

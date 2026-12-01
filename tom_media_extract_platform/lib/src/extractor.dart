@@ -2,6 +2,7 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show PlatformException;
@@ -121,9 +122,19 @@ final class PlatformMediaExtractor implements MediaExtractor {
       ),
     );
     final int first = format.framesIn(start);
-    final int? end = duration == null
+    final int? asked = duration == null
         ? null
         : first + format.framesIn(duration);
+    // Where the file says the sound ends: the codec's padding after it is
+    // not sound.
+    final int? stated = opened.end == null
+        ? null
+        : (opened.end! * format.sampleRate / opened.sampleRate).round();
+    final int? end = asked == null
+        ? stated
+        : stated == null
+        ? asked
+        : math.min(asked, stated);
     final PcmConverter converter = PcmConverter(
       sourceRate: opened.sampleRate,
       sourceChannels: opened.channels,
@@ -132,13 +143,13 @@ final class PlatformMediaExtractor implements MediaExtractor {
       granule: opened.granule,
       leadIn: opened.leadIn,
     );
-    final int asked = blockFrames ?? opened.sampleRate;
+    final int perRead = blockFrames ?? opened.sampleRate;
     final _Chunker chunker = _Chunker(format, end);
     try {
       while (true) {
         _check(cancel, 'audio');
         final AudioBlock? block = await _platform(
-          () => _backend.audioRead(opened.handle, frames: asked),
+          () => _backend.audioRead(opened.handle, frames: perRead),
         );
         final ConvertedBlock? converted = block == null
             ? converter.finish()

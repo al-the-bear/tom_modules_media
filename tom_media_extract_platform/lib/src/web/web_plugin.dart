@@ -146,7 +146,7 @@ final class WebExtractBackend implements ExtractBackend {
     final AudioDemuxer? demuxer = await _demuxer(blob);
     final int handle = _next++;
     if (demuxer != null && hasAudioDecoder) {
-      final _AudioSession? session = await _StreamingSession.open(
+      final _StreamingSession? session = await _StreamingSession.open(
         demuxer,
         start,
       );
@@ -159,6 +159,7 @@ final class WebExtractBackend implements ExtractBackend {
           granule: demuxer.track.codec.startsWith('mp4a') ? 1024 : null,
           leadIn: (demuxer.leadIn.inMicroseconds * session.rate / 1000000)
               .round(),
+          end: session._endFrame,
         );
       }
     }
@@ -195,6 +196,7 @@ final class WebExtractBackend implements ExtractBackend {
       channels: session.channels,
       granule: null,
       leadIn: 0,
+      end: null,
     );
   }
 

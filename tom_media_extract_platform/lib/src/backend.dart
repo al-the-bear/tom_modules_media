@@ -11,14 +11,17 @@ import 'demux/demuxer.dart';
 
 /// An open sound reader: the format the platform decodes to; the codec's
 /// frame length in frames where it is known (1024 for AAC), on whose grid
-/// the decoded blocks lie; and the frames the decoded sound runs before the
-/// media starts (the codec's priming), where that grid starts.
+/// the decoded blocks lie; the frames the decoded sound runs before the
+/// media starts (the codec's priming), where that grid starts; and the frame
+/// the sound ends at, where the file states it (the codec's padding after it
+/// is cut).
 typedef AudioOpened = ({
   int handle,
   int sampleRate,
   int channels,
   int? granule,
   int leadIn,
+  int? end,
 });
 
 /// A decoded block: its first frame's index at the reader's rate, counted
@@ -112,12 +115,6 @@ final class ChannelExtractBackend implements ExtractBackend {
   /// Per open reader: the frames to take off the platform's positions.
   final Map<int, int> _shifts = {};
 
-  /// Per open reader: the frame the sound ends at, where the file says.
-  final Map<int, int> _ends = {};
-
-  /// Per open reader: its channel count.
-  final Map<int, int> _channels = {};
-
   Future<Map<String, Object?>> _call(
     String method, [
     Map<String, Object?> arguments = const {},
@@ -176,6 +173,7 @@ final class ChannelExtractBackend implements ExtractBackend {
     final int rate = answer['sampleRate']! as int;
     int? granule = answer['granule'] as int?;
     int leadIn = 0;
+    int? end;
     // A platform that seeks to any frame and gives exact positions (Apple's
     // AVAudioFile and AVAssetReader) needs no grid.
     final bool exact = answer['positionsExact'] == true;
@@ -193,19 +191,19 @@ final class ChannelExtractBackend implements ExtractBackend {
       // puts every block that much late.
       if (answer['leadInApplied'] == false) _shifts[handle] = leadIn;
       // Not every decoder cuts the codec's padding after the end (Media
-      // Foundation keeps WebM's).
-      final Duration? end = await demuxer.mediaEnd();
-      if (end != null) {
-        _ends[handle] = (end.inMicroseconds * rate / 1000000).round();
+      // Foundation keeps WebM's): the extractor stops there.
+      final Duration? stated = await demuxer.mediaEnd();
+      if (stated != null) {
+        end = (stated.inMicroseconds * rate / 1000000).round();
       }
     }
-    _channels[handle] = answer['channels']! as int;
     return (
       handle: handle,
       sampleRate: rate,
       channels: answer['channels']! as int,
       granule: granule,
       leadIn: leadIn,
+      end: end,
     );
   }
 
@@ -235,31 +233,15 @@ final class ChannelExtractBackend implements ExtractBackend {
     });
     final Object? samples = answer['samples'];
     if (samples == null) return null;
-    final int position = (answer['position']! as int) - (_shifts[handle] ?? 0);
-    final Float32List block = samples as Float32List;
-    final int? end = _ends[handle];
-    if (end != null) {
-      final int channels = _channels[handle] ?? 1;
-      if (position >= end) return null;
-      if (position + block.length ~/ channels > end) {
-        return (
-          position: position,
-          samples: Float32List.sublistView(
-            block,
-            0,
-            (end - position) * channels,
-          ),
-        );
-      }
-    }
-    return (position: position, samples: block);
+    return (
+      position: (answer['position']! as int) - (_shifts[handle] ?? 0),
+      samples: samples as Float32List,
+    );
   }
 
   @override
   Future<void> audioClose(int handle) {
     _shifts.remove(handle);
-    _ends.remove(handle);
-    _channels.remove(handle);
     return _call('audioClose', {'handle': handle});
   }
 

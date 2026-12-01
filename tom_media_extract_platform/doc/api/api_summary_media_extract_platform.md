@@ -58,7 +58,7 @@ Sound and frames over an `ExtractBackend`. Implements `MediaExtractor`.
 | `info` | `Future<MediaInfo>` | The media's facts. |
 | `audio` | `Stream<AudioChunk>` | Sound at a `PcmFormat`, from `start` for `duration`, with progress and cancellation. |
 | `audioToWav` | `Future<MediaSource>` | Sound written to a WAV file at `path`; in a browser the WAV as bytes. |
-| `frame` | `Future<MediaFrame>` | The frame at a time, exact or the key frame before, scaled to `maxWidth`. |
+| `frame` | `Future<MediaFrame>` | The frame at a time, exact or a key frame (the one before, or the nearest where the platform seeks so), scaled to `maxWidth`. |
 | `frames` | `Stream<MediaFrame>` | Frames at several times with one reader. |
 | `thumbnails` | `Future<List<MediaFrame>>` | Evenly spaced frames with one reader. |
 | `dispose` | `Future<void>` | Refuses further calls. |
@@ -80,7 +80,7 @@ What the extractor asks of the platform; a test stands in for it.
 | `audioRead` | `Future<AudioBlock?>` | The next decoded block; null at the end. |
 | `audioClose` | `Future<void>` | Closes a sound reader. |
 | `framesOpen` | `Future<int>` | Opens a frame reader. |
-| `frameAt` | `Future<FrameRead>` | A frame, exact or the key frame before. |
+| `frameAt` | `Future<FrameRead>` | A frame, exact or a key frame. |
 | `framesClose` | `Future<void>` | Closes a frame reader. |
 | `wavOpen` | `Future<int>` | Opens a WAV file to write. |
 | `wavWrite` | `Future<void>` | Appends 16-bit samples. |
@@ -162,7 +162,7 @@ to a `WebExtractBackend`.
 
 | Record | Fields | Description |
 | --- | --- | --- |
-| `AudioOpened` | `handle`, `sampleRate`, `channels`, `granule`, `leadIn` | An open sound reader: its format, the codec's frame length, the lead-in. |
+| `AudioOpened` | `handle`, `sampleRate`, `channels`, `granule`, `leadIn`, `end` | An open sound reader: its format, the codec's frame length, the lead-in, the frame the sound ends at where the file states it. |
 | `AudioBlock` | `position`, `samples` | A decoded block: its first frame's index from the start of the media, interleaved floats. |
 | `FrameRead` | `bytes`, `width`, `height`, `time` | A frame as the platform gives it. |
 | `BackendCapabilities` | `requirements`, `streamsLongMedia`, `unavailable` | What is missing for some files; whether long media stream; why nothing is. |
@@ -187,7 +187,7 @@ Implements `ExtractBackend`.
 
 | Constructor | Description |
 | --- | --- |
-| `FakeExtractBackend` | `sampleRate` (44100), `channels` (2), `frequency` (440), `amplitude` (0.5), `duration` (10 s), `packetFrames` (1024), `frameRate` (30), `keyInterval` (2 s), `convertsRate`, `hasFiles` (true), `requirements`, `unavailable`. |
+| `FakeExtractBackend` | `sampleRate` (44100), `channels` (2), `frequency` (440), `amplitude` (0.5), `duration` (10 s), `packetFrames` (1024), `frameRate` (30), `keyInterval` (2 s), `convertsRate`, `hasFiles` (true), `requirements`, `unavailable`, `statedEnd` (where the file says the sound ends; the decoder runs on to `duration`). |
 
 | Property | Type | Description |
 | --- | --- | --- |

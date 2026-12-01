@@ -115,10 +115,8 @@ void main() {
         closeTo(10000000, 1000),
       );
       expect(demuxer.leadIn, const Duration(microseconds: 6500));
-      expect(
-        (await demuxer.mediaEnd())!.inMicroseconds,
-        closeTo(10000000, 1000),
-      );
+      // The last block's millisecond time is put on Opus's packet grid.
+      expect(await demuxer.mediaEnd(), const Duration(seconds: 10));
     },
   );
 

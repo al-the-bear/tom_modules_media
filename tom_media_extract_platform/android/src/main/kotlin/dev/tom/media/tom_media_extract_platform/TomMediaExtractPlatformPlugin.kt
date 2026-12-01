@@ -278,8 +278,10 @@ private class AudioReader(path: String, startUs: Long) {
     /**
      * Whether the decoder drops the codec's priming and the times start after
      * it: it does where MediaExtractor states the encoder delay (an MP4's or
-     * QuickTime file's edit list) and for Opus (its pre-skip); AAC in
-     * Matroska comes with its priming at the container's times.
+     * QuickTime file's edit list). AAC in Matroska comes with its priming at
+     * the container's times; Opus in WebM with the container's times, its
+     * `CodecDelay` not taken off (the decoder cuts the first packet after a
+     * start or a seek to 648 of its 960 samples).
      */
     var leadInApplied = true
         private set
@@ -298,8 +300,8 @@ private class AudioReader(path: String, startUs: Long) {
         }
         val format = extractor.getTrackFormat(index)
         mime = format.getString(MediaFormat.KEY_MIME)!!
-        leadInApplied = mime == MediaFormat.MIMETYPE_AUDIO_OPUS ||
-            format.containsKey("encoder-delay") // MediaFormat.KEY_ENCODER_DELAY from API 30
+        // MediaFormat.KEY_ENCODER_DELAY from API 30.
+        leadInApplied = format.containsKey("encoder-delay")
         extractor.selectTrack(index)
         if (startUs > 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
