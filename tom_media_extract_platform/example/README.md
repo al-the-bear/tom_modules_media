@@ -1,0 +1,21 @@
+# tom_media_extract_platform example
+
+Sound and frames out of media files with `tom_media_extract_platform`: a
+screen with a fixture's facts, its tone and a strip of thumbnails, and a
+check over every fixture and two recordings.
+
+```sh
+flutter run -d macos                             # the screen
+flutter test integration_test -d macos           # the check as a test
+flutter run -d chrome --dart-define=CHECK=true   # the check, printing EXTRACT_CHECK {json} per file
+flutter run -d chrome --release --dart-define=HOUR=hour.m4a   # a long file read whole: time, memory
+```
+
+With `HOUR` the file is a URL relative to the page in a browser (put it in
+the served folder) and a path elsewhere; the result is printed as
+`EXTRACT_HOUR {json}` (a release build in a browser prints it to the
+browser's console), in Chrome with the script heap's peak.
+
+The fixtures (`assets/fixtures/`, see its README) carry their frame number
+in the picture and a 440 Hz tone, so the check verifies the frame and the
+sound it gets back.

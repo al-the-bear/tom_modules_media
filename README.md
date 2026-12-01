@@ -43,7 +43,7 @@ repository; the others are designed and not yet written.
 | [`tom_media_capture_record`](tom_media_capture_record/) | Flutter, implementation | Audio recording over `record`; a WAV writer. | present |
 | [`tom_media_capture_camera`](tom_media_capture_camera/) | Flutter, implementation | Video with sound over `camera` and `camera_desktop`; the camera preview. | present |
 | [`tom_media_extract`](tom_media_extract/) | plain Dart, API | The extractor interface: a file's facts, sound as chunks or a file, frames, thumbnail strips. | present |
-| `tom_media_extract_platform` | Flutter plugin, implementation | Native code over each platform's decoders; Web Audio and WebCodecs in the browser. | planned |
+| [`tom_media_extract_platform`](tom_media_extract_platform/) | Flutter plugin, implementation | Native code over each platform's decoders; WebCodecs over its own demuxers and Web Audio in the browser; sound exact to the sample. | present |
 | [`tom_media_transcribe`](tom_media_transcribe/) | plain Dart, API | The transcriber interface and the description of an engine (languages, word times, where the sound goes). | present |
 | `tom_media_transcribe_sherpa` | Flutter, implementation | Transcripts with Whisper and Parakeet over sherpa-onnx. | planned |
 | `tom_media_transcribe_apple` | Flutter plugin, implementation | Apple's Speech framework over a file (macOS, iOS). | planned |

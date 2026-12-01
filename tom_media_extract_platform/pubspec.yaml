@@ -1,0 +1,54 @@
+name: tom_media_extract_platform
+description: >-
+  Sound and still frames out of media files for the Tom media packages, over each platform's own decoders: AVFoundation on macOS and iOS, MediaExtractor and MediaCodec on Android, Media Foundation on Windows, the system's GStreamer on Linux, Web Audio, WebCodecs and a video element in the browser. Implements tom_media_extract's extractor; one plugin package for all six platforms.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  tom_media_extract:
+    path: ../tom_media_extract
+  tom_media_model:
+    path: ../tom_media_model
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.tom.media.tom_media_extract_platform
+        pluginClass: TomMediaExtractPlatformPlugin
+        dartPluginClass: TomMediaExtractPlatformIo
+        dartFileName: src/io/io_plugin.dart
+      ios:
+        pluginClass: TomMediaExtractPlatformPlugin
+        sharedDarwinSource: true
+        dartPluginClass: TomMediaExtractPlatformIo
+        dartFileName: src/io/io_plugin.dart
+      macos:
+        pluginClass: TomMediaExtractPlatformPlugin
+        sharedDarwinSource: true
+        dartPluginClass: TomMediaExtractPlatformIo
+        dartFileName: src/io/io_plugin.dart
+      linux:
+        pluginClass: TomMediaExtractPlatformPlugin
+        dartPluginClass: TomMediaExtractPlatformIo
+        dartFileName: src/io/io_plugin.dart
+      windows:
+        pluginClass: TomMediaExtractPlatformPluginCApi
+        dartPluginClass: TomMediaExtractPlatformIo
+        dartFileName: src/io/io_plugin.dart
+      web:
+        pluginClass: TomMediaExtractPlatformWeb
+        fileName: src/web/web_plugin.dart

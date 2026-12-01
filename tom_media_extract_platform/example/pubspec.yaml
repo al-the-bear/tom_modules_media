@@ -1,0 +1,24 @@
+name: tom_media_extract_platform_example
+description: "Sound and frames out of media files with tom_media_extract_platform: a screen showing a file's facts, its tone and a strip of thumbnails, and a check over the fixtures and two recordings."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tom_media_extract_platform:
+    path: ..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fixtures/
