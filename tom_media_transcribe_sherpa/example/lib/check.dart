@@ -197,13 +197,14 @@ Future<TranscriptCheck> runTranscriptCheck({
   required List<String> models,
   Uri? mirror,
   bool speakers = false,
+  int threads = 4,
   void Function(String line)? log,
 }) async {
   final TranscriptCheck check = TranscriptCheck();
   final MediaModelStore store = await exampleModelStore(mirror: mirror);
   final Stopwatch clock = Stopwatch()..start();
   final LocalModel vad = await store.fetch(sileroVad);
-  final SherpaEngine engine = await SherpaEngine.start(threads: 4);
+  final SherpaEngine engine = await SherpaEngine.start(threads: threads);
   check.report['engine'] = engine.runsIn;
   check.report['threads'] = engine.threads;
   for (final String name in models) {

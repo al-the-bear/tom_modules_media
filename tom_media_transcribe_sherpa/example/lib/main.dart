@@ -29,6 +29,10 @@ const String _models = String.fromEnvironment(
 );
 const String _mirror = String.fromEnvironment('MIRROR');
 
+/// The threads a model computes with (`THREADS`, default 4; one is the
+/// better choice on a machine busy with other work).
+const int checkThreads = int.fromEnvironment('THREADS', defaultValue: 4);
+
 /// Whether the check also separates the speakers of `en_two`.
 const bool checkSpeakers = bool.fromEnvironment('SPEAKERS');
 
@@ -80,6 +84,7 @@ class _TranscriptScreenState extends State<TranscriptScreen> {
       models: checkModels,
       mirror: mirror,
       speakers: checkSpeakers,
+      threads: checkThreads,
       log: (String line) => debugPrint('TRANSCRIPT_LOG $line'),
     );
     // One line per model: the iOS and Android logs cut long lines.

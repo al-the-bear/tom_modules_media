@@ -20,6 +20,7 @@ void main() {
       models: checkModels,
       mirror: mirror,
       speakers: checkSpeakers,
+      threads: checkThreads,
       // ignore: avoid_print
       log: (String line) => print('TRANSCRIPT_LOG $line'),
     );

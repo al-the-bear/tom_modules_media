@@ -16,7 +16,8 @@ flutter run -d chrome --dart-define=CHECK=true \
 The check prints `TRANSCRIPT_LOG <model> <fixture> {...}` per transcript
 and `TRANSCRIPT_CHECK <model> {json}` per model: the word error rate and its
 bound, the work per second of sound, segments, word times, the language.
-`MODELS` defaults to `whisper-base,parakeet-v3`. `SPEAKERS=true` also
+`MODELS` defaults to `whisper-base,parakeet-v3`; `THREADS` (default 4)
+sets the threads a model computes with. `SPEAKERS=true` also
 separates the speakers of `en_two` with `tom_media_sherpa`'s speaker
 separation (pyannote segmentation 3.0, MIT, and 3D-Speaker CAM++,
 Apache-2.0, fetched like the speech models) and prints
