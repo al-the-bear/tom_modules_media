@@ -1,0 +1,28 @@
+name: tom_media_transcribe_android
+description: >-
+  Transcripts with Android's SpeechRecognizer over a file (Android 13), on the device only: refused unless the language's on-device pack is installed, the system's error otherwise. An option beside the sherpa-onnx engine, never the default.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tom_media_model:
+    path: ../tom_media_model
+  tom_media_transcribe:
+    path: ../tom_media_transcribe
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: dev.tom.media.tom_media_transcribe_android
+        pluginClass: TomMediaTranscribeAndroidPlugin

@@ -1,0 +1,10 @@
+# Changelog
+
+## 0.1.0
+
+The sherpa-onnx engine for the Tom media packages: `SherpaEngine` started
+once and run in an isolate (macOS, Windows, Linux, iOS, Android) or a Web
+Worker (browser, with the repairs of `sherpa_onnx` 2.0.3's web half),
+recognizers, Silero VAD and speaker separation opened from model paths,
+`SpeechStretcher` with `LevelEvener` and 0.25 s margins, the `sileroVad`
+catalogue entry, and `FakeSherpaEngine` in `testing.dart`.

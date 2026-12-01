@@ -1,0 +1,47 @@
+name: tom_media_sherpa
+description: >-
+  sherpa-onnx for the Tom media packages: the engine started once and run off the UI thread (an isolate on macOS, Windows, Linux, iOS and Android, a Web Worker in the browser), Silero VAD with level evening and margins, and the detector's model for the model store. Shared by tom_media_transcribe_sherpa and tom_media_analysis_sherpa.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_web_plugins:
+    sdk: flutter
+  sherpa_onnx: ^2.0.3
+  tom_media_model:
+    path: ../tom_media_model
+  tom_media_model_store:
+    path: ../tom_media_model_store
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        dartPluginClass: TomMediaSherpaIo
+        dartFileName: src/io/io_plugin.dart
+      ios:
+        dartPluginClass: TomMediaSherpaIo
+        dartFileName: src/io/io_plugin.dart
+      macos:
+        dartPluginClass: TomMediaSherpaIo
+        dartFileName: src/io/io_plugin.dart
+      linux:
+        dartPluginClass: TomMediaSherpaIo
+        dartFileName: src/io/io_plugin.dart
+      windows:
+        dartPluginClass: TomMediaSherpaIo
+        dartFileName: src/io/io_plugin.dart
+      web:
+        pluginClass: TomMediaSherpaWeb
+        fileName: src/web/web_plugin.dart

@@ -1,0 +1,31 @@
+name: tom_media_transcribe_sherpa_example
+description: "Transcripts with tom_media_transcribe_sherpa: a screen that fetches a model and transcribes a speech fixture, and a check of every fixture against its word-error bound."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.5
+  tom_media_model_store:
+    path: ../../tom_media_model_store
+  tom_media_sherpa:
+    path: ../../tom_media_sherpa
+  tom_media_transcribe_sherpa:
+    path: ..
+  tom_media_ui:
+    path: ../../tom_media_ui
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/speech/

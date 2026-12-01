@@ -1,7 +1,7 @@
 name: tom_media_ui
 description: >-
   Widgets of the Tom media packages over tom_media_model alone: the level meter, the record button with its states and the device picker. No platform code.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_modules_media
 
 environment:

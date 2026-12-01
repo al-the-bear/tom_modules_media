@@ -10,8 +10,9 @@
 ## Overview
 
 The media UI module provides widgets over `tom_media_model` alone: a level
-meter, a record button that follows a recording through its states, and a
-device picker. They take values and callbacks and know no recorder.
+meter, a record button that follows a recording through its states, a
+device picker and a transcript view. They take values and callbacks and
+know no recorder and no engine.
 
 ## Class Hierarchy
 
@@ -19,7 +20,8 @@ device picker. They take values and callbacks and know no recorder.
 StatelessWidget
 ├── MediaLevelMeter
 ├── MediaRecordButton
-└── MediaDevicePicker
+├── MediaDevicePicker
+└── MediaTranscriptView
 
 MediaRecordButtonLabels
 ```
@@ -96,6 +98,27 @@ A drop-down of devices with the system's default first.
 | `defaultLabel` | `String` | The entry for the system's default. |
 | `emptyLabel` | `String` | Shown without devices. |
 | `label` | `String?` | Above the field. |
+
+### MediaTranscriptView
+
+A transcript as a list, one row per segment.
+
+| Constructor | Description |
+| --- | --- |
+| `MediaTranscriptView` | `transcript` required; `onSeek`, `position`, `speakerName`, `emptyText`, `padding`, `shrinkWrap`. |
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `transcript` | `MediaTranscript` | The transcript shown. |
+| `onSeek` | `ValueChanged<Duration>?` | Told a segment's start when its row is tapped, a word's start when the word is (with word times). |
+| `position` | `Duration?` | Marks the segment it falls in. |
+| `speakerName` | `String Function(String)?` | How a speaker's label is shown. |
+| `emptyText` | `String` | Shown without segments. |
+
+| Static | Returns | Description |
+| --- | --- | --- |
+| `speakerColor(speaker, scheme)` | `Color` | The colour of a speaker's label, the same for a label everywhere. |
+| `clock(time)` | `String` | `m:ss`, or `h:mm:ss` past an hour. |
 
 ## Enums
 

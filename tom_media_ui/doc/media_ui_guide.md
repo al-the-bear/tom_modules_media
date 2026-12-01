@@ -44,6 +44,17 @@ system's default and gives null. `enabled: false` while recording. A
 selected device no longer in the list is shown as the default; with no
 device at all the field says `emptyLabel`.
 
+## MediaTranscriptView
+
+A `MediaTranscript` as a list: per segment its start (`m:ss`), the
+speaker's label where a speaker analysis set one (`withSpeakers`), and the
+text. With `onSeek` a row is tapped to jump to the segment's start; where
+the segment carries word times, each word is tapped on its own to jump to
+the word. `position` (the player's time) marks the segment it falls in.
+`speakerName` shows a label as the application names speakers, e.g.
+`Speaker 1`; each label has one colour wherever it appears. Without
+segments the view says `emptyText`.
+
 ## Texts
 
 Every text the widgets show is a parameter with an English default, so an

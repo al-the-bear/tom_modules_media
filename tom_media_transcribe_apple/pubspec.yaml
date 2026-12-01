@@ -1,0 +1,31 @@
+name: tom_media_transcribe_apple
+description: >-
+  Transcripts with Apple's Speech framework on macOS and iOS, on the device only: the sound written to a file the recognizer reads, every utterance kept with its words, times and confidence; a locale that does not run on the device is refused with the system's reason.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tom_media_model:
+    path: ../tom_media_model
+  tom_media_transcribe:
+    path: ../tom_media_transcribe
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      ios:
+        pluginClass: TomMediaTranscribeApplePlugin
+        sharedDarwinSource: true
+      macos:
+        pluginClass: TomMediaTranscribeApplePlugin
+        sharedDarwinSource: true

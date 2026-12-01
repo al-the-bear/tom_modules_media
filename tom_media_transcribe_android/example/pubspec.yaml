@@ -1,0 +1,22 @@
+name: tom_media_transcribe_android_example
+description: "Transcripts with Android's speech recognizer on the device: whether the on-device recognizer takes a language here, and a transcript where it does."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tom_media_transcribe_android:
+    path: ..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/speech/

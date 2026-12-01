@@ -1,0 +1,25 @@
+name: tom_media_transcribe_sherpa
+description: >-
+  Transcripts on the device with OpenAI Whisper (base, small) and NVIDIA Parakeet TDT 0.6b v3 over sherpa-onnx: segments with times, words where the model gives them, the language; long sound in chunks with progress and cancellation. The catalogue of its models for tom_media_model_store, with their licences.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tom_media_model:
+    path: ../tom_media_model
+  tom_media_model_store:
+    path: ../tom_media_model_store
+  tom_media_sherpa:
+    path: ../tom_media_sherpa
+  tom_media_transcribe:
+    path: ../tom_media_transcribe
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

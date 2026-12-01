@@ -22,8 +22,14 @@ from them.
 - **`MediaDevicePicker`** — a drop-down of microphones or cameras with the
   system's default first; off while recording; a device that went away is
   shown as the default.
+- **`MediaTranscriptView`** — a transcript, one row per segment: its time,
+  its speaker (coloured, the same colour for a speaker everywhere) where a
+  speaker analysis named one, and its text. A tap on a row reports the
+  segment's start, a tap on a word the word's, where the transcript has
+  word times; `position` marks the segment being played.
 - **Every text is a parameter** with an English default
-  (`MediaRecordButtonLabels`, `defaultLabel`, `semanticsLabel`, ...).
+  (`MediaRecordButtonLabels`, `defaultLabel`, `semanticsLabel`,
+  `emptyText`, ...).
 
 ## Installation
 

@@ -1,0 +1,23 @@
+name: tom_media_transcribe_apple_example
+description: "Transcripts with Apple's Speech framework on the device: a screen that transcribes a speech fixture, and a check of every fixture against its word-error bound."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.5
+  tom_media_transcribe_apple:
+    path: ..
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/speech/
