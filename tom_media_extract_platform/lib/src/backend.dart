@@ -115,6 +115,21 @@ final class ChannelExtractBackend implements ExtractBackend {
   /// Per open reader: the frames to take off the platform's positions.
   final Map<int, int> _shifts = {};
 
+  /// Per open reader: its channel count.
+  final Map<int, int> _channels = {};
+
+  /// Per open reader: blocks read ahead, handed out next.
+  final Map<int, List<AudioBlock>> _ahead = {};
+
+  /// The readers whose first blocks were looked at.
+  final Set<int> _started = {};
+
+  /// Per open reader: the platform's stamp of the last block, where that
+  /// block ended, and whether it repeated the stamp before it.
+  final Map<int, int> _stamps = {};
+  final Map<int, int> _ends = {};
+  final Map<int, bool> _repeats = {};
+
   Future<Map<String, Object?>> _call(
     String method, [
     Map<String, Object?> arguments = const {},
@@ -187,9 +202,20 @@ final class ChannelExtractBackend implements ExtractBackend {
         final int? frames = await _firstOpusPacketFrames(demuxer);
         granule = frames == null ? null : frames * rate ~/ 48000;
       }
-      // A decoder that hands out the priming at the container's own times
-      // puts every block that much late.
-      if (answer['leadInApplied'] == false) _shifts[handle] = leadIn;
+      // Where the platform's positions lie against the movie's timeline:
+      // what its decoder took off (the media start, the codec's priming) and
+      // put in front (an empty edit) of the container's own times.
+      final int delay = (demuxer.delay.inMicroseconds * rate / 1000000).round();
+      final int shift = switch (answer['edits']) {
+        // The container's own times.
+        'ignored' => leadIn,
+        // Media Foundation: the media start applied when the edit list has
+        // more than one entry (an empty edit first), never the empty edit.
+        'mediaStartIfSeveral' => demuxer.editCount > 1 ? -delay : leadIn,
+        // The movie's timeline (and a platform that does not say).
+        _ => 0,
+      };
+      if (shift != 0) _shifts[handle] = shift;
       // Not every decoder cuts the codec's padding after the end (Media
       // Foundation keeps WebM's): the extractor stops there.
       final Duration? stated = await demuxer.mediaEnd();
@@ -197,6 +223,7 @@ final class ChannelExtractBackend implements ExtractBackend {
         end = (stated.inMicroseconds * rate / 1000000).round();
       }
     }
+    _channels[handle] = answer['channels']! as int;
     return (
       handle: handle,
       sampleRate: rate,
@@ -227,6 +254,54 @@ final class ChannelExtractBackend implements ExtractBackend {
 
   @override
   Future<AudioBlock?> audioRead(int handle, {required int frames}) async {
+    final List<AudioBlock>? ahead = _ahead[handle];
+    if (ahead != null && ahead.isNotEmpty) return ahead.removeAt(0);
+    final AudioBlock? block = await _follow(handle, frames);
+    if (block == null || !_started.add(handle)) return block;
+    // The first blocks stamped alike may also be times before the start
+    // clamped to 0 (Media Foundation, where the media start falls after the
+    // first packets): then the block stamped otherwise after them starts
+    // inside them, and they lie back to back before it.
+    final List<AudioBlock> run = [block];
+    AudioBlock? next;
+    while (true) {
+      next = await _follow(handle, frames);
+      if (next == null || !(_repeats[handle] ?? false)) break;
+      run.add(next);
+    }
+    final int channels = _channels[handle] ?? 1;
+    final AudioBlock last = run.last;
+    final int end = last.position + last.samples.length ~/ channels;
+    if (run.length > 1 && next != null && next.position < end) {
+      int position = next.position;
+      for (int i = run.length - 1; i >= 0; i--) {
+        position -= run[i].samples.length ~/ channels;
+        run[i] = (position: position, samples: run[i].samples);
+      }
+    }
+    _ahead[handle] = [...run.skip(1), ?next];
+    return run.first;
+  }
+
+  /// The platform's next block. A block stamped as the one before follows
+  /// on from it: a platform may stamp every frame of one packet with the
+  /// packet's time (Media Foundation does with AMR's frames).
+  Future<AudioBlock?> _follow(int handle, int frames) async {
+    final AudioBlock? block = await _read(handle, frames);
+    if (block == null) return null;
+    final int? stamp = _stamps[handle];
+    final int? end = _ends[handle];
+    _stamps[handle] = block.position;
+    final bool repeat = stamp == block.position && end != null;
+    _repeats[handle] = repeat;
+    final int position = repeat ? end : block.position;
+    _ends[handle] = position + block.samples.length ~/ (_channels[handle] ?? 1);
+    return (position: position, samples: block.samples);
+  }
+
+  /// The platform's next block, its position moved onto the movie's
+  /// timeline.
+  Future<AudioBlock?> _read(int handle, int frames) async {
     final Map<String, Object?> answer = await _call('audioRead', {
       'handle': handle,
       'frames': frames,
@@ -242,6 +317,12 @@ final class ChannelExtractBackend implements ExtractBackend {
   @override
   Future<void> audioClose(int handle) {
     _shifts.remove(handle);
+    _channels.remove(handle);
+    _ahead.remove(handle);
+    _started.remove(handle);
+    _stamps.remove(handle);
+    _ends.remove(handle);
+    _repeats.remove(handle);
     return _call('audioClose', {'handle': handle});
   }
 

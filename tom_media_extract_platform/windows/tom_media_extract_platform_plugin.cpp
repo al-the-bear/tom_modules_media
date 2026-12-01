@@ -773,12 +773,14 @@ EncodableValue Run(State& state, const std::string& method,
     if (reader->granule()) {
       out[EncodableValue("granule")] = EncodableValue(*reader->granule());
     }
-    // Media Foundation stamps the sound with the container's own times,
-    // the codec's priming or pre-skip not taken off (the Dart side takes
-    // the lead-in the file states off). Its Opus decoder cuts the pre-skip
-    // from the first packet after a start or a seek; the converter places
-    // that clipped block by the next one.
-    out[EncodableValue("leadInApplied")] = EncodableValue(false);
+    // What Media Foundation's times include (measured, doc/extract_guide.md):
+    // in MP4 and QuickTime the sound track's media start when its edit list
+    // has more than one entry (an empty edit first), never the empty edit,
+    // and times before the start clamped to 0; otherwise the container's own
+    // times, the codec's priming or pre-skip not taken off. Its Opus decoder
+    // cuts the first packet after a start or a seek to 648 of its 960
+    // samples; the converter places that clipped block by the next one.
+    out[EncodableValue("edits")] = EncodableValue("mediaStartIfSeveral");
     state.audio[id] = std::move(reader);
     return EncodableValue(out);
   }

@@ -240,9 +240,9 @@ struct Pipeline {
   }
 };
 
-// Whether one of `bin`'s elements is an AAC decoder: avdec_aac (libav),
-// faad, fdkaacdec.
-bool HasAacDecoder(GstBin* bin) {
+// Whether one of `bin`'s elements comes from a factory whose name holds
+// both `part` and `also` (`also` may be empty).
+bool HasElement(GstBin* bin, const char* part, const char* also) {
   bool found = false;
   GstIterator* elements = gst_bin_iterate_recurse(bin);
   GValue item = G_VALUE_INIT;
@@ -251,7 +251,7 @@ bool HasAacDecoder(GstBin* bin) {
     GstElementFactory* factory = gst_element_get_factory(element);
     const gchar* name =
         factory != nullptr ? gst_plugin_feature_get_name(factory) : "";
-    if (strstr(name, "aac") != nullptr && strstr(name, "dec") != nullptr) {
+    if (strstr(name, part) != nullptr && strstr(name, also) != nullptr) {
       found = true;
     }
     g_value_reset(&item);
@@ -260,6 +260,9 @@ bool HasAacDecoder(GstBin* bin) {
   gst_iterator_free(elements);
   return found;
 }
+
+// Whether `bin` decodes AAC: avdec_aac (libav), faad, fdkaacdec.
+bool HasAacDecoder(GstBin* bin) { return HasElement(bin, "aac", "dec"); }
 
 // The sound of a file through `uridecodebin`, converted to 32-bit float at
 // the track's own rate and channel count; the Dart side mixes and resamples.
@@ -296,11 +299,18 @@ class AudioReader {
       }
     }
     aac_ = HasAacDecoder(GST_BIN(pipeline_.pipeline));
+    mp4_ = HasElement(GST_BIN(pipeline_.pipeline), "qtdemux", "");
     gst_element_set_state(pipeline_.pipeline, GST_STATE_PLAYING);
   }
 
   // AAC's frame length, on whose grid the blocks lie; 0 for other codecs.
   int granule() const { return aac_ ? 1024 : 0; }
+
+  // Whether the times are the container's own: in MP4 and QuickTime
+  // (qtdemux) neither an edit list's media start nor its empty edit is
+  // applied, and AAC keeps its priming in Matroska too; Opus's decoder
+  // drops the pre-skip and its times start after it.
+  bool own_times() const { return mp4_ || aac_; }
 
   int rate() const { return rate_; }
   int channels() const { return channels_; }
@@ -351,6 +361,7 @@ class AudioReader {
   int rate_ = 44100;
   int channels_ = 2;
   bool aac_ = false;
+  bool mp4_ = false;
   bool started_ = false;
 };
 
@@ -571,11 +582,9 @@ FlValue* Run(State& state, const std::string& method, FlValue* args) {
     if (reader->granule() > 0) {
       fl_value_set_string_take(out, "granule", fl_value_new_int(reader->granule()));
     }
-    // GStreamer hands out AAC's priming at the container's times (the Dart
-    // side takes the lead-in the file states off); Opus's decoder drops the
-    // pre-skip and its times start after it.
-    fl_value_set_string_take(out, "leadInApplied",
-                             fl_value_new_bool(reader->granule() == 0));
+    fl_value_set_string_take(
+        out, "edits",
+        fl_value_new_string(reader->own_times() ? "ignored" : "applied"));
     state.audio[id] = std::move(reader);
     return out;
   }

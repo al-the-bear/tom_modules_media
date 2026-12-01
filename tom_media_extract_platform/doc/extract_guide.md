@@ -57,9 +57,21 @@ So on the platforms with files the native backend reads the file itself with
 this package's demuxers (`ChannelExtractBackend.fileReader`, registered by
 `TomMediaExtractPlatformIo` on the five native platforms):
 
-- **The lead-in** (`AudioDemuxer.leadIn`) is taken off the platform's
-  positions where the platform says its decoder did not
-  (`leadInApplied: false` from the native side).
+- **The movie's timeline.** An MP4's or QuickTime file's edit list says
+  where the sound starts in the movie: empty edits before it
+  (`AudioDemuxer.delay`), then the media from its media time (the codec's
+  priming dropped); `AudioDemuxer.leadIn` is the media time less the empty
+  edits. The native side says what its positions include (`edits`):
+  `applied`, the movie's timeline; `ignored`, the container's own times
+  (the lead-in is taken off); `mediaStartIfSeveral`, Media Foundation's
+  rule below. WebM and Matroska have no edit list; their `CodecDelay` is
+  the lead-in.
+- **Blocks stamped alike.** A block stamped as the one before follows on
+  from it: Media Foundation stamps every frame of one AMR sample (three or
+  four 20 ms frames) with the sample's time. When the first blocks are
+  stamped alike and the block stamped otherwise after them starts inside
+  them, they were times before the start clamped to 0 (Media Foundation
+  again): they are put back to back before it.
 - **The codec grid**: AAC's packets are 1024 samples, an Opus packet's
   length is read from its first byte. The first block is put on the grid
   (packets start at multiples of the packet length minus the lead-in) when
@@ -75,15 +87,25 @@ this package's demuxers (`ChannelExtractBackend.fileReader`, registered by
 Apple's decoders seek to any frame and stamp every buffer exactly
 (`positionsExact: true`): no grid is used there.
 
-What each platform does, as measured on the fixtures:
+What each platform does, as measured on the fixtures and the two
+recordings:
 
-| Platform | AAC in MP4 / QuickTime | AAC in Matroska | Opus in WebM |
+| Platform | MP4 / QuickTime (edit list) | AAC in Matroska | Opus in WebM |
 | --- | --- | --- | --- |
-| macOS, iOS | priming off (`AVAudioFile` applies an MP4's edit list, not a QuickTime file's: the package does; it leaves out an empty edit before the sound: the package puts it back) | not readable | not readable |
-| Android | priming off where `MediaExtractor` states the encoder delay | priming kept: taken off | times without `CodecDelay` (taken off); the first packet after a start or a seek comes out 648 of its 960 samples long, stamped with the packet's time |
-| Windows | priming kept: taken off | priming kept: taken off | times without `CodecDelay` (taken off); the first packet after a start or a seek comes out 648 of its 960 samples long, stamped with the packet's time |
-| Linux | priming kept: taken off | priming kept: taken off | pre-skip off; the first buffer after a seek is the packet's end, stamped with the seek's time |
-| Web | this package's demuxer takes the lead-in off | the same | the decoder is told there is no pre-skip (Chrome cuts it from the first packet of every decoder, also after a seek) |
+| macOS, iOS | the movie's timeline, exact positions (`AVAudioFile` applies an MP4's edit list, not a QuickTime file's: the package does; it leaves out an empty edit before the sound: the package puts it back) | not readable | not readable |
+| Android | the movie's timeline where `MediaExtractor` states the encoder delay (`applied`) | the container's times (`ignored`) | the container's times, without `CodecDelay` (`ignored`); the first packet after a start or a seek comes out 648 of its 960 samples long, stamped with the packet's time |
+| Windows | the media start applied when the sound's edit list has more than one entry (an empty edit first, even one of length 0), never the empty edit, times before the start clamped to 0; with one entry the container's own times (`mediaStartIfSeveral`); each frame of an AMR sample stamped with the sample's time | the container's times | the container's times, without `CodecDelay`; the first packet after a start or a seek comes out 648 of its 960 samples long, stamped with the packet's time |
+| Linux | the container's own times, neither the media start nor the empty edit (`ignored`) | the container's times (`ignored`) | pre-skip off (`applied`); the first buffer after a seek is the packet's end, stamped with the seek's time |
+| Web | this package's demuxer: the movie's timeline | the same | the decoder is told there is no pre-skip (Chrome cuts it from the first packet of every decoder, also after a seek) |
+
+Media Foundation's rule was found by measuring its stamps for files that
+differ in one property each. Neither the media time's value, the movie's
+time scale, the brands, the writer, the box order, the sample description
+(the AudioSpecificConfig, `btrt`, the ES_ID), the roll group, the chunk
+layout, the first packet, the edit's length nor the video track decide it;
+the number of entries does: ffmpeg's fixture (one entry) given an empty
+edit before its media is placed by the media time, and Apple's recording
+cut to its one media entry is not.
 
 The example's check measures it: the fixtures' tone is a sine with phase 0
 at time 0, and a range from 1.5 s must lie within 0.1 ms of it. On every
@@ -91,11 +113,13 @@ platform that reads them the fixtures measure 0.0002 ms (AAC; 0.0011 ms for
 the Matroska one in the browser) and 0.002 ms (Opus).
 
 A recording made on Apple's platforms starts its sound track with an empty
-edit (76 ms in the macOS fixture) and drops 2112 priming samples: on macOS,
-iOS, Linux and in the browser its sound comes out on the movie's timeline,
-3.0716 s with the sound from 76 ms. Media Foundation stamps that file's
-first three blocks 0 and the fourth at 960 frames: Windows places such a
-recording's sound 48 ms early.
+edit (76 ms in the macOS fixture) and drops 2112 priming samples; Android's
+emulator recording has an empty edit of 47 ms and AMR-NB sound. On every
+platform that reads them their sound comes out on the movie's timeline:
+the macOS recording 3.0716 s with the sound from 76 ms (49,145 frames at
+16 kHz), the Android one 4.027 s with the sound from 47 ms (64,432 frames;
+its AMR decodes to 3.98 s, 20 ms short of what its sample table states, on
+every decoder).
 
 One limit is the platforms': what Media Foundation's and Android's Opus
 decoders give for the first packet after a start or a seek is 648 samples

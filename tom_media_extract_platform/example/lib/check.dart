@@ -260,6 +260,21 @@ Future<ExtractionCheck> runExtractionCheck(MediaExtractor extractor) async {
     await step('audio', () async {
       final Float32List whole = await samplesOf(extractor.audio(source));
       out['audioFrames'] = whole.length;
+      // On the movie's timeline: the sound tracks' empty edits (76 ms and
+      // 47 ms) before the sound, then what it decodes to.
+      const Map<String, int> recordings = {
+        'recorded_macos.mp4': 49145,
+        'recorded_android.mp4': 64432,
+      };
+      final int? expected = recordings[file];
+      if (expected != null) {
+        expect(
+          whole.length == expected,
+          '${whole.length} frames, not $expected',
+        );
+        // The same sound everywhere: its level, to compare across platforms.
+        out['rmsDbfs'] = describe(whole, 16000).rmsDbfs.toStringAsFixed(2);
+      }
       if (fixture) {
         expect((whole.length - 160000).abs() < 1600, '${whole.length} frames');
         final tone = describe(

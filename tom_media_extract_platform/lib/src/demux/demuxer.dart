@@ -82,6 +82,14 @@ abstract interface class AudioDemuxer {
   /// is the codec's padding.
   Future<Duration?> mediaEnd();
 
+  /// How long the movie runs before the sound starts: an MP4's or QuickTime
+  /// file's empty edits; zero elsewhere.
+  Duration get delay;
+
+  /// The entries of the sound track's edit list (an MP4's or QuickTime
+  /// file's); 0 without one, and in WebM and Matroska.
+  int get editCount;
+
   /// How long the decoded sound runs before the media starts: the codec's
   /// priming (AAC) or pre-skip (Opus), as an MP4's or QuickTime file's edit
   /// list or a Matroska track's CodecDelay states it; negative when an

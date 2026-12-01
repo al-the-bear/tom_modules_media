@@ -142,4 +142,28 @@ void main() {
       isNull,
     );
   });
+
+  test('recorded_macos.mp4: an empty edit before the sound, Apple\'s '
+      'priming after it', () async {
+    final AudioDemuxer demuxer = (await openAudioDemuxer(
+      fixture('recorded_macos.mp4'),
+    ))!;
+    expect(demuxer.editCount, 2);
+    expect(demuxer.delay.inMicroseconds, 3359 * 1000000 ~/ 44100);
+    expect(demuxer.leadIn.inMicroseconds, (2112 - 3359) * 1000000 ~/ 44100);
+    // The sound track's edit: 76 ms of nothing, then 132096 samples.
+    expect(
+      await demuxer.mediaEnd(),
+      Duration(microseconds: 3359 * 1000000 ~/ 44100) +
+          Duration(microseconds: 132096 * 1000000 ~/ 44100),
+    );
+  });
+
+  test('h264_aac.mp4: one edit, no empty edit', () async {
+    final AudioDemuxer demuxer = (await openAudioDemuxer(
+      fixture('h264_aac.mp4'),
+    ))!;
+    expect(demuxer.editCount, 1);
+    expect(demuxer.delay, Duration.zero);
+  });
 }

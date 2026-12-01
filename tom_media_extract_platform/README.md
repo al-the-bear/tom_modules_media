@@ -96,7 +96,9 @@ The example's check over its fixtures (H.264 and AAC in MP4, HEVC and AAC
 in QuickTime, VP9 and Opus in WebM, H.264 and AAC in Matroska) and two
 recordings (macOS, and Android's AMR-NB) on 2026-12-01: the tone's frequency
 and level, ranges exact against their neighbours, the tone's phase within
-0.1 ms, frames 30, 101 and 225 exact at 1 s, 3.367 s and 7.5 s, a key
+0.1 ms, both recordings on the movie's timeline (49,145 and 64,432 frames
+at 16 kHz, their sound tracks' empty edits in front), frames 30, 101 and
+225 exact at 1 s, 3.367 s and 7.5 s, a key
 frame for 3.367 s (60 or 120 by platform; the browser has no key-frame
 seek and gives 101):
 

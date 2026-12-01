@@ -105,7 +105,8 @@ class TomMediaExtractPlatformPlugin : FlutterPlugin, MethodCallHandler {
                 "sampleRate" to reader.rate,
                 "channels" to reader.channels,
                 "granule" to reader.granule,
-                "leadInApplied" to reader.leadInApplied,
+                // The movie's timeline, or the container's own times.
+                "edits" to if (reader.movieTimes) "applied" else "ignored",
             )
         }
         "audioRead" -> {
@@ -276,14 +277,15 @@ private class AudioReader(path: String, startUs: Long) {
         get() = if (mime == "audio/mp4a-latm" && trackRate > 0) 1024 * rate / trackRate else null
 
     /**
-     * Whether the decoder drops the codec's priming and the times start after
-     * it: it does where MediaExtractor states the encoder delay (an MP4's or
-     * QuickTime file's edit list). AAC in Matroska comes with its priming at
-     * the container's times; Opus in WebM with the container's times, its
-     * `CodecDelay` not taken off (the decoder cuts the first packet after a
-     * start or a seek to 648 of its 960 samples).
+     * Whether the times are the movie's (the codec's priming dropped, an
+     * empty edit put in front): they are where MediaExtractor states the
+     * encoder delay (an MP4's or QuickTime file's edit list). AAC in
+     * Matroska comes with its priming at the container's times; Opus in WebM
+     * with the container's times, its `CodecDelay` not taken off (the
+     * decoder cuts the first packet after a start or a seek to 648 of its
+     * 960 samples).
      */
-    var leadInApplied = true
+    var movieTimes = true
         private set
 
     /** A block that did not follow the pending ones. */
@@ -301,7 +303,7 @@ private class AudioReader(path: String, startUs: Long) {
         val format = extractor.getTrackFormat(index)
         mime = format.getString(MediaFormat.KEY_MIME)!!
         // MediaFormat.KEY_ENCODER_DELAY from API 30.
-        leadInApplied = format.containsKey("encoder-delay")
+        movieTimes = format.containsKey("encoder-delay")
         extractor.selectTrack(index)
         if (startUs > 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)

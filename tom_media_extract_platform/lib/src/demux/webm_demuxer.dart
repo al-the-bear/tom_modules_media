@@ -317,6 +317,12 @@ final class WebmAudioDemuxer implements AudioDemuxer {
   Duration get leadIn => _codecDelayTime;
 
   @override
+  Duration get delay => Duration.zero;
+
+  @override
+  int get editCount => 0;
+
+  @override
   Future<Duration?> mediaEnd() async {
     // The padding is marked on the last block; without cues finding it
     // would mean reading the whole file.

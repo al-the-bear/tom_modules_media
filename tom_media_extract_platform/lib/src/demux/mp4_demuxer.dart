@@ -18,6 +18,8 @@ final class Mp4AudioDemuxer implements AudioDemuxer {
     this.track,
     this.duration,
     this.leadIn,
+    this.delay,
+    this.editCount,
     this._end,
     this._packets,
   );
@@ -60,6 +62,12 @@ final class Mp4AudioDemuxer implements AudioDemuxer {
 
   @override
   final Duration leadIn;
+
+  @override
+  final Duration delay;
+
+  @override
+  final int editCount;
 
   final Duration _end;
 
@@ -153,11 +161,13 @@ final class Mp4AudioDemuxer implements AudioDemuxer {
     int mediaStart = 0;
     // The real edit's length in the movie's time scale; null without one.
     int? editLength;
+    int editCount = 0;
     final _Box? elst = trak.child('edts')?.child('elst');
     if (elst != null) {
       final ByteData d = elst.data;
       final int version = d.getUint8(0);
       final int count = d.getUint32(4);
+      editCount = count;
       int at = 8;
       for (int i = 0; i < count; i++) {
         final int segment = version == 1 ? _u64(d, at) : d.getUint32(at);
@@ -236,6 +246,8 @@ final class Mp4AudioDemuxer implements AudioDemuxer {
       track,
       duration,
       Duration(microseconds: (mediaStart - shift) * 1000000 ~/ scale),
+      Duration(microseconds: shift * 1000000 ~/ scale),
+      editCount,
       end,
       packets,
     );
