@@ -1,0 +1,19 @@
+# What the media modules need beyond Dart: Flutter for the plugins and implementations (capture, extraction,
+# transcription, the UI). No secrets.
+# Format: _agent_guidelines/prerequisites_yaml.md (root guidelines); schema: the Tom AI extension's
+# prerequisites.schema.json.
+formatVersion: 1
+sections:
+  - id: repository
+    title: The media modules
+    description: >-
+      tom_media_capture_camera / _record, tom_media_extract_platform, tom_media_sherpa,
+      tom_media_transcribe_android / _apple / _sherpa and tom_media_ui are Flutter plugins and packages; the API
+      packages are plain Dart.
+    secrets: []
+    tools:
+      - id: flutter
+        title: Flutter
+        command: flutter
+        description: Builds and tests the Flutter plugins and their examples.
+        obtain: Install Flutter (https://docs.flutter.dev/get-started/install) and put its bin folder on the PATH.
