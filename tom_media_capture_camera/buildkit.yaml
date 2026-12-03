@@ -1,0 +1,5 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_media_capture_camera
+
+project_id: MCPCAMER
+natures: [tom-framework, tom-flutter]
