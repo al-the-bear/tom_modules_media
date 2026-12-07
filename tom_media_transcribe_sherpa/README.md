@@ -28,15 +28,15 @@ leaves the device.
 
 ## Installation
 
-Inside the workspace the package is taken by path:
+Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_transcribe_sherpa:
-    path: ../tom_media_transcribe_sherpa
-  tom_media_model_store:
-    path: ../tom_media_model_store
+  tom_media_transcribe_sherpa: ^0.1.0
+  tom_media_model_store: ^0.1.0
 ```
+
+Inside the Tom workspace the packages are taken by path (`path: ../tom_media_transcribe_sherpa`).
 
 ## Quick start
 

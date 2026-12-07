@@ -1,8 +1,15 @@
 name: tom_media_ui
 description: >-
-  Widgets of the Tom media packages over tom_media_model alone: the level meter, the record button with its states and the device picker. No platform code.
+  Widgets of the Tom media packages: level meter, record button, device picker, transcript view, waveform with speech and speaker marks, spectrogram. No platform code.
 version: 0.3.0
 repository: https://github.com/al-the-bear/tom_modules_media
+issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
+topics:
+  - audio
+  - waveform
+  - spectrogram
+  - widgets
+  - media
 
 environment:
   sdk: ^3.10.8

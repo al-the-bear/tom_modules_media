@@ -1,8 +1,16 @@
 name: tom_media_transcribe_android
 description: >-
-  Transcripts with Android's SpeechRecognizer over a file (Android 13), on the device only: refused unless the language's on-device pack is installed, the system's error otherwise. An option beside the sherpa-onnx engine, never the default.
+  Transcripts with Android's on-device SpeechRecognizer over a file (Android 13+) for the Tom media packages; refused when the language's pack is not installed.
 version: 0.1.0
 repository: https://github.com/al-the-bear/tom_modules_media
+issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
+topics:
+  - speech-to-text
+  - transcription
+  - speech
+  - android
+platforms:
+  android:
 
 environment:
   sdk: ^3.10.8

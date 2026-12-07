@@ -1,8 +1,14 @@
 name: tom_media_extract
 description: >-
-  The extraction API of the Tom media packages: a media file's facts, its sound as sample chunks or a file, still frames and thumbnail strips. Interfaces only, plain Dart; implementations are packages of their own.
+  The extraction API of the Tom media packages: a media file's facts, its sound as sample chunks or a file, still frames and thumbnail strips. Interfaces only.
 version: 0.1.0
 repository: https://github.com/al-the-bear/tom_modules_media
+issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
+topics:
+  - audio
+  - video
+  - media
+  - thumbnails
 
 environment:
   sdk: ^3.10.8

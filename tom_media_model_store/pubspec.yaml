@@ -1,8 +1,14 @@
 name: tom_media_model_store
 description: >-
-  Model files for the Tom media packages: fetched on the application's call with progress and cancellation, checked against their SHA-256 before use, listed and deleted, with the licences and attributions of what was fetched. A folder on disk (io.dart) or the browser's origin-private file system (web.dart). Plain Dart.
+  Model files for the Tom media packages: fetched on the application's call with progress and cancellation, checked against their SHA-256, listed, deleted, with their licences.
 version: 0.1.0
 repository: https://github.com/al-the-bear/tom_modules_media
+issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
+topics:
+  - media
+  - machine-learning
+  - models
+  - download
 
 environment:
   sdk: ^3.10.8

@@ -40,13 +40,14 @@ from them.
 
 ## Installation
 
-Inside the workspace the package is taken by path:
+Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_ui:
-    path: ../tom_media_ui
+  tom_media_ui: ^0.3.0
 ```
+
+Inside the Tom workspace the packages are taken by path (`path: ../tom_media_ui`).
 
 ## Quick start
 

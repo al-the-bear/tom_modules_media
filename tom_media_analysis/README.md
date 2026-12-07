@@ -29,14 +29,14 @@ speech engine. The repository's README says which packages exist.
 
 ## Installation
 
-Inside the workspace the package is taken by path, together with the
-implementation an application chooses:
+Add it from pub.dev, together with the implementation an application chooses:
 
 ```yaml
 dependencies:
-  tom_media_analysis:
-    path: ../tom_media_analysis
+  tom_media_analysis: ^0.1.0
 ```
+
+Inside the Tom workspace the packages are taken by path (`path: ../tom_media_analysis`).
 
 ## Quick start
 

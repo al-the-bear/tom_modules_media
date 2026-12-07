@@ -16,3 +16,5 @@ The fixture (`assets/speech/en_clean.wav`) is made of FLEURS recordings
 of Universal Representations of Speech", 2022, `google/fleurs` on Hugging
 Face), cut, levelled and joined; the sentences and the voices are
 FLEURS's.
+
+The package on pub.dev leaves these recordings out to stay small; the example runs from the repository, [al-the-bear/tom_modules_media](https://github.com/al-the-bear/tom_modules_media).

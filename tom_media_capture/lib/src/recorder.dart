@@ -49,7 +49,9 @@ final class RecordingEnd {
 
   @override
   bool operator ==(Object other) =>
-      other is RecordingEnd && other.reason == reason && other.message == message;
+      other is RecordingEnd &&
+      other.reason == reason &&
+      other.message == message;
 
   @override
   int get hashCode => Object.hash(reason, message);

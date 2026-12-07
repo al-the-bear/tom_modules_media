@@ -24,3 +24,5 @@ Representations of Speech", 2022, `google/fleurs` on Hugging Face),
 with pink noise at 5 dB SNR, and two speakers taking turns. The recordings
 were cut, levelled, joined and mixed; the sentences and the voices are
 FLEURS's.
+
+The package on pub.dev leaves these recordings out to stay small; the example runs from the repository, [al-the-bear/tom_modules_media](https://github.com/al-the-bear/tom_modules_media).

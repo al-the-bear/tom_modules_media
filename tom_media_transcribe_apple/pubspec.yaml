@@ -1,8 +1,18 @@
 name: tom_media_transcribe_apple
 description: >-
-  Transcripts with Apple's Speech framework on macOS and iOS, on the device only: the sound written to a file the recognizer reads, every utterance kept with its words, times and confidence; a locale that does not run on the device is refused with the system's reason.
+  Transcripts with Apple's Speech framework on macOS and iOS, on the device only, for the Tom media packages: utterances with their words, times and confidence.
 version: 0.1.0
 repository: https://github.com/al-the-bear/tom_modules_media
+issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
+topics:
+  - speech-to-text
+  - transcription
+  - speech
+  - ios
+  - macos
+platforms:
+  ios:
+  macos:
 
 environment:
   sdk: ^3.10.8

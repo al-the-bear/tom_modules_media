@@ -1,8 +1,15 @@
 name: tom_media_extract_platform
 description: >-
-  Sound and still frames out of media files for the Tom media packages, over each platform's own decoders: AVFoundation on macOS and iOS, MediaExtractor and MediaCodec on Android, Media Foundation on Windows, the system's GStreamer on Linux, Web Audio, WebCodecs and a video element in the browser. Implements tom_media_extract's extractor; one plugin package for all six platforms.
+  Sound and frames out of media files for the Tom media packages over each platform's own decoders: AVFoundation, MediaCodec, Media Foundation, GStreamer, WebCodecs.
 version: 0.1.1
 repository: https://github.com/al-the-bear/tom_modules_media
+issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
+topics:
+  - audio
+  - video
+  - thumbnails
+  - decoding
+  - media
 
 environment:
   sdk: ^3.10.8

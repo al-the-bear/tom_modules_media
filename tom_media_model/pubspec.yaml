@@ -1,11 +1,15 @@
 name: tom_media_model
 description: >-
-  The values the Tom media packages exchange: media sources, audio formats
-  and sample chunks, frames, recordings, transcripts with timed segments
-  (text, SRT, WebVTT), audio analysis results, capabilities and typed errors,
-  each with JSON. Plain Dart, for every platform.
+  The values the Tom media packages exchange: sources, audio formats and samples, frames, recordings, timed transcripts (SRT, WebVTT) and analysis results. Plain Dart.
 version: 0.2.0
 repository: https://github.com/al-the-bear/tom_modules_media
+issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
+topics:
+  - audio
+  - video
+  - media
+  - transcription
+  - subtitles
 
 environment:
   sdk: ^3.10.8

@@ -61,6 +61,8 @@ loudness, the marked speech stretches and sentences with their speakers):
 The mono fixtures were written by the media probe's fixture scripts,
 archived with the probe in `tom_archived` (`code/261207_tom-media-probe/`).
 
+The package on pub.dev leaves these recordings out to stay small; the example runs from the repository, [al-the-bear/tom_modules_media](https://github.com/al-the-bear/tom_modules_media).
+
 ## License
 
 BSD 3-Clause, like the package.

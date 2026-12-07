@@ -1,8 +1,15 @@
 name: tom_media_analysis_sherpa
 description: >-
-  Audio analysis on the device over sherpa-onnx: speech stretches (Silero VAD), who speaks when (pyannote segmentation 3.0 with 3D-Speaker CAM++), with the number of speakers when it is known, and sound events (CED mini). The catalogue of its models for tom_media_model_store, with their licences.
+  Audio analysis on the device over sherpa-onnx for the Tom media packages: speech stretches (Silero VAD), who speaks when (pyannote, CAM++) and sound events (CED).
 version: 0.1.0
 repository: https://github.com/al-the-bear/tom_modules_media
+issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
+topics:
+  - speaker-diarization
+  - voice-activity-detection
+  - audio-classification
+  - sherpa-onnx
+  - audio
 
 environment:
   sdk: ^3.10.8

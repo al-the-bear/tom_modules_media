@@ -1,0 +1,6 @@
+# The published package leaves the example's videos out (several MB);
+# they are in the repository, github.com/al-the-bear/tom_modules_media.
+example/assets/**/*.mp4
+example/assets/**/*.mov
+example/assets/**/*.mkv
+example/assets/**/*.webm

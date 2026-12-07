@@ -1,0 +1,3 @@
+# The published package leaves the example's recordings out (several MB);
+# they are in the repository, github.com/al-the-bear/tom_modules_media.
+example/assets/**/*.flac

@@ -1,8 +1,15 @@
 name: tom_media_analysis
 description: >-
-  The audio analysis API of the Tom media packages: signal figures, speech stretches, speakers and sound events. Interfaces only, plain Dart; implementations are packages of their own.
+  The audio analysis API of the Tom media packages: signal figures, speech stretches, speakers and sound events. Interfaces only; implementations are separate packages.
 version: 0.1.0
 repository: https://github.com/al-the-bear/tom_modules_media
+issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
+topics:
+  - audio
+  - audio-analysis
+  - loudness
+  - speech
+  - media
 
 environment:
   sdk: ^3.10.8

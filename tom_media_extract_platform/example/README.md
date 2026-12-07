@@ -19,3 +19,5 @@ browser's console), in Chrome with the script heap's peak.
 The fixtures (`assets/fixtures/`, see its README) carry their frame number
 in the picture and a 440 Hz tone, so the check verifies the frame and the
 sound it gets back.
+
+The package on pub.dev leaves these recordings out to stay small; the example runs from the repository, [al-the-bear/tom_modules_media](https://github.com/al-the-bear/tom_modules_media).

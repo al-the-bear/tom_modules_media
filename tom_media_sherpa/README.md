@@ -49,13 +49,14 @@ package comes with it.
 
 ## Installation
 
-Inside the workspace the package is taken by path:
+Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_sherpa:
-    path: ../tom_media_sherpa
+  tom_media_sherpa: ^0.2.0
 ```
+
+Inside the Tom workspace the packages are taken by path (`path: ../tom_media_sherpa`).
 
 The engine adds its binaries to an application: on macOS 66 MB, on Android
 85 MB for all four ABIs, in the browser 16 MB of WebAssembly.
