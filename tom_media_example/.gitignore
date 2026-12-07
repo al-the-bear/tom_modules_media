@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# An application keeps its lock tracked (tom_app_locks).
+!/pubspec.lock
