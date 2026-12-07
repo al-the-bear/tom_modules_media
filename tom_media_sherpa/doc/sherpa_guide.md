@@ -36,6 +36,8 @@ The isolate and the worker serve the same requests, `{id, op, args}` in and
 | `flush` | handle | the stretches still open |
 | `openDiarizer` | handle, segmentation and embedding model paths, threads, speakers (−1: found), threshold, minSpeech, minSilence | – |
 | `diarize` | handle, the whole sound's samples | the turns, as start, end (seconds) and speaker |
+| `openTagger` | handle, CED model path, labels path, threads (not served by the worker) | – |
+| `tag` | handle, at most ten seconds of samples, top | the events, as name and probability, the most likely first |
 | `close` | handle | – |
 
 `SherpaChannelEngine` is the client both share; a failure inside the

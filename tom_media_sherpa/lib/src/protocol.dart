@@ -31,7 +31,16 @@ abstract final class SherpaOp {
   /// `{handle, samples}` → `[start, end, speaker, start, end, speaker, …]`.
   static const String diarize = 'diarize';
 
-  /// `{handle}`: frees a recognizer, a detector or a diarizer.
+  /// `{handle, model, labels, threads}`: opens sound-event tagging (CED).
+  /// Not served by the Web Worker: sherpa-onnx's WebAssembly build has no
+  /// audio tagging.
+  static const String openTagger = 'openTagger';
+
+  /// `{handle, samples, top}` → `[name, probability, name, probability, …]`,
+  /// the most likely first.
+  static const String tag = 'tag';
+
+  /// `{handle}`: frees a recognizer, a detector, a diarizer or a tagger.
   static const String close = 'close';
 }
 
@@ -68,6 +77,14 @@ List<SherpaTurn> turnsFromMessage(Object? message) {
         end: (flat[i + 1]! as num).toDouble(),
         speaker: (flat[i + 2]! as num).toInt(),
       ),
+  ];
+}
+
+List<SherpaEvent> eventsFromMessage(Object? message) {
+  final List<Object?> flat = message! as List<Object?>;
+  return [
+    for (int i = 0; i + 1 < flat.length; i += 2)
+      (name: flat[i]! as String, probability: (flat[i + 1]! as num).toDouble()),
   ];
 }
 

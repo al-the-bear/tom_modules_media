@@ -26,6 +26,11 @@ package comes with it.
   recording with pyannote's segmentation and a speaker embedding model
   (for `tom_media_analysis_sherpa`): turns with their start, end and
   speaker, the number of speakers given or found.
+- **Sound events.** `openTagger` names the sounds of up to ten seconds
+  with CED (the 527 classes of AudioSet, for `tom_media_analysis_sherpa`).
+  Not in the browser: sherpa-onnx's WebAssembly build has no audio
+  tagging, which `tagsSoundEvents` says and `openTagger` reports as
+  `MediaUnavailable`.
 - **Level evening.** Sentences of one recording can differ by more than
   20 dB, and the detector then misses the quiet ones. `LevelEvener` raises
   speech that is too quiet to within 12 dB of −20 dBFS before the detector

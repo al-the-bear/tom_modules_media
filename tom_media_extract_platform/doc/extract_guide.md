@@ -14,7 +14,7 @@ puts `FakeExtractBackend` (`testing.dart`) in its place.
 | Platform | Decoder | Rate given to Dart |
 | --- | --- | --- |
 | macOS, iOS | `AVAudioFile` where it opens the file, else `AVAssetReader` | the track's |
-| Android | `MediaExtractor` with `MediaCodec` (float PCM where offered) | the track's (twice it for HE-AAC) |
+| Android | `MediaExtractor` with `MediaCodec` (float PCM asked for where a decoder decodes, the extractor's own encoding kept for `audio/raw`: WAV, and FLAC on Android 16, whose `MediaExtractor` decodes it itself) | the track's (twice it for HE-AAC) |
 | Windows | Media Foundation's Source Reader, float PCM | the track's |
 | Linux | the system's GStreamer (`uridecodebin`, `audioconvert`, `appsink`), F32LE | the track's |
 | Web | WebCodecs' `AudioDecoder` over this package's demuxers; else Web Audio's `decodeAudioData` | the track's; the rate asked for with `decodeAudioData` |

@@ -11,7 +11,8 @@
 
 The media UI module provides widgets over `tom_media_model` alone: a level
 meter, a record button that follows a recording through its states, a
-device picker and a transcript view. They take values and callbacks and
+device picker, a transcript view, a waveform with speech and speaker
+marks and a spectrogram. They take values and callbacks and
 know no recorder and no engine.
 
 ## Class Hierarchy
@@ -21,7 +22,9 @@ StatelessWidget
 ├── MediaLevelMeter
 ├── MediaRecordButton
 ├── MediaDevicePicker
-└── MediaTranscriptView
+├── MediaTranscriptView
+├── MediaWaveformView
+└── MediaSpectrogramView
 
 MediaRecordButtonLabels
 ```
@@ -119,6 +122,40 @@ A transcript as a list, one row per segment.
 | --- | --- | --- |
 | `speakerColor(speaker, scheme)` | `Color` | The colour of a speaker's label, the same for a label everywhere. |
 | `clock(time)` | `String` | `m:ss`, or `h:mm:ss` past an hour. |
+
+### MediaWaveformView
+
+A waveform with speech and speaker marks under it.
+
+| Constructor | Description |
+| --- | --- |
+| `MediaWaveformView` | `waveform` required; `speech`, `speakers`, `position`, `onSeek`, `color`, `speechColor`, `height` (96), `markHeight` (6), `semanticLabel`. |
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `waveform` | `Waveform` | The minimum and maximum per bucket, any number of buckets. |
+| `speech` | `List<TimeSpan>` | Drawn as a band under the wave. |
+| `speakers` | `List<SpeakerTurn>` | Drawn as a band coloured per speaker (`MediaTranscriptView.speakerColor`). |
+| `position` | `Duration?` | Drawn as a line. |
+| `onSeek` | `ValueChanged<Duration>?` | Told the time tapped or dragged to. |
+| `color`, `speechColor` | `Color?` | The wave's and the speech band's colours; the theme's primary and tertiary by default. |
+| `height`, `markHeight` | `double` | The height taken where the parent leaves it open; each band's. |
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `timeAt(dx, width)` | `Duration` | The time at `dx` of a view `width` wide, clamped to the sound. |
+
+### MediaSpectrogramView
+
+A spectrogram, time across and frequency up.
+
+| Constructor | Description |
+| --- | --- |
+| `MediaSpectrogramView` | `spectrogram` required; `minDb` (-100), `maxDb` (-20), `position`, `onSeek`, `height` (128), `semanticLabel`. |
+
+| Static | Returns | Description |
+| --- | --- | --- |
+| `colorFor(level, minDb, maxDb)` | `Color` | A level's colour, dark to bright, clamped to the range. |
 
 ## Enums
 

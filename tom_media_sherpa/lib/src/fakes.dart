@@ -13,6 +13,9 @@ typedef FakeRecognition =
       Float32List samples,
     );
 
+/// Answers a tagger's window (16 kHz mono) as a test wants it.
+typedef FakeTagging = List<SherpaEvent> Function(Float32List samples);
+
 /// An engine in the calling isolate: its detector calls a window of 512
 /// samples speech when its peak is above [speechAbove] (stretches end after
 /// [minSilence] windows of silence), its recognizer answers [recognize].
@@ -22,12 +25,24 @@ final class FakeSherpaEngine extends SherpaEngine {
     this.speechAbove = 0.05,
     this.minSilence = 12,
     this.failOpen,
-  }) : _recognize =
+    this.tagsSoundEvents = true,
+    FakeTagging? tag,
+  }) : _tag = tag ?? _loudness,
+       _recognize =
            recognize ??
            ((SherpaRecognizerModel m, Float32List s) =>
                SherpaRecognition(text: '${s.length} samples'));
 
   final FakeRecognition _recognize;
+  final FakeTagging _tag;
+
+  /// Whether [openTagger] works; false plays the browser.
+  @override
+  final bool tagsSoundEvents;
+
+  /// The windows every tagger was given, in order.
+  final List<Float32List> tagged = [];
+
   final double speechAbove;
   final int minSilence;
 
@@ -72,6 +87,31 @@ final class FakeSherpaEngine extends SherpaEngine {
     required String embedding,
     SherpaDiarizerSettings settings = const SherpaDiarizerSettings(),
   }) async => _FakeDiarizer(this);
+
+  @override
+  Future<SherpaTagger> openTagger({
+    required String model,
+    required String labels,
+  }) async {
+    if (!tagsSoundEvents) throw sherpaNoTaggingInBrowser;
+    return _FakeTagger(this);
+  }
+
+  /// The fake's default tagging: `Speech` as likely as the window's peak,
+  /// `Silence` as likely as its absence.
+  static List<SherpaEvent> _loudness(Float32List samples) {
+    double peak = 0;
+    for (final double s in samples) {
+      peak = math.max(peak, s.abs());
+    }
+    final double p = math.min(1, peak);
+    return [
+      (name: 'Speech', probability: p),
+      (name: 'Silence', probability: 1 - p),
+    ]..sort(
+      (SherpaEvent a, SherpaEvent b) => b.probability.compareTo(a.probability),
+    );
+  }
 
   @override
   Future<void> dispose() async {
@@ -161,6 +201,21 @@ final class _FakeDetector implements SherpaDetector {
       _start = null;
     }
     return found;
+  }
+
+  @override
+  Future<void> close() async {}
+}
+
+final class _FakeTagger implements SherpaTagger {
+  _FakeTagger(this._engine);
+
+  final FakeSherpaEngine _engine;
+
+  @override
+  Future<List<SherpaEvent>> tag(Float32List samples, {int top = 5}) async {
+    _engine.tagged.add(samples);
+    return _engine._tag(samples).take(top).toList();
   }
 
   @override

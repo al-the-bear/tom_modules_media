@@ -97,6 +97,17 @@ abstract class SherpaEngine {
     SherpaDiarizerSettings settings = const SherpaDiarizerSettings(),
   });
 
+  /// Whether [openTagger] works here: false in the browser, where
+  /// sherpa-onnx's WebAssembly build has no audio tagging.
+  bool get tagsSoundEvents;
+
+  /// Sound events: a CED [model] with its [labels] (the AudioSet class
+  /// list). Throws [MediaUnavailable] where [tagsSoundEvents] is false.
+  Future<SherpaTagger> openTagger({
+    required String model,
+    required String labels,
+  });
+
   /// Stops the engine and frees what is open on it; [start] then starts a
   /// new one.
   Future<void> dispose();
@@ -252,6 +263,24 @@ abstract interface class SherpaDiarizer {
   Future<void> close();
 }
 
+/// A sound event and how likely it is, from 0 to 1.
+typedef SherpaEvent = ({String name, double probability});
+
+/// Sound events in a stretch of sound.
+abstract interface class SherpaTagger {
+  /// The [top] most likely events of [samples] (16 kHz mono, at most ten
+  /// seconds: CED's position table holds no more), the most likely first.
+  Future<List<SherpaEvent>> tag(Float32List samples, {int top = 5});
+
+  Future<void> close();
+}
+
+/// The reason sound events are not offered in the browser.
+const MediaUnavailable sherpaNoTaggingInBrowser = MediaUnavailable(
+  'Sound events are not available in the browser.',
+  detail: "sherpa-onnx's WebAssembly build has no audio tagging",
+);
+
 /// What a recognizer made of a stretch of sound.
 final class SherpaRecognition {
   const SherpaRecognition({
@@ -310,6 +339,7 @@ final class SherpaChannelEngine extends SherpaEngine {
     required this.runsIn,
     required this.threads,
     required Future<void> Function() stop,
+    this.tagsSoundEvents = true,
   }) : _send = send,
        _stop = stop;
 
@@ -323,6 +353,9 @@ final class SherpaChannelEngine extends SherpaEngine {
 
   @override
   final int threads;
+
+  @override
+  final bool tagsSoundEvents;
 
   Future<Object?> call(String op, Map<String, Object?> args) async {
     if (_disposed) {
@@ -379,6 +412,26 @@ final class SherpaChannelEngine extends SherpaEngine {
       ...settings.toMessage(),
     });
     return _ChannelDiarizer(this, handle);
+  }
+
+  @override
+  Future<SherpaTagger> openTagger({
+    required String model,
+    required String labels,
+  }) async {
+    if (!tagsSoundEvents) throw sherpaNoTaggingInBrowser;
+    final int handle = _next++;
+    try {
+      await call(SherpaOp.openTagger, {
+        'handle': handle,
+        'model': model,
+        'labels': labels,
+        'threads': threads,
+      });
+    } on MediaFailed catch (e) {
+      throw MediaFailed('CED cannot be loaded.', detail: e.detail);
+    }
+    return _ChannelTagger(this, handle);
   }
 
   @override
@@ -444,6 +497,26 @@ final class _ChannelDetector implements SherpaDetector {
   Future<List<SherpaSpeech>> flush() async => speechFromMessage(
     await _engine.call(SherpaOp.flush, {'handle': _handle}),
   );
+
+  @override
+  Future<void> close() => _engine.call(SherpaOp.close, {'handle': _handle});
+}
+
+final class _ChannelTagger implements SherpaTagger {
+  _ChannelTagger(this._engine, this._handle);
+
+  final SherpaChannelEngine _engine;
+  final int _handle;
+
+  @override
+  Future<List<SherpaEvent>> tag(Float32List samples, {int top = 5}) async =>
+      eventsFromMessage(
+        await _engine.call(SherpaOp.tag, {
+          'handle': _handle,
+          'samples': samples,
+          'top': top,
+        }),
+      );
 
   @override
   Future<void> close() => _engine.call(SherpaOp.close, {'handle': _handle});

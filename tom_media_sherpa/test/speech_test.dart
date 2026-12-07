@@ -279,6 +279,68 @@ void main() {
     expect(const SherpaDiarizerSettings().toMessage()['speakers'], -1);
   });
 
+  group('sound events', () {
+    test('a tagger answers the most likely events first', () async {
+      final FakeSherpaEngine engine = FakeSherpaEngine();
+      final SherpaTagger tagger = await engine.openTagger(
+        model: 'model.int8.onnx',
+        labels: 'class_labels_indices.csv',
+      );
+      final List<SherpaEvent> events = await tagger.tag(tone(1, -6), top: 1);
+      expect(events.single.name, 'Speech');
+      expect(engine.tagged.single.length, 16000);
+    });
+
+    test('an engine without tagging refuses it with the reason', () async {
+      expect(FakeSherpaEngine(tagsSoundEvents: false).tagsSoundEvents, false);
+      await expectLater(
+        FakeSherpaEngine(
+          tagsSoundEvents: false,
+        ).openTagger(model: 'm', labels: 'l'),
+        throwsA(
+          isA<MediaUnavailable>().having(
+            (MediaUnavailable e) => e.detail,
+            'detail',
+            contains('WebAssembly'),
+          ),
+        ),
+      );
+    });
+
+    test('the channel engine reads the backend\'s flat answer', () async {
+      final List<Map<String, Object?>> sent = [];
+      final SherpaChannelEngine engine = SherpaChannelEngine(
+        runsIn: 'test',
+        threads: 1,
+        stop: () async {},
+        send: (String op, Map<String, Object?> args) async {
+          sent.add({'op': op, ...args});
+          return op == 'tag' ? <Object?>['Music', 0.9, 'Speech', 0.2] : null;
+        },
+      );
+      final SherpaTagger tagger = await engine.openTagger(
+        model: 'm',
+        labels: 'l',
+      );
+      final List<SherpaEvent> events = await tagger.tag(Float32List(16));
+      expect(events.map((e) => e.name), ['Music', 'Speech']);
+      expect(events.first.probability, 0.9);
+      expect(sent.map((m) => m['op']), ['openTagger', 'tag']);
+      expect(sent.last['top'], 5);
+      final SherpaChannelEngine browser = SherpaChannelEngine(
+        runsIn: 'web worker',
+        threads: 1,
+        stop: () async {},
+        tagsSoundEvents: false,
+        send: (String op, Map<String, Object?> args) async => null,
+      );
+      await expectLater(
+        browser.openTagger(model: 'm', labels: 'l'),
+        throwsA(isA<MediaUnavailable>()),
+      );
+    });
+  });
+
   test(
     'without a registered implementation the engine is unavailable',
     () async {

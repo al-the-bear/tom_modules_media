@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.1
+
+Android: `audio/raw` tracks (WAV, and FLAC on Android 16, whose
+`MediaExtractor` decodes FLAC itself) keep the PCM encoding the extractor
+states instead of being labelled float: the raw decoder passes the samples
+through, so 16-bit samples were read as floats (noise and NaN). The
+decoder's output is read in whatever encoding it reports (8-, 16-, 24- and
+32-bit integers or float). Found by `tom_media_analysis_sherpa`'s check,
+which reads FLAC fixtures.
+
 ## 0.1.0
 
 Sound and still frames out of media files on macOS, iOS, Android, Windows,

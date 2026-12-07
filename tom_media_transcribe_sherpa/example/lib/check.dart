@@ -9,8 +9,8 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:tom_media_model_store/tom_media_model_store.dart'
-    show ModelDownload, ModelFile;
+import 'package:tom_media_analysis_sherpa/tom_media_analysis_sherpa.dart'
+    show SherpaAnalysisModels;
 import 'package:tom_media_sherpa/tom_media_sherpa.dart'
     show SherpaDiarizer, SherpaTurn;
 import 'package:tom_media_transcribe_sherpa/tom_media_transcribe_sherpa.dart';
@@ -67,58 +67,6 @@ final Map<String, MediaModel> modelsByName = {
   'whisper-small': SherpaSpeechModels.whisperSmall,
   'parakeet-v3': SherpaSpeechModels.parakeetV3,
 };
-
-/// Speaker separation's models (pyannote segmentation 3.0, MIT; 3D-Speaker
-/// CAM++, Apache-2.0), for the check's speaker step. Their catalogue
-/// belongs to `tom_media_analysis_sherpa`; the check names them itself.
-final MediaModel speakerSegmentation = MediaModel(
-  id: 'pyannote-segmentation-3-0',
-  title: 'pyannote segmentation 3.0 (int8)',
-  purpose: 'who speaks when: speech and speaker changes',
-  baseUrl: Uri.parse(
-    'https://github.com/k2-fsa/sherpa-onnx/releases/download/'
-    'speaker-segmentation-models/',
-  ),
-  licence: 'MIT',
-  licenceUrl: 'https://huggingface.co/pyannote/segmentation-3.0',
-  downloads: [
-    ModelDownload.archive(
-      'sherpa-onnx-pyannote-segmentation-3-0.tar.bz2',
-      size: 6958444,
-      sha256:
-          '24615ee884c897d9d2ba09bb4d30da6bb1b15e685065962db5b02e76e4996488',
-      files: [
-        ModelFile(
-          'model.int8.onnx',
-          size: 1540506,
-          sha256:
-              'd582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d',
-          member: 'sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx',
-        ),
-      ],
-    ),
-  ],
-);
-
-final MediaModel speakerEmbedding = MediaModel(
-  id: '3dspeaker-campplus-en',
-  title: '3D-Speaker CAM++ (English, VoxCeleb)',
-  purpose: 'who speaks when: telling voices apart',
-  baseUrl: Uri.parse(
-    'https://github.com/k2-fsa/sherpa-onnx/releases/download/'
-    'speaker-recongition-models/',
-  ),
-  licence: 'Apache-2.0',
-  licenceUrl: 'https://github.com/modelscope/3D-Speaker/blob/main/LICENSE',
-  downloads: [
-    ModelDownload.file(
-      '3dspeaker_speech_campplus_sv_en_voxceleb_16k.onnx',
-      size: 29596979,
-      sha256:
-          '98daf9bcf1c8abf3db374fec4c27a5eda7c58705bb3f180d057b085a72a88bb5',
-    ),
-  ],
-);
 
 /// A fixture's samples, in chunks of one second as an extractor gives them.
 Future<Float32List> fixtureSamples(String name) async {
@@ -296,8 +244,12 @@ Future<TranscriptCheck> runTranscriptCheck({
   }
   if (speakers) {
     // `en_two`: six FLEURS voices, each sentence read by someone else.
-    final LocalModel segmentation = await store.fetch(speakerSegmentation);
-    final LocalModel embedding = await store.fetch(speakerEmbedding);
+    final LocalModel segmentation = await store.fetch(
+      SherpaAnalysisModels.speakerSegmentation,
+    );
+    final LocalModel embedding = await store.fetch(
+      SherpaAnalysisModels.speakerEmbedding,
+    );
     final SherpaDiarizer diarizer = await engine.openDiarizer(
       segmentation: segmentation.path('model.int8.onnx'),
       embedding: embedding.path(

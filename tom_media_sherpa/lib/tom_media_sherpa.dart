@@ -20,15 +20,18 @@ export 'src/engine.dart'
         SherpaDiarizer,
         SherpaDiarizerSettings,
         SherpaEngine,
+        SherpaEvent,
         SherpaModelKind,
         SherpaRecognition,
         SherpaRecognizer,
         SherpaRecognizerModel,
         SherpaSend,
         SherpaSpeech,
+        SherpaTagger,
         SherpaTurn,
         SherpaStarter,
-        sherpaFormat;
+        sherpaFormat,
+        sherpaNoTaggingInBrowser;
 export 'src/level.dart';
 export 'src/models.dart';
 export 'src/speech.dart';

@@ -1,0 +1,11 @@
+{
+  "source": "en_two (FLEURS, CC-BY-4.0) in the left channel, m120_c_major (generated) 6 dB lower in the right, 30 s",
+  "seconds": 30.0,
+  "loudness": {
+    "integratedLufs": -24.3,
+    "rangeLu": 4.6,
+    "shortTermMaxLufs": -21.4,
+    "samplePeakDbfs": -1.7,
+    "meter": "FFmpeg ebur128, stereo, 48 kHz"
+  }
+}

@@ -1,0 +1,19 @@
+name: tom_media_analysis_dart
+description: >-
+  Audio analysis in pure Dart for the Tom media packages: peak and RMS, EBU R128 loudness measured per channel (integrated, short-term, loudness range), the true peak by 4x oversampling, a waveform and a spectrogram sized for display, all streamed chunk by chunk. No Flutter: it runs in an application, a command-line tool or on a server.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  fftea: ^1.5.0
+  tom_media_analysis:
+    path: ../tom_media_analysis
+  tom_media_model:
+    path: ../tom_media_model
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

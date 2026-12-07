@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   path_provider: ^2.1.5
+  tom_media_analysis_sherpa:
+    path: ../../tom_media_analysis_sherpa
   tom_media_model_store:
     path: ../../tom_media_model_store
   tom_media_sherpa:

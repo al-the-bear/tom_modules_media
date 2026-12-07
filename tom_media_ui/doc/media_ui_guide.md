@@ -55,6 +55,28 @@ the word. `position` (the player's time) marks the segment it falls in.
 `Speaker 1`; each label has one colour wherever it appears. Without
 segments the view says `emptyText`.
 
+## MediaWaveformView
+
+A `Waveform` (an analyzer's minimum and maximum per bucket) drawn across
+the width: one vertical line per pixel column over the buckets it covers,
+so any number of buckets fits. Under the wave, `speech` (`TimeSpan`s)
+marks the stretches of speech as a band and `speakers` (`SpeakerTurn`s)
+the turns as a band coloured per speaker, in `MediaTranscriptView`'s
+colours; `position` draws a line. With `onSeek` a tap or a drag reports
+the time under it (`timeAt`). The view fills the height it is given and
+takes `height` where the parent leaves it open; each band of marks is
+`markHeight` high. Its semantics read `semanticLabel` and the position.
+
+## MediaSpectrogramView
+
+A `Spectrogram` with time across and the bands from the lowest at the
+bottom to the highest at the top (logarithmic, as the analyzer forms
+them). More columns than pixels are averaged. Each level between `minDb`
+(-100) and `maxDb` (-20) takes a colour on a black, violet, red, orange,
+pale yellow scale (`colorFor`), which reads as louder in grey as well;
+anything outside is clamped. `position` draws a line; `onSeek` reports the
+time of a tap. Its semantics read the frequency range and the length.
+
 ## Texts
 
 Every text the widgets show is a parameter with an English default, so an

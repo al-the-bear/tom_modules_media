@@ -22,6 +22,7 @@ SherpaEngine (abstract)      ← SherpaChannelEngine (isolate, Web Worker), Fake
 SherpaRecognizer (interface)
 SherpaDetector (interface)
 SherpaDiarizer (interface)
+SherpaTagger (interface)
 SherpaDiarizerSettings
 SherpaRecognizerModel
 SherpaDetectorSettings
@@ -45,6 +46,8 @@ SherpaBackendError (Exception)
 | `openRecognizer(model)` | `Future<SherpaRecognizer>`; `MediaFailed` when the files do not make a model. |
 | `openDetector(model, {settings})` | `Future<SherpaDetector>` over Silero VAD's file. |
 | `openDiarizer({segmentation, embedding, settings})` | `Future<SherpaDiarizer>`: who speaks when, over pyannote segmentation and a speaker embedding model. |
+| `tagsSoundEvents` | Whether `openTagger` works here: false in the browser. |
+| `openTagger({model, labels})` | `Future<SherpaTagger>`: sound events, over CED and its class list; `MediaUnavailable` (`sherpaNoTaggingInBrowser`) where `tagsSoundEvents` is false. |
 | `dispose()` | Stops the engine and frees what is open on it. |
 
 ### SherpaChannelEngine
@@ -90,6 +93,13 @@ order; `close()`. Settings: `speakers` (null: found by `threshold`),
 `threshold` (0.5), `minSpeech` (0.3 s), `minSilence` (0.5 s);
 `toMessage()`.
 
+### SherpaTagger
+
+`tag(samples, {top = 5})` → `Future<List<SherpaEvent>>` for at most ten
+seconds of 16 kHz mono, the record `({String name, double probability})`,
+the most likely first; `close()`. `sherpaNoTaggingInBrowser` is the
+`MediaUnavailable` an engine without tagging throws.
+
 ## Speech stretches
 
 ### SpeechStretcher
@@ -124,8 +134,12 @@ words moves the level.
 ## Testing
 
 `FakeSherpaEngine({recognize, speechAbove = 0.05, minSilence = 12,
-failOpen})` in `testing.dart`, `recognize` a `FakeRecognition` (the model
-and the samples in, a `SherpaRecognition` out): a detector that calls a window of 512
-samples speech when its peak is above `speechAbove`, recognizers that
-answer `recognize`; `recognized` and `languages` list what they were given,
-`disposed` says whether it was disposed.
+failOpen, tagsSoundEvents = true, tag})` in `testing.dart`, `recognize` a
+`FakeRecognition` (the model and the samples in, a `SherpaRecognition`
+out), `tag` a `FakeTagging` (a window in, its events out; by default
+`Speech` as likely as the window's peak): a detector that calls a window of
+512 samples speech when its peak is above `speechAbove`, recognizers that
+answer `recognize`, taggers that answer `tag` (none with
+`tagsSoundEvents: false`, as in the browser); `recognized`, `languages` and
+`tagged` list what they were given, `disposed` says whether it was
+disposed.

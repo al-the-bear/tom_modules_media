@@ -121,6 +121,7 @@ Future<SherpaEngine> startWorkerEngine({int threads = 1}) async {
   return SherpaChannelEngine(
     runsIn: 'web worker',
     threads: 1,
+    tagsSoundEvents: false,
     send: (String op, Map<String, Object?> args) {
       if (stopped) {
         return Future<Object?>.error(

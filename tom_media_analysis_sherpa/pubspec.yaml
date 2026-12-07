@@ -1,0 +1,25 @@
+name: tom_media_analysis_sherpa
+description: >-
+  Audio analysis on the device over sherpa-onnx: speech stretches (Silero VAD), who speaks when (pyannote segmentation 3.0 with 3D-Speaker CAM++), with the number of speakers when it is known, and sound events (CED mini). The catalogue of its models for tom_media_model_store, with their licences.
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  tom_media_analysis:
+    path: ../tom_media_analysis
+  tom_media_model:
+    path: ../tom_media_model
+  tom_media_model_store:
+    path: ../tom_media_model_store
+  tom_media_sherpa:
+    path: ../tom_media_sherpa
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

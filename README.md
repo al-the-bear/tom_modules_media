@@ -49,10 +49,10 @@ repository; the others are designed and not yet written.
 | [`tom_media_transcribe_apple`](tom_media_transcribe_apple/) | Flutter plugin, implementation | Apple's Speech framework over a file (macOS, iOS), on the device only. | present |
 | [`tom_media_transcribe_android`](tom_media_transcribe_android/) | Flutter plugin, implementation | Android's `SpeechRecognizer` over a file, on the device only. | present |
 | [`tom_media_analysis`](tom_media_analysis/) | plain Dart, API | The analyzer interfaces: signal figures, speech stretches, speakers, sound events. | present |
-| `tom_media_analysis_dart` | plain Dart, implementation | Levels, EBU R128 loudness, waveform, spectrogram over `fftea`. | planned |
-| `tom_media_analysis_sherpa` | Flutter, implementation | Speech stretches, who speaks when, sound events, over sherpa-onnx. | planned |
-| [`tom_media_sherpa`](tom_media_sherpa/) | Flutter, shared by the two sherpa implementations | Starting the engine, running it off the UI thread (an isolate, a Web Worker), the voice activity detector with level evening. | present |
-| [`tom_media_ui`](tom_media_ui/) | Flutter | Widgets over `tom_media_model` alone: level meter, record button, device picker, transcript view (present); waveform, spectrogram (planned). | present |
+| [`tom_media_analysis_dart`](tom_media_analysis_dart/) | plain Dart, implementation | Peak, RMS, EBU R128 loudness per channel, true peak, waveform, spectrogram over `fftea`, streamed. | present |
+| [`tom_media_analysis_sherpa`](tom_media_analysis_sherpa/) | Flutter, implementation | Speech stretches, who speaks when, sound events (not in the browser), over sherpa-onnx; the catalogue of their models. | present |
+| [`tom_media_sherpa`](tom_media_sherpa/) | Flutter, shared by the two sherpa implementations | Starting the engine, running it off the UI thread (an isolate, a Web Worker), the voice activity detector with level evening, speaker diarization, sound-event tagging. | present |
+| [`tom_media_ui`](tom_media_ui/) | Flutter | Widgets over `tom_media_model` alone: level meter, record button, device picker, transcript view, waveform with speech and speaker marks, spectrogram. | present |
 
 Each package has its own README, changelog, guide (`doc/`), API summary
 (`doc/api/`) and example. Inside the workspace they are taken by path.

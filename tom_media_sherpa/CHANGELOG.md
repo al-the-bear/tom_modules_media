@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+Sound events: `SherpaEngine.openTagger` with `SherpaTagger` over CED (the
+isolate's backend), `tagsSoundEvents` false in the browser with
+`sherpaNoTaggingInBrowser` as the reason; `FakeSherpaEngine` tags too.
+
 ## 0.1.0
 
 The sherpa-onnx engine for the Tom media packages: `SherpaEngine` started

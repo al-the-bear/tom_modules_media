@@ -43,6 +43,7 @@ final class _Backend {
   final Map<int, sherpa.OfflineRecognizer> _recognizers = {};
   final Map<int, _Detector> _detectors = {};
   final Map<int, sherpa.OfflineSpeakerDiarization> _diarizers = {};
+  final Map<int, sherpa.AudioTagging> _taggers = {};
 
   Object? serve(String op, Map<String, Object?> args) {
     final int handle = args['handle']! as int;
@@ -77,10 +78,41 @@ final class _Backend {
             samples: args['samples']! as Float32List,
           )) ...[s.start, s.end, s.speaker],
         ];
+      case SherpaOp.openTagger:
+        _taggers[handle] = sherpa.AudioTagging(
+          config: sherpa.AudioTaggingConfig(
+            model: sherpa.AudioTaggingModelConfig(
+              ced: args['model']! as String,
+              numThreads: args['threads']! as int,
+              debug: false,
+            ),
+            labels: args['labels']! as String,
+          ),
+        );
+        return null;
+      case SherpaOp.tag:
+        final sherpa.AudioTagging t =
+            _taggers[handle] ?? (throw StateError('no tagger $handle'));
+        final sherpa.OfflineStream stream = t.createStream();
+        try {
+          stream.acceptWaveform(
+            samples: args['samples']! as Float32List,
+            sampleRate: 16000,
+          );
+          return [
+            for (final sherpa.AudioEvent e in t.compute(
+              stream: stream,
+              topK: args['top']! as int,
+            )) ...[e.name, e.prob],
+          ];
+        } finally {
+          stream.free();
+        }
       case SherpaOp.close:
         _recognizers.remove(handle)?.free();
         _detectors.remove(handle)?.free();
         _diarizers.remove(handle)?.free();
+        _taggers.remove(handle)?.free();
         return null;
     }
     throw ArgumentError('unknown request $op');
@@ -102,9 +134,13 @@ final class _Backend {
     for (final sherpa.OfflineSpeakerDiarization d in _diarizers.values) {
       d.free();
     }
+    for (final sherpa.AudioTagging t in _taggers.values) {
+      t.free();
+    }
     _recognizers.clear();
     _detectors.clear();
     _diarizers.clear();
+    _taggers.clear();
   }
 
   static sherpa.OfflineSpeakerDiarization _diarizer(Map<String, Object?> a) {

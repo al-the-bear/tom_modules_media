@@ -26,6 +26,10 @@ import java.util.concurrent.Executors
 /** A failure with the code the Dart side maps to a typed error. */
 private class ExtractException(val code: String, message: String) : Exception(message)
 
+// AudioFormat's names for these from API 31; the values hold on every API.
+private const val ENCODING_PCM_24BIT_PACKED = 21
+private const val ENCODING_PCM_32BIT = 22
+
 /**
  * Sound and still frames out of media files with the platform's own classes,
  * on a thread of its own; readers stay open between calls under a handle.
@@ -264,7 +268,8 @@ private class AudioReader(path: String, startUs: Long) {
         private set
     var channels = 0
         private set
-    private var float = false
+    /** The PCM encoding of the decoder's output (`AudioFormat.ENCODING_*`). */
+    private var encoding = AudioFormat.ENCODING_PCM_16BIT
     private var trackRate = 0
     private var mime = ""
 
@@ -315,7 +320,16 @@ private class AudioReader(path: String, startUs: Long) {
             extractor.release()
             throw ExtractException("unsupported", "Android has no decoder for $mime: ${error.message}")
         }
-        if (Build.VERSION.SDK_INT >= 24) {
+        // Float output asked for where a decoder decodes. Not for `audio/raw`
+        // (a WAV file, and FLAC on Android 16, whose MediaExtractor decodes it
+        // itself): there the format describes the samples the extractor
+        // hands over, and the raw decoder passes them through unchanged, so
+        // asking for float would label 16-bit samples as float (measured on
+        // the API 36 emulator: noise and NaN).
+        if (Build.VERSION.SDK_INT >= 24 && format.containsKey(MediaFormat.KEY_PCM_ENCODING)) {
+            encoding = format.getInteger(MediaFormat.KEY_PCM_ENCODING)
+        }
+        if (Build.VERSION.SDK_INT >= 24 && mime != MediaFormat.MIMETYPE_AUDIO_RAW) {
             format.setInteger(MediaFormat.KEY_PCM_ENCODING, AudioFormat.ENCODING_PCM_FLOAT)
         }
         try {
@@ -351,9 +365,13 @@ private class AudioReader(path: String, startUs: Long) {
                 val changed = codec.outputFormat
                 rate = changed.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                 channels = changed.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                float = Build.VERSION.SDK_INT >= 24 &&
-                    changed.containsKey(MediaFormat.KEY_PCM_ENCODING) &&
-                    changed.getInteger(MediaFormat.KEY_PCM_ENCODING) == AudioFormat.ENCODING_PCM_FLOAT
+                encoding = if (Build.VERSION.SDK_INT >= 24 &&
+                    changed.containsKey(MediaFormat.KEY_PCM_ENCODING)
+                ) {
+                    changed.getInteger(MediaFormat.KEY_PCM_ENCODING)
+                } else {
+                    AudioFormat.ENCODING_PCM_16BIT
+                }
             } else if (output >= 0) {
                 if (info.size > 0) take(codec.getOutputBuffer(output)!!, info.presentationTimeUs)
                 codec.releaseOutputBuffer(output, false)
@@ -366,11 +384,35 @@ private class AudioReader(path: String, startUs: Long) {
         buffer.position(info.offset)
         buffer.limit(info.offset + info.size)
         buffer.order(ByteOrder.LITTLE_ENDIAN)
-        val samples = if (float) {
-            FloatArray(info.size / 4).also { buffer.asFloatBuffer().get(it) }
-        } else {
-            val shorts = ShortArray(info.size / 2).also { buffer.asShortBuffer().get(it) }
-            FloatArray(shorts.size) { shorts[it] / 32768f }
+        val samples = when (encoding) {
+            AudioFormat.ENCODING_PCM_FLOAT ->
+                FloatArray(info.size / 4).also { buffer.asFloatBuffer().get(it) }
+            AudioFormat.ENCODING_PCM_16BIT -> {
+                val shorts = ShortArray(info.size / 2).also { buffer.asShortBuffer().get(it) }
+                FloatArray(shorts.size) { shorts[it] / 32768f }
+            }
+            AudioFormat.ENCODING_PCM_8BIT -> {
+                val bytes = ByteArray(info.size).also { buffer.get(it) }
+                FloatArray(bytes.size) { ((bytes[it].toInt() and 0xff) - 128) / 128f }
+            }
+            ENCODING_PCM_24BIT_PACKED -> {
+                val bytes = ByteArray(info.size).also { buffer.get(it) }
+                FloatArray(bytes.size / 3) {
+                    val at = it * 3
+                    val value = (bytes[at].toInt() and 0xff) or
+                        ((bytes[at + 1].toInt() and 0xff) shl 8) or
+                        (bytes[at + 2].toInt() shl 16)
+                    value / 8388608f
+                }
+            }
+            ENCODING_PCM_32BIT -> {
+                val ints = IntArray(info.size / 4).also { buffer.asIntBuffer().get(it) }
+                FloatArray(ints.size) { (ints[it] / 2147483648.0).toFloat() }
+            }
+            else -> throw ExtractException(
+                "unsupported",
+                "the decoder for $mime gives PCM encoding $encoding, which this package does not read",
+            )
         }
         val frames = samples.size / channels
         val position = Math.round(timeUs * rate / 1_000_000.0)

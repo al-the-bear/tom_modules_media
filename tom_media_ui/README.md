@@ -27,6 +27,13 @@ from them.
   speaker analysis named one, and its text. A tap on a row reports the
   segment's start, a tap on a word the word's, where the transcript has
   word times; `position` marks the segment being played.
+- **`MediaWaveformView`** — a waveform (minimum and maximum per bucket,
+  any number of buckets drawn across the width), with the speech stretches
+  and the speakers' turns marked under it in their colours; a tap or a
+  drag reports the time.
+- **`MediaSpectrogramView`** — a spectrogram, time across and frequency
+  up, each level on a dark-to-bright scale between `minDb` and `maxDb`; a
+  tap reports the time.
 - **Every text is a parameter** with an English default
   (`MediaRecordButtonLabels`, `defaultLabel`, `semanticsLabel`,
   `emptyText`, ...).
