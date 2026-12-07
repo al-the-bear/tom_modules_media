@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Writes the example's two stereo fixtures and their loudness references.
 
-The other fixtures are the media probe's (`tom_ai/modules/tom_media_probe/
-assets`), mono, with references FFmpeg measured on their mono mix. EBU R128
+The other fixtures are the media probe's (retired; archived in `tom_archived`,
+`code/261207_tom-media-probe/tom_modules/tom_media_probe/assets`), mono, with
+references FFmpeg measured on their mono mix. EBU R128
 measures each channel of a stereo file before summing them, so the analyzer
 is held to stereo references as well:
 

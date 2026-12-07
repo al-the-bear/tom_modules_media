@@ -104,34 +104,6 @@ Stream<AudioChunk> chunked(Float32List samples) async* {
   }
 }
 
-/// The words of a text for comparing: lower case, letters and digits only.
-List<String> normalizedWords(String text) => text
-    .toLowerCase()
-    .replaceAll(RegExp(r"[^\p{L}\p{N}']+", unicode: true), ' ')
-    .replaceAll(RegExp(r"(^|\s)'|'(\s|$)"), ' ')
-    .split(RegExp(r'\s+'))
-    .where((String w) => w.isNotEmpty)
-    .toList();
-
-/// Word error rate: substitutions, deletions and insertions over the words
-/// of the reference.
-double wordErrorRate(String reference, String hypothesis) {
-  final List<String> r = normalizedWords(reference);
-  final List<String> h = normalizedWords(hypothesis);
-  List<int> previous = List<int>.generate(h.length + 1, (int i) => i);
-  for (int i = 1; i <= r.length; i++) {
-    final List<int> current = List<int>.filled(h.length + 1, 0)..[0] = i;
-    for (int j = 1; j <= h.length; j++) {
-      current[j] = math.min(
-        math.min(previous[j] + 1, current[j - 1] + 1),
-        previous[j - 1] + (r[i - 1] == h[j - 1] ? 0 : 1),
-      );
-    }
-    previous = current;
-  }
-  return r.isEmpty ? 0 : previous[h.length] / r.length;
-}
-
 final class TranscriptCheck {
   final Map<String, Object?> report = {};
   final List<String> failures = [];

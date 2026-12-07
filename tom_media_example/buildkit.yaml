@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_media_example
+
+project_id: MEDEX
+natures: [tom-framework, tom-flutter]
+
+doccheck:
+  skip: >-
+    An example application over the media modules (publish_to: none), not a
+    library: it has no API, changelog or doc/ of its own; its README is the
+    guide to running it and its check, and the repository README the guide
+    to the modules.

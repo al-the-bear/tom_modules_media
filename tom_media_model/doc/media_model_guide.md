@@ -129,6 +129,22 @@ file piece by piece without loading it.
 | `SpeakerTurn` | a stretch and the label of who speaks |
 | `SoundEvent` | a kind of sound by the model's name for it and a probability |
 
+## How far a result is right
+
+Three measures compare a result with what is known to be right, for
+comparing engines and holding them to a bound:
+
+| Function | Compares |
+| --- | --- |
+| `wordErrorRate(reference, hypothesis)` | a transcript's text with the text that was said: substitutions, deletions and insertions over the reference's words, both read by `comparableWords` (lower case, letters, digits, apostrophes inside a word) |
+| `spanAgreement(found, marked, length)` | stretches found, for instance of speech, with marked ones over 10 ms frames: `precision`, `recall` and `f1` |
+| `diarizationError(found, marked, speech, length)` | speaker turns with marked turns inside the marked speech, without a collar: `rate` (missed speech, false alarm and wrong speaker over the speech), `speakersFound`, and the `mapping` of each speaker found to the marked one it overlaps most |
+
+```dart
+final double wer = wordErrorRate(referenceText, transcript.toText());
+final DiarizationError der = diarizationError(turns, markedTurns, speech, length);
+```
+
 ## Capabilities and errors
 
 Every implementation answers `capabilities()` with a `MediaCapability` (or a

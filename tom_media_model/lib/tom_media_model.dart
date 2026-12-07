@@ -9,6 +9,7 @@ library;
 export 'package:tom_basics/utilities.dart'
     show TomCancellationSource, TomCancellationToken, TomOperationCancelled;
 
+export 'src/agreement.dart';
 export 'src/analysis.dart';
 export 'src/audio.dart';
 export 'src/capability.dart';

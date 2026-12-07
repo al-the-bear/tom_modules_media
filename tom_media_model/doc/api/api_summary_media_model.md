@@ -13,7 +13,9 @@
 The media model module provides the values the Tom media packages exchange:
 media sources, sound as sample chunks, frames, media facts, recordings,
 transcripts, analysis results, capabilities, progress and typed errors. Every
-value has `toJson()` and a `fromJson` constructor. The entry point also
+value has `toJson()` and a `fromJson` constructor. Three measures say how
+far a result agrees with what is known to be right: a transcript's word error
+rate, speech stretches and speaker turns. The entry point also
 exports `TomCancellationSource`, `TomCancellationToken` and
 `TomOperationCancelled` from `tom_basics`.
 
@@ -41,7 +43,7 @@ VideoRecordingSettings MediaRecording       AudioLevel
 TranscriptWord         TranscriptSegment    MediaTranscript
 TimeSpan               SpeakerTurn          SoundEvent
 Loudness               Waveform             Spectrogram
-AudioAnalysis
+AudioAnalysis          SpanAgreement        DiarizationError
 ```
 
 ## Classes
@@ -404,6 +406,27 @@ A stretch in which one speaker talks.
 | --- | --- | --- |
 | `toJson` | `JsonMap` | The JSON form. |
 
+### SpanAgreement
+
+How far stretches found agree with stretches marked, over 10 ms frames
+(`spanAgreement`).
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `precision` | `double` | The share of the time found that is marked. |
+| `recall` | `double` | The share of the time marked that is found. |
+| `f1` | `double` | Their harmonic mean. |
+
+### DiarizationError
+
+How far speaker turns found agree with marked ones (`diarizationError`).
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `rate` | `double` | Missed speech, false alarm and wrong speaker over the marked speech. |
+| `speakersFound` | `int` | How many speakers the turns name. |
+| `mapping` | `Map<String, String>` | Each speaker found to the marked speaker it overlaps most. |
+
 ### SoundEvent
 
 A kind of sound heard.
@@ -647,6 +670,13 @@ Each value has `mimeType`.
 | `camera` | A camera. |
 
 ## Global Functions and Constants
+
+| Function | Returns | Description |
+| --- | --- | --- |
+| `comparableWords(text)` | `List<String>` | The words as compared: lower case, letters, digits, apostrophes inside a word. |
+| `wordErrorRate(reference, hypothesis)` | `double` | Substitutions, deletions and insertions over the reference's words; 0 for a reference without words. |
+| `spanAgreement(found, marked, length)` | `SpanAgreement` | Stretches found against stretches marked, over 10 ms frames. |
+| `diarizationError(found, marked, speech, length)` | `DiarizationError` | Speaker turns found against marked turns inside the marked speech, over 10 ms frames without a collar; speakers mapped by largest overlap. |
 
 | Typedef | Description |
 | --- | --- |

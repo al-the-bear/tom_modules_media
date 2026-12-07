@@ -1,8 +1,10 @@
 # Fixture videos
 
-Four videos of 10 seconds, written by the extraction probe's
-`tool/make_fixtures.sh` (`tom_ai/modules/tom_media_probe`) with FFmpeg 8.0.1
-on 2026-11-25, and two recordings.
+Four videos of 10 seconds, written by the media probe's
+`tool/make_fixtures.sh` with FFmpeg 8.0.1 on 2026-11-25 (the probe is
+retired; the script is archived with it in `tom_archived`,
+`code/261207_tom-media-probe/tom_modules/tom_media_probe/tool/`), and two
+recordings.
 
 | File | Container | Video | Sound |
 | --- | --- | --- | --- |

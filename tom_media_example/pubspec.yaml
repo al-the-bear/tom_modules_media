@@ -1,0 +1,50 @@
+name: tom_media_example
+description: "The Tom media modules working together: record a video or audio, extract its sound and a frame strip, transcribe it with every engine of the platform side by side, analyse it, show waveform, spectrogram and transcript, and export the transcript as SRT and WebVTT; and a check of the whole chain."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.5
+  tom_media_analysis_dart:
+    path: ../tom_media_analysis_dart
+  tom_media_analysis_sherpa:
+    path: ../tom_media_analysis_sherpa
+  tom_media_capture_camera:
+    path: ../tom_media_capture_camera
+  tom_media_capture_record:
+    path: ../tom_media_capture_record
+  tom_media_extract_platform:
+    path: ../tom_media_extract_platform
+  tom_media_model:
+    path: ../tom_media_model
+  tom_media_model_store:
+    path: ../tom_media_model_store
+  tom_media_sherpa:
+    path: ../tom_media_sherpa
+  tom_media_transcribe:
+    path: ../tom_media_transcribe
+  tom_media_transcribe_android:
+    path: ../tom_media_transcribe_android
+  tom_media_transcribe_apple:
+    path: ../tom_media_transcribe_apple
+  tom_media_transcribe_sherpa:
+    path: ../tom_media_transcribe_sherpa
+  tom_media_ui:
+    path: ../tom_media_ui
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/fixtures/

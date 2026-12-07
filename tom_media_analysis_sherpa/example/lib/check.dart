@@ -89,8 +89,6 @@ const double shortTermBound = 0.4;
 const double rangeBound = 0.5;
 const double toneBound = 0.1;
 
-typedef Marked = ({double start, double end, String speaker});
-
 final class AnalysisCheck {
   final Map<String, Object?> report = {};
   final List<String> failures = [];
@@ -155,124 +153,30 @@ double _round(double v, int places) {
   return (v * f).round() / f;
 }
 
-/// Frame-level agreement (10 ms frames) of [found] with [marked]:
-/// precision, recall and their F1.
-({double precision, double recall, double f1}) spanAgreement(
-  List<TimeSpan> found,
-  List<(double, double)> marked,
-  double seconds,
-) {
-  final int n = (seconds * 100).ceil();
-  final Uint8List a = Uint8List(n);
-  final Uint8List b = Uint8List(n);
-  void fill(Uint8List into, Iterable<(double, double)> spans) {
-    for (final (double from, double to) in spans) {
-      for (int i = (from * 100).floor(); i < (to * 100).ceil(); i++) {
-        if (i >= 0 && i < n) into[i] = 1;
-      }
-    }
-  }
-
-  fill(a, [
-    for (final TimeSpan s in found) (_seconds(s.start), _seconds(s.end)),
-  ]);
-  fill(b, marked);
-  int both = 0, onlyFound = 0, onlyMarked = 0;
-  for (int i = 0; i < n; i++) {
-    if (a[i] == 1 && b[i] == 1) {
-      both++;
-    } else if (a[i] == 1) {
-      onlyFound++;
-    } else if (b[i] == 1) {
-      onlyMarked++;
-    }
-  }
-  final double p = both + onlyFound == 0 ? 0 : both / (both + onlyFound);
-  final double r = both + onlyMarked == 0 ? 0 : both / (both + onlyMarked);
-  return (precision: p, recall: r, f1: p + r == 0 ? 0 : 2 * p * r / (p + r));
-}
-
-/// The diarization error rate over 10 ms frames, without a collar: missed
-/// speech, false alarm and wrong speaker over the marked speech; found
-/// speakers mapped to marked ones by largest overlap (§ 14.2's measure).
-({double der, int found, Map<String, String> mapping}) diarizationError(
-  List<SpeakerTurn> turns,
-  List<Marked> marked,
-  List<(double, double)> speech,
-  double seconds,
-) {
-  final int n = (seconds * 100).ceil();
-  final List<String?> truth = List<String?>.filled(n, null);
-  for (final (double from, double to) in speech) {
-    for (int i = (from * 100).floor(); i < (to * 100).ceil(); i++) {
-      if (i < 0 || i >= n) continue;
-      for (final Marked m in marked) {
-        if (i >= m.start * 100 && i < m.end * 100) truth[i] = m.speaker;
-      }
-    }
-  }
-  final List<String?> hyp = List<String?>.filled(n, null);
-  for (final SpeakerTurn t in turns) {
-    for (
-      int i = (_seconds(t.span.start) * 100).floor();
-      i < (_seconds(t.span.end) * 100).ceil();
-      i++
-    ) {
-      if (i >= 0 && i < n) hyp[i] = t.speaker;
-    }
-  }
-  final Map<(String, String), int> overlap = {};
-  for (int i = 0; i < n; i++) {
-    final String? h = hyp[i];
-    final String? t = truth[i];
-    if (h != null && t != null) overlap[(h, t)] = (overlap[(h, t)] ?? 0) + 1;
-  }
-  final List<MapEntry<(String, String), int>> pairs = overlap.entries.toList()
-    ..sort((a, b) => b.value.compareTo(a.value));
-  final Map<String, String> mapping = {};
-  final Set<String> taken = {};
-  for (final MapEntry<(String, String), int> p in pairs) {
-    if (!mapping.containsKey(p.key.$1) && !taken.contains(p.key.$2)) {
-      mapping[p.key.$1] = p.key.$2;
-      taken.add(p.key.$2);
-    }
-  }
-  int frames = 0, errors = 0;
-  for (int i = 0; i < n; i++) {
-    final String? t = truth[i];
-    final String? h = hyp[i];
-    if (t != null) {
-      frames++;
-      if (h == null || mapping[h] != t) errors++;
-    } else if (h != null) {
-      errors++;
-    }
-  }
-  return (
-    der: frames == 0 ? 0 : errors / frames,
-    found: {for (final SpeakerTurn t in turns) t.speaker}.length,
-    mapping: mapping,
-  );
-}
-
-/// The marked stretches of speech, `[start, end]` in seconds.
-List<(double, double)> speechMarks(Map<String, Object?> truth) => [
+/// The marked stretches of speech.
+List<TimeSpan> speechMarks(Map<String, Object?> truth) => [
   for (final List<Object?> s
       in ((truth['speech'] as List<Object?>?) ?? const [])
           .cast<List<Object?>>())
-    ((s[0]! as num).toDouble(), (s[1]! as num).toDouble()),
+    TimeSpan(_duration(s[0]! as num), _duration(s[1]! as num)),
 ];
 
-List<Marked> sentenceMarks(Map<String, Object?> truth) => [
+/// The marked sentences as turns of their voices.
+List<SpeakerTurn> sentenceMarks(Map<String, Object?> truth) => [
   for (final Map<Object?, Object?> s
       in ((truth['sentences'] as List<Object?>?) ?? const [])
           .cast<Map<Object?, Object?>>())
-    (
-      start: (s['start']! as num).toDouble(),
-      end: (s['end']! as num).toDouble(),
-      speaker: (s['voice'] ?? s['speaker'])! as String,
+    SpeakerTurn(
+      span: TimeSpan(
+        _duration(s['start']! as num),
+        _duration(s['end']! as num),
+      ),
+      speaker: s['speaker']! as String,
     ),
 ];
+
+Duration _duration(num seconds) =>
+    Duration(microseconds: (seconds * 1e6).round());
 
 /// Runs the check. [transcript] also joins Whisper base's transcript with
 /// the turns of `en_two` and `en_dialogue`; [mirror] is where the models
@@ -394,7 +298,7 @@ Future<AnalysisCheck> runAnalysisCheck({
     }
 
     final Float32List samples = await speechSamples(extractor, source);
-    final double seconds = samples.length / 16000;
+    final Duration length = PcmFormat.speech.durationOf(samples.length);
     // The extraction must give numbers: the models abort on anything else.
     final List<int> nonFinite = [
       for (int i = 0; i < samples.length; i++)
@@ -412,7 +316,7 @@ Future<AnalysisCheck> runAnalysisCheck({
       log?.call('$fixture $out');
       continue;
     }
-    final List<(double, double)> marks = speechMarks(truth);
+    final List<TimeSpan> marks = speechMarks(truth);
 
     await step('speech', () async {
       final List<TimeSpan> found = await detector.detect(chunked(samples));
@@ -421,7 +325,7 @@ Future<AnalysisCheck> runAnalysisCheck({
         (double s, TimeSpan t) => s + _seconds(t.end - t.start),
       );
       if (speechFixtures.contains(fixture)) {
-        final agreement = spanAgreement(found, marks, seconds);
+        final agreement = spanAgreement(found, marks, length);
         out['speech'] = {
           'stretches': found.length,
           'f1': _round(agreement.f1, 3),
@@ -448,30 +352,30 @@ Future<AnalysisCheck> runAnalysisCheck({
     if (derBound != null) {
       await step('speakers', () async {
         turns = await speakers.separate(chunked(samples));
-        final List<Marked> marked = sentenceMarks(truth);
-        final error = diarizationError(turns, marked, marks, seconds);
+        final List<SpeakerTurn> marked = sentenceMarks(truth);
+        final error = diarizationError(turns, marked, marks, length);
         final Map<String, Object?> result = {
           'turns': turns.length,
-          'found': error.found,
-          'marked': {for (final Marked m in marked) m.speaker}.length,
-          'der': _round(error.der, 3),
+          'found': error.speakersFound,
+          'marked': {for (final SpeakerTurn m in marked) m.speaker}.length,
+          'der': _round(error.rate, 3),
           'bound': derBound,
         };
         out['speakers'] = result;
-        if (error.der > derBound) {
-          fail('DER ${_round(error.der, 3)} above $derBound');
+        if (error.rate > derBound) {
+          fail('DER ${_round(error.rate, 3)} above $derBound');
         }
         if (fixture == 'en_dialogue') {
           final List<SpeakerTurn> told = await speakers.separate(
             chunked(samples),
             speakers: 2,
           );
-          final toldError = diarizationError(told, marked, marks, seconds);
+          final toldError = diarizationError(told, marked, marks, length);
           result['told2'] = {
-            'found': toldError.found,
-            'der': _round(toldError.der, 3),
+            'found': toldError.speakersFound,
+            'der': _round(toldError.rate, 3),
           };
-          if (toldError.found != 2 || toldError.der > derBound) {
+          if (toldError.speakersFound != 2 || toldError.rate > derBound) {
             fail('told two speakers: ${result['told2']}');
           }
         }
@@ -483,10 +387,12 @@ Future<AnalysisCheck> runAnalysisCheck({
           )).withSpeakers(turns);
           int right = 0;
           for (final TranscriptSegment s in joined.segments) {
-            final double middle = (_seconds(s.start) + _seconds(s.end)) / 2;
+            final Duration middle = s.start + (s.end - s.start) ~/ 2;
             String? truthSpeaker;
-            for (final Marked m in marked) {
-              if (middle >= m.start && middle < m.end) truthSpeaker = m.speaker;
+            for (final SpeakerTurn m in marked) {
+              if (middle >= m.span.start && middle < m.span.end) {
+                truthSpeaker = m.speaker;
+              }
             }
             if (s.speaker != null && error.mapping[s.speaker] == truthSpeaker) {
               right++;

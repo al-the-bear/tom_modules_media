@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+How far a result is right: `wordErrorRate` (with `comparableWords`),
+`spanAgreement` (`SpanAgreement`: precision, recall, F1 over 10 ms frames)
+and `diarizationError` (`DiarizationError`: rate, speakers found, mapping),
+the measures the examples' checks hold the engines to.
+
 ## 0.1.1
 
 `readMediaHeader` reads a media file's header (WAV, MP4 and M4A, FLAC, Ogg

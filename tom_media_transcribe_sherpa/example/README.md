@@ -34,5 +34,6 @@ Representations of Speech", 2022, `google/fleurs` on Hugging Face),
 16 kHz mono, each beside its reference text: English and German, clean,
 with pink noise at 5 dB SNR, and two speakers taking turns. `en_uneven` is
 `en_two` with every other sentence 25 dB quieter. The recordings were cut,
-levelled, joined and mixed by the media probe's fixture script; the
+levelled, joined and mixed by the media probe's fixture script (archived
+with the probe in `tom_archived`, `code/261207_tom-media-probe/`); the
 sentences and the voices are FLEURS's.
