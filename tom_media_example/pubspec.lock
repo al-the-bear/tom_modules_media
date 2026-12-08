@@ -678,7 +678,7 @@ packages:
       path: "../tom_media_capture_camera"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.1.1"
   tom_media_capture_record:
     dependency: "direct main"
     description:
@@ -699,7 +699,7 @@ packages:
       path: "../tom_media_extract_platform"
       relative: true
     source: path
-    version: "0.1.1"
+    version: "0.1.2"
   tom_media_model:
     dependency: "direct main"
     description:
