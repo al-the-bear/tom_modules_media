@@ -1,7 +1,7 @@
 name: tom_media_capture_camera
 description: >-
   Video recording with sound for the Tom media packages over camera and camera_desktop: sizes in pixels, the camera preview, the recording as a file or a WebM blob.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/al-the-bear/tom_modules_media
 issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
 topics:
@@ -9,6 +9,13 @@ topics:
   - camera
   - recording
   - media
+platforms:
+  android:
+  ios:
+  macos:
+  windows:
+  linux:
+  web:
 
 environment:
   sdk: ^3.10.8

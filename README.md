@@ -32,29 +32,30 @@ with a typed error (`MediaUnavailable`, `MediaUnsupported`,
 
 ## The packages
 
-Sixteen packages make up the group, all present in this repository.
+Sixteen packages make up the group, all in this repository and all on pub.dev.
 
-| Package | Kind | Holds | State |
+| Package | Kind | Holds | On pub.dev |
 | --- | --- | --- | --- |
-| [`tom_media_model`](tom_media_model/) | plain Dart | The shared values: media sources, audio formats and sample chunks, frames, recordings, transcripts (text, SRT, WebVTT, speakers), analysis results, capabilities, typed errors; JSON for every value. | present |
-| [`tom_media_model_store`](tom_media_model_store/) | plain Dart | Fetching, verifying, caching and listing model files, with their licences and attributions; a folder on disk or the browser's origin-private file system. | present |
-| [`tom_media_capture`](tom_media_capture/) | plain Dart, API | The recorder interfaces for audio and video, capabilities, sessions, permission states. | present |
-| [`tom_media_capture_record`](tom_media_capture_record/) | Flutter, implementation | Audio recording over `record`; a WAV writer. | present |
-| [`tom_media_capture_camera`](tom_media_capture_camera/) | Flutter, implementation | Video with sound over `camera` and `camera_desktop`; the camera preview. | present |
-| [`tom_media_extract`](tom_media_extract/) | plain Dart, API | The extractor interface: a file's facts, sound as chunks or a file, frames, thumbnail strips. | present |
-| [`tom_media_extract_platform`](tom_media_extract_platform/) | Flutter plugin, implementation | Native code over each platform's decoders; WebCodecs over its own demuxers and Web Audio in the browser; sound exact to the sample. | present |
-| [`tom_media_transcribe`](tom_media_transcribe/) | plain Dart, API | The transcriber interface and the description of an engine (languages, word times, where the sound goes). | present |
-| [`tom_media_transcribe_sherpa`](tom_media_transcribe_sherpa/) | Flutter, implementation | Transcripts with Whisper and Parakeet over sherpa-onnx, and the catalogue of their models. | present |
-| [`tom_media_transcribe_apple`](tom_media_transcribe_apple/) | Flutter plugin, implementation | Apple's Speech framework over a file (macOS, iOS), on the device only. | present |
-| [`tom_media_transcribe_android`](tom_media_transcribe_android/) | Flutter plugin, implementation | Android's `SpeechRecognizer` over a file, on the device only. | present |
-| [`tom_media_analysis`](tom_media_analysis/) | plain Dart, API | The analyzer interfaces: signal figures, speech stretches, speakers, sound events. | present |
-| [`tom_media_analysis_dart`](tom_media_analysis_dart/) | plain Dart, implementation | Peak, RMS, EBU R128 loudness per channel, true peak, waveform, spectrogram over `fftea`, streamed. | present |
-| [`tom_media_analysis_sherpa`](tom_media_analysis_sherpa/) | Flutter, implementation | Speech stretches, who speaks when, sound events (not in the browser), over sherpa-onnx; the catalogue of their models. | present |
-| [`tom_media_sherpa`](tom_media_sherpa/) | Flutter, shared by the two sherpa implementations | Starting the engine, running it off the UI thread (an isolate, a Web Worker), the voice activity detector with level evening, speaker diarization, sound-event tagging. | present |
-| [`tom_media_ui`](tom_media_ui/) | Flutter | Widgets over `tom_media_model` alone: level meter, record button, device picker, transcript view, waveform with speech and speaker marks, spectrogram. | present |
+| [`tom_media_model`](tom_media_model/) | plain Dart | The shared values: media sources, audio formats and sample chunks, frames, recordings, transcripts (text, SRT, WebVTT, speakers), analysis results, capabilities, typed errors; JSON for every value. | [0.2.0](https://pub.dev/packages/tom_media_model) |
+| [`tom_media_model_store`](tom_media_model_store/) | plain Dart | Fetching, verifying, caching and listing model files, with their licences and attributions; a folder on disk or the browser's origin-private file system. | [0.1.0](https://pub.dev/packages/tom_media_model_store) |
+| [`tom_media_capture`](tom_media_capture/) | plain Dart, API | The recorder interfaces for audio and video, capabilities, sessions, permission states. | [0.1.1](https://pub.dev/packages/tom_media_capture) |
+| [`tom_media_capture_record`](tom_media_capture_record/) | Flutter, implementation | Audio recording over `record`; a WAV writer. | [0.1.0](https://pub.dev/packages/tom_media_capture_record) |
+| [`tom_media_capture_camera`](tom_media_capture_camera/) | Flutter, implementation | Video with sound over `camera` and `camera_desktop`; the camera preview. | [0.1.1](https://pub.dev/packages/tom_media_capture_camera) |
+| [`tom_media_extract`](tom_media_extract/) | plain Dart, API | The extractor interface: a file's facts, sound as chunks or a file, frames, thumbnail strips. | [0.1.0](https://pub.dev/packages/tom_media_extract) |
+| [`tom_media_extract_platform`](tom_media_extract_platform/) | Flutter plugin, implementation | Native code over each platform's decoders; WebCodecs over its own demuxers and Web Audio in the browser; sound exact to the sample. | [0.1.2](https://pub.dev/packages/tom_media_extract_platform) |
+| [`tom_media_transcribe`](tom_media_transcribe/) | plain Dart, API | The transcriber interface and the description of an engine (languages, word times, where the sound goes). | [0.1.0](https://pub.dev/packages/tom_media_transcribe) |
+| [`tom_media_transcribe_sherpa`](tom_media_transcribe_sherpa/) | Flutter, implementation | Transcripts with Whisper and Parakeet over sherpa-onnx, and the catalogue of their models. | [0.1.0](https://pub.dev/packages/tom_media_transcribe_sherpa) |
+| [`tom_media_transcribe_apple`](tom_media_transcribe_apple/) | Flutter plugin, implementation | Apple's Speech framework over a file (macOS, iOS), on the device only. | [0.1.0](https://pub.dev/packages/tom_media_transcribe_apple) |
+| [`tom_media_transcribe_android`](tom_media_transcribe_android/) | Flutter plugin, implementation | Android's `SpeechRecognizer` over a file, on the device only. | [0.1.0](https://pub.dev/packages/tom_media_transcribe_android) |
+| [`tom_media_analysis`](tom_media_analysis/) | plain Dart, API | The analyzer interfaces: signal figures, speech stretches, speakers, sound events. | [0.1.0](https://pub.dev/packages/tom_media_analysis) |
+| [`tom_media_analysis_dart`](tom_media_analysis_dart/) | plain Dart, implementation | Peak, RMS, EBU R128 loudness per channel, true peak, waveform, spectrogram over `fftea`, streamed. | [0.1.0](https://pub.dev/packages/tom_media_analysis_dart) |
+| [`tom_media_analysis_sherpa`](tom_media_analysis_sherpa/) | Flutter, implementation | Speech stretches, who speaks when, sound events (not in the browser), over sherpa-onnx; the catalogue of their models. | [0.1.0](https://pub.dev/packages/tom_media_analysis_sherpa) |
+| [`tom_media_sherpa`](tom_media_sherpa/) | Flutter, shared by the two sherpa implementations | Starting the engine, running it off the UI thread (an isolate, a Web Worker), the voice activity detector with level evening, speaker diarization, sound-event tagging. | [0.2.0](https://pub.dev/packages/tom_media_sherpa) |
+| [`tom_media_ui`](tom_media_ui/) | Flutter | Widgets over `tom_media_model` alone: level meter, record button, device picker, transcript view, waveform with speech and speaker marks, spectrogram. | [0.3.0](https://pub.dev/packages/tom_media_ui) |
 
 Each package has its own README, changelog, guide (`doc/`), API summary
-(`doc/api/`) and example. Inside the workspace they are taken by path.
+(`doc/api/`) and example. An application takes them from pub.dev; inside
+the workspace they are taken by path.
 
 [`tom_media_example`](tom_media_example/) is no package of the group but
 an application over all of them (`publish_to: none`): see
@@ -69,10 +70,10 @@ waveform names four:
 
 ```yaml
 dependencies:
-  tom_media_capture_record: ...      # recording sound
-  tom_media_transcribe_sherpa: ...   # transcripts (brings tom_media_sherpa, tom_media_model_store)
-  tom_media_analysis_dart: ...       # levels, loudness, waveform
-  tom_media_ui: ...                  # the widgets
+  tom_media_capture_record: ^0.1.0   # recording sound
+  tom_media_transcribe_sherpa: ^0.1.0 # transcripts (brings tom_media_sherpa, tom_media_model_store)
+  tom_media_analysis_dart: ^0.1.0    # levels, loudness, waveform
+  tom_media_ui: ^0.3.0               # the widgets
 ```
 
 It ships no camera plugin, no extraction plugin, no platform recognizer

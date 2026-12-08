@@ -563,8 +563,9 @@ final class WebmAudioDemuxer implements AudioDemuxer {
   while (length <= 8 && first & (0x80 >> (length - 1)) == 0) {
     length++;
   }
-  if (length > 8)
+  if (length > 8) {
     throw const MediaUnsupported('The file has a broken EBML number.');
+  }
   int value = keepMarker ? first : first & ((0x80 >> (length - 1)) - 1);
   for (int i = 1; i < length; i++) {
     value = (value << 8) | b[at + i];

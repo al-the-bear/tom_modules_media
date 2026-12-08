@@ -49,7 +49,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_extract_platform: ^0.1.1
+  tom_media_extract_platform: ^0.1.2
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_extract_platform`).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+The WebM demuxer's one unbraced `if` statement is braced
+(`curly_braces_in_flow_control_structures`, which pub.dev's analysis
+reports). No change in behaviour.
+
 ## 0.1.1
 
 Android: `audio/raw` tracks (WAV, and FLAC on Android 16, whose

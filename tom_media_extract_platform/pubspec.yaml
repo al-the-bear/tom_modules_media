@@ -1,7 +1,7 @@
 name: tom_media_extract_platform
 description: >-
   Sound and frames out of media files for the Tom media packages over each platform's own decoders: AVFoundation, MediaCodec, Media Foundation, GStreamer, WebCodecs.
-version: 0.1.1
+version: 0.1.2
 repository: https://github.com/al-the-bear/tom_modules_media
 issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
 topics:

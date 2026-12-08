@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+The pubspec declares the six platforms the package runs on. pub.dev worked
+its platforms out from `camera` alone, which names Android, iOS and the
+web, and did not list macOS, Windows and Linux, where `camera_desktop`
+records. No change in code.
+
 ## 0.1.0
 
 Video recording with sound over `camera`, with `camera_desktop` on macOS,

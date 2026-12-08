@@ -42,7 +42,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_capture_camera: ^0.1.0
+  tom_media_capture_camera: ^0.1.1
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_capture_camera`).
