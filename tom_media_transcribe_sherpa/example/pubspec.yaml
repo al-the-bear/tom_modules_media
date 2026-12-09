@@ -12,6 +12,8 @@ dependencies:
   path_provider: ^2.1.5
   tom_media_analysis_sherpa:
     path: ../../tom_media_analysis_sherpa
+  tom_media_demo_kit:
+    path: ../../tom_media_demo_kit
   tom_media_model_store:
     path: ../../tom_media_model_store
   tom_media_sherpa:
@@ -29,5 +31,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/speech/

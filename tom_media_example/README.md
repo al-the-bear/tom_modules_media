@@ -36,13 +36,18 @@ in the app bar. `publish_to: none`: this is an example, not a package.
 
 ## Where the code is
 
+The chain's logic, screen and check are in `tom_media_demo_kit`
+(`package:tom_media_demo_kit/chain.dart`), over the API packages only and
+shared with the demo application. This example is what an application adds
+to them: the implementations it picks, handed over as the kit's
+`ChainPlatform`.
+
 | File | Holds |
 | --- | --- |
-| `lib/chain.dart` | The chain, each step a few calls of the modules: `MediaChain.extract`, `transcribe` (one engine), `levels`, `analyse`. |
-| `lib/main.dart` | The screen; with `CHECK=true` the check instead. |
-| `lib/recorders.dart` | The two recording panels. |
-| `lib/platform*.dart` | What differs in the browser: where models, recordings and exports go, the camera recorder. |
-| `lib/check.dart` | The check of the whole chain. |
+| `lib/main.dart` | The application: the chain's screen, or with `CHECK=true` its check, over `ExampleChainPlatform`. |
+| `lib/chain_platform.dart` | `ExampleChainPlatform`: the implementations picked — recorders, camera, extractor, every transcript engine, the analyzers, the model store. |
+| `lib/platform*.dart` | What differs in the browser: where models, recordings and exports go, the folder files are opened from, the camera recorder. |
+| `../tom_media_demo_kit/lib/src/chain/` | The chain (`chain.dart`), its check (`check.dart`), the screen and its views, the recording panels, and the seam (`platform.dart`). |
 
 ## Running
 
@@ -112,9 +117,10 @@ RESULTS_PLACEHOLDER
 
 ## The sample video
 
-`assets/fixtures/speech_two.mp4`: two voices reading a FLEURS passage
-(Google, CC-BY-4.0) over FFmpeg's test picture; how it was made and its
-reference values are in [assets/fixtures/README.md](assets/fixtures/README.md).
+`tom_media_demo_kit/assets/chain/speech_two.mp4`: two voices reading a
+FLEURS passage (Google, CC-BY-4.0) over FFmpeg's test picture; how it was
+made and its reference values are in
+[its README](../tom_media_demo_kit/assets/chain/README.md).
 
 ## License
 

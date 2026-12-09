@@ -9,14 +9,15 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:tom_media_transcribe_sherpa_example/check.dart';
+import 'package:tom_media_demo_kit/transcribe.dart';
 import 'package:tom_media_transcribe_sherpa_example/main.dart';
+import 'package:tom_media_transcribe_sherpa_example/sherpa_transcribers.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('every fixture is transcribed within its bound', (tester) async {
-    final TranscriptCheck check = await runTranscriptCheck(
+    final TranscriptionCheckResult check = await runSherpaTranscriptCheck(
       models: checkModels,
       mirror: mirror,
       speakers: checkSpeakers,

@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  tom_media_demo_kit:
+    path: ../../tom_media_demo_kit
   tom_media_extract_platform:
     path: ..
 
@@ -20,5 +22,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/fixtures/

@@ -25,7 +25,9 @@ import os
 import re
 import subprocess
 
-HERE = os.path.join(os.path.dirname(__file__), '..', 'assets', 'fixtures')
+# The analysis fixtures are tom_media_demo_kit's, shared with the demo app.
+HERE = os.path.join(os.path.dirname(__file__), '..', '..', '..',
+                    'tom_media_demo_kit', 'assets', 'analysis')
 
 
 def run(*args):

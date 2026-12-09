@@ -2,6 +2,7 @@ import 'dart:js_interop';
 
 import 'package:tom_media_capture_camera/web.dart';
 import 'package:tom_media_capture_record/web.dart';
+import 'package:tom_media_demo_kit/chain.dart' show ChainInbox;
 import 'package:tom_media_model_store/web.dart';
 import 'package:web/web.dart' as web;
 
@@ -42,7 +43,7 @@ Future<String> saveExport(String name, String text) async {
 Future<void Function(String line)> openCheckLog() async => (String line) {};
 
 /// A page has no folder of its own: a file is opened by its URL.
-Future<({String folder, List<String> files})?> exampleInbox() async => null;
+Future<ChainInbox?> exampleInbox() async => null;
 
 /// A page is not ended; the check's lines are on the console.
 void exitApp(int code) {}

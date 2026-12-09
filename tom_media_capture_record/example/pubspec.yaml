@@ -12,8 +12,8 @@ dependencies:
   path_provider: ^2.1.6
   tom_media_capture_record:
     path: ..
-  tom_media_ui:
-    path: ../../tom_media_ui
+  tom_media_demo_kit:
+    path: ../../tom_media_demo_kit
 
 dev_dependencies:
   flutter_test:

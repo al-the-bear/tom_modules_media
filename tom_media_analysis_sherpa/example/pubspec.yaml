@@ -10,10 +10,10 @@ dependencies:
   flutter:
     sdk: flutter
   path_provider: ^2.1.5
-  tom_media_analysis_dart:
-    path: ../../tom_media_analysis_dart
   tom_media_analysis_sherpa:
     path: ..
+  tom_media_demo_kit:
+    path: ../../tom_media_demo_kit
   tom_media_extract_platform:
     path: ../../tom_media_extract_platform
   tom_media_model_store:
@@ -22,8 +22,6 @@ dependencies:
     path: ../../tom_media_sherpa
   tom_media_transcribe_sherpa:
     path: ../../tom_media_transcribe_sherpa
-  tom_media_ui:
-    path: ../../tom_media_ui
 
 dev_dependencies:
   flutter_test:
@@ -33,5 +31,3 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
-  assets:
-    - assets/fixtures/

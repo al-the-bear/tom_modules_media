@@ -652,7 +652,7 @@ packages:
     source: path
     version: "0.1.1"
   tom_media_analysis_dart:
-    dependency: "direct main"
+    dependency: transitive
     description:
       path: "../tom_media_analysis_dart"
       relative: true
@@ -686,6 +686,13 @@ packages:
       relative: true
     source: path
     version: "0.1.0"
+  tom_media_demo_kit:
+    dependency: "direct main"
+    description:
+      path: "../tom_media_demo_kit"
+      relative: true
+    source: path
+    version: "0.1.0"
   tom_media_extract:
     dependency: transitive
     description:
@@ -701,7 +708,7 @@ packages:
     source: path
     version: "0.1.2"
   tom_media_model:
-    dependency: "direct main"
+    dependency: transitive
     description:
       path: "../tom_media_model"
       relative: true
@@ -722,7 +729,7 @@ packages:
     source: path
     version: "0.2.0"
   tom_media_transcribe:
-    dependency: "direct main"
+    dependency: transitive
     description:
       path: "../tom_media_transcribe"
       relative: true
@@ -750,7 +757,7 @@ packages:
     source: path
     version: "0.1.0"
   tom_media_ui:
-    dependency: "direct main"
+    dependency: "direct dev"
     description:
       path: "../tom_media_ui"
       relative: true

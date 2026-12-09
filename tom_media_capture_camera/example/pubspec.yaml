@@ -11,8 +11,8 @@ dependencies:
     sdk: flutter
   tom_media_capture_camera:
     path: ..
-  tom_media_ui:
-    path: ../../tom_media_ui
+  tom_media_demo_kit:
+    path: ../../tom_media_demo_kit
 
 dev_dependencies:
   flutter_test:

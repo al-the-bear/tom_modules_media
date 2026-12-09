@@ -25,8 +25,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:tom_media_example/chain.dart';
-import 'package:tom_media_example/main.dart';
+import 'package:tom_media_demo_kit/chain.dart';
+import 'package:tom_media_demo_kit/tom_media_demo_kit.dart';
+import 'package:tom_media_example/chain_platform.dart';
 import 'package:tom_media_example/platform.dart';
 import 'package:tom_media_ui/tom_media_ui.dart';
 
@@ -107,10 +108,14 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('the chain on the screen, engines side by side', (tester) async {
-    final List<EngineOption> engines = MediaChain.engines
-        .where((EngineOption o) => o.id != 'apple')
-        .toList();
-    await tester.pumpWidget(MaterialApp(home: ChainScreen(engines: engines)));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ChainScreen(
+          platform: ExampleChainPlatform.fromEnvironment(),
+          engineFilter: (ChainEngine e) => e.id != 'apple',
+        ),
+      ),
+    );
 
     final Finder sample = find.textContaining('Use speech_two.mp4');
     await pumpUntilFound(tester, sample);
@@ -194,9 +199,7 @@ void main() {
     // The same video opened as a file: once from the application's own
     // folder, where a file the phone's camera made is put, once by a path
     // typed in.
-    final ByteData data = await rootBundle.load(
-      'assets/fixtures/speech_two.mp4',
-    );
+    final ByteData data = await DemoFixtures.load('chain/speech_two.mp4');
     final String folder = (await exampleInbox())!.folder;
     final File file = File('$folder/screen_test_speech_two.mp4');
     await file.writeAsBytes(data.buffer.asUint8List());

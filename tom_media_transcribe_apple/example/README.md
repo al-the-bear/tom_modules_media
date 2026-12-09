@@ -2,7 +2,9 @@
 
 Transcripts with Apple's Speech framework on the device: a screen that
 transcribes a speech fixture with the recognizer of its language and shows
-its word error rate, and a check of every fixture.
+its word error rate, and a check of every fixture. The screen and the
+check are `tom_media_demo_kit`'s (`transcribe.dart`); the example gives
+them Apple's recognizer and its bounds (`lib/main.dart`).
 
 ```sh
 flutter build macos --dart-define=CHECK=true
@@ -17,10 +19,10 @@ application's support folder
 and holds each word error rate to its bound, the measured value plus three
 points.
 
-The fixtures (`assets/speech/`) are FLEURS recordings (Google, CC-BY-4.0:
-Conneau et al., "FLEURS: Few-shot Learning Evaluation of Universal
-Representations of Speech", 2022, `google/fleurs` on Hugging Face),
-16 kHz mono, each beside its reference text: English and German, clean,
+The fixtures (`tom_media_demo_kit/assets/speech/`) are FLEURS recordings
+(Google, CC-BY-4.0: Conneau et al., "FLEURS: Few-shot Learning Evaluation
+of Universal Representations of Speech", 2022, `google/fleurs` on Hugging
+Face), 16 kHz mono, each beside its reference text: English and German, clean,
 with pink noise at 5 dB SNR, and two speakers taking turns. The recordings
 were cut, levelled, joined and mixed; the sentences and the voices are
 FLEURS's.

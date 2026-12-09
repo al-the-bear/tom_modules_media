@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:tom_media_capture_camera/io.dart';
 import 'package:tom_media_capture_record/io.dart';
+import 'package:tom_media_demo_kit/chain.dart' show ChainInbox;
 import 'package:tom_media_model_store/io.dart';
 
 Future<String> _support() async =>
@@ -46,7 +47,7 @@ Future<void Function(String line)> openCheckLog() async {
 /// in it: on Android the application's external files folder (`adb push`
 /// reaches it), elsewhere its documents folder (on iOS the Files app and
 /// Finder reach it).
-Future<({String folder, List<String> files})?> exampleInbox() async {
+Future<ChainInbox?> exampleInbox() async {
   final Directory folder = Platform.isAndroid
       ? (await getExternalStorageDirectory() ??
             await getApplicationDocumentsDirectory())
@@ -55,7 +56,7 @@ Future<({String folder, List<String> files})?> exampleInbox() async {
   final List<String> files =
       folder.listSync().whereType<File>().map((File f) => f.path).toList()
         ..sort();
-  return (folder: folder.path, files: files);
+  return ChainInbox(folder: folder.path, files: files);
 }
 
 /// Ends the process with [code] (a check run with `EXIT=true`).

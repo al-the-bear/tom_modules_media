@@ -1,0 +1,21 @@
+name: tom_media_build
+description: >-
+  Manually driven CI for tom_modules_media: analyze and test every package
+  and example, and build the demo application, strictly serially, keeping
+  every log. Tooling; not published. License: BSD-3-Clause.
+publish_to: none
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+
+dependencies:
+  # The workspace rule for CLI tools: the CI run, the lock, the logs and the
+  # summary line come from tom_build_base (ci.dart).
+  tom_build_base: ^2.29.0
+  path: ^1.9.0
+
+dev_dependencies:
+  lints: ^6.0.0
+  test: ^1.25.6

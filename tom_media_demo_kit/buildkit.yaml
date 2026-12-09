@@ -1,0 +1,11 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_media_demo_kit
+
+project_id: MEDKIT
+natures: [tom-framework, tom-flutter]
+
+doccheck:
+  skip: >-
+    The screens, checks and fixtures the examples and the demo application
+    share (publish_to: none), not a published library: its README is its
+    guide; it has no changelog or API summary of its own.

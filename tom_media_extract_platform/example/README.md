@@ -16,8 +16,12 @@ the served folder) and a path elsewhere; the result is printed as
 `EXTRACT_HOUR {json}` (a release build in a browser prints it to the
 browser's console), in Chrome with the script heap's peak.
 
-The fixtures (`assets/fixtures/`, see its README) carry their frame number
-in the picture and a 440 Hz tone, so the check verifies the frame and the
-sound it gets back.
+The screen, the check and the long-file measurement are in
+`tom_media_demo_kit` (`package:tom_media_demo_kit/extract.dart`), shared
+with the demo application; `lib/main.dart` constructs the
+`PlatformMediaExtractor` and passes it in. The fixtures
+(`tom_media_demo_kit/assets/extract/`, see its README) carry their frame
+number in the picture and a 440 Hz tone, so the check verifies the frame
+and the sound it gets back.
 
 The package on pub.dev leaves these recordings out to stay small; the example runs from the repository, [al-the-bear/tom_modules_media](https://github.com/al-the-bear/tom_modules_media).

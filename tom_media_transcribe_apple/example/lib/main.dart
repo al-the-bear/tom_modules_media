@@ -10,33 +10,59 @@
 /// macOS shows the Speech Recognition permission dialog only to an
 /// application started as one: build it (`flutter build macos`) and start
 /// it with `open`. Dictation must be on in System Settings.
+///
+/// The screen and the check are `tom_media_demo_kit`'s; this example gives
+/// them Apple's recognizer ([apple]).
 library;
 
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:path_provider/path_provider.dart';
+import 'package:tom_media_demo_kit/transcribe.dart';
 import 'package:tom_media_transcribe_apple/tom_media_transcribe_apple.dart';
 
 const bool _check = bool.fromEnvironment('CHECK');
 
-/// The fixtures with their locale and the highest word error rate allowed,
-/// the measured value plus three points, in percent.
-const Map<String, (String, int)> fixtures = {
-  'en_clean': ('en-US', 14),
-  'en_noisy': ('en-US', 31),
-  'en_two': ('en-US', 21),
-  'de_clean': ('de-DE', 17),
-  'de_noisy': ('de-DE', 33),
-  'de_two': ('de-DE', 44),
-};
+/// Apple's recognizer, made for the language of each fixture, held to the
+/// word error rate measured on each plus three points, in percent.
+final NamedTranscriber apple = NamedTranscriber(
+  name: 'apple',
+  opensPerLanguage: true,
+  open: (TranscriberSetup setup) async =>
+      AppleTranscriber(locale: setup.language ?? 'en-US'),
+  werBounds: measuredWerBounds['apple']!,
+);
 
-void main() => runApp(const AppleExampleApp());
+/// How the check started with `CHECK=true` is going, shown above the
+/// screen.
+final ValueNotifier<String> _checkStatus = ValueNotifier('');
+
+void main() {
+  runApp(const AppleExampleApp());
+  if (_check) unawaited(_runCheck());
+}
+
+Future<void> _runCheck() async {
+  _checkStatus.value = 'checking';
+  final TranscriptionCheckResult check = await runTranscriptionCheck(
+    transcribers: [apple],
+    log: (String line) => _checkStatus.value = 'checked $line',
+  );
+  final Map<String, Object?> report = {
+    ...?check.figuresOf(apple.name),
+    'failures': check.failures,
+  };
+  final String json = jsonEncode(report);
+  debugPrint('APPLE_CHECK $json');
+  final Directory support = await getApplicationSupportDirectory();
+  await File('${support.path}/apple_check.json').writeAsString(json);
+  _checkStatus.value = check.failures.isEmpty
+      ? 'check passed'
+      : '${check.failures}';
+}
 
 class AppleExampleApp extends StatelessWidget {
   const AppleExampleApp({super.key});
@@ -45,186 +71,22 @@ class AppleExampleApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
     title: 'Apple transcript',
     theme: ThemeData(colorSchemeSeed: Colors.indigo),
-    home: const AppleScreen(),
-  );
-}
-
-class AppleScreen extends StatefulWidget {
-  const AppleScreen({super.key});
-
-  @override
-  State<AppleScreen> createState() => _AppleScreenState();
-}
-
-class _AppleScreenState extends State<AppleScreen> {
-  String _fixture = fixtures.keys.first;
-  String _status = '';
-  MediaTranscript? _transcript;
-  bool _busy = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (_check) unawaited(_runCheck());
-  }
-
-  Future<({MediaTranscript transcript, double wer})> _run(String name) async {
-    final AppleTranscriber transcriber = AppleTranscriber(
-      locale: fixtures[name]!.$1,
-    );
-    final MediaCapability can = await transcriber.capabilities();
-    if (!can.available) throw MediaUnavailable(can.reason ?? 'unavailable');
-    final MediaTranscript transcript = await transcriber.transcribe(
-      chunked(await fixtureSamples(name)),
-    );
-    final String reference = await rootBundle.loadString(
-      'assets/speech/$name.txt',
-    );
-    return (
-      transcript: transcript,
-      wer: wordErrorRate(reference, transcript.toText()),
-    );
-  }
-
-  Future<void> _runCheck() async {
-    final Map<String, Object?> report = {};
-    final List<String> failures = [];
-    for (final String name in fixtures.keys) {
-      setState(() => _status = 'checking $name');
-      try {
-        final Stopwatch clock = Stopwatch()..start();
-        final result = await _run(name);
-        final int bound = fixtures[name]!.$2;
-        report[name] = {
-          'wer': (result.wer * 1000).round() / 10,
-          'bound': bound,
-          'ms': clock.elapsedMilliseconds,
-          'segments': result.transcript.segments.length,
-          'words': result.transcript.segments.fold<int>(
-            0,
-            (int n, TranscriptSegment s) => n + s.words.length,
-          ),
-        };
-        if (result.wer * 100 > bound) {
-          failures.add('$name: WER ${report[name]} above $bound %');
-        }
-      } on Object catch (e) {
-        report[name] = '$e';
-        failures.add('$name: $e');
-      }
-    }
-    report['failures'] = failures;
-    final String json = jsonEncode(report);
-    debugPrint('APPLE_CHECK $json');
-    final Directory support = await getApplicationSupportDirectory();
-    await File('${support.path}/apple_check.json').writeAsString(json);
-    setState(() => _status = failures.isEmpty ? 'check passed' : '$failures');
-  }
-
-  Future<void> _transcribe() async {
-    setState(() {
-      _busy = true;
-      _status = 'transcribing $_fixture';
-      _transcript = null;
-    });
-    try {
-      final result = await _run(_fixture);
-      setState(() {
-        _transcript = result.transcript;
-        _status = 'word error rate ${(result.wer * 100).toStringAsFixed(1)} %';
-      });
-    } on MediaException catch (e) {
-      setState(() => _status = '${e.message} ${e.detail ?? ''}');
-    } finally {
-      setState(() => _busy = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final MediaTranscript? transcript = _transcript;
-    return Scaffold(
+    home: Scaffold(
       appBar: AppBar(title: const Text('Apple transcript')),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                DropdownButton<String>(
-                  value: _fixture,
-                  items: [
-                    for (final String f in fixtures.keys)
-                      DropdownMenuItem(value: f, child: Text(f)),
-                  ],
-                  onChanged: _busy
-                      ? null
-                      : (String? f) => setState(() => _fixture = f!),
-                ),
-                const SizedBox(width: 16),
-                FilledButton(
-                  onPressed: _busy ? null : _transcribe,
-                  child: const Text('Transcribe'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Text(_status),
-            const Divider(),
-            if (transcript != null)
-              Expanded(
-                child: ListView(
-                  children: [
-                    for (final TranscriptSegment s in transcript.segments)
-                      ListTile(
-                        leading: Text('${s.start.inSeconds} s'),
-                        title: Text(s.text),
-                        subtitle: Text(
-                          'confidence ${s.confidence?.toStringAsFixed(2)}',
-                        ),
-                      ),
-                  ],
-                ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (_check)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: ValueListenableBuilder<String>(
+                valueListenable: _checkStatus,
+                builder: (_, String status, _) => Text(status),
               ),
-          ],
-        ),
+            ),
+          Expanded(child: FixtureTranscriptionPanel(transcribers: [apple])),
+        ],
       ),
-    );
-  }
-}
-
-/// A fixture's samples (`assets/speech/<name>.wav`, 16 kHz mono).
-Future<Float32List> fixtureSamples(String name) async {
-  final ByteData wav = await rootBundle.load('assets/speech/$name.wav');
-  int at = 12;
-  while (at + 8 <= wav.lengthInBytes) {
-    final String id = String.fromCharCodes(
-      wav.buffer.asUint8List(wav.offsetInBytes + at, 4),
-    );
-    final int size = wav.getUint32(at + 4, Endian.little);
-    if (id == 'data') {
-      final Float32List out = Float32List(size ~/ 2);
-      for (int i = 0; i < out.length; i++) {
-        out[i] = wav.getInt16(at + 8 + i * 2, Endian.little) / 32768;
-      }
-      return out;
-    }
-    at += 8 + size + (size & 1);
-  }
-  throw StateError('$name.wav has no data chunk');
-}
-
-Stream<AudioChunk> chunked(Float32List samples) async* {
-  for (int at = 0; at < samples.length; at += 16000) {
-    yield AudioChunk(
-      format: PcmFormat.speech,
-      samples: Float32List.sublistView(
-        samples,
-        at,
-        math.min(samples.length, at + 16000),
-      ),
-      start: PcmFormat.speech.durationOf(at),
-    );
-  }
+    ),
+  );
 }

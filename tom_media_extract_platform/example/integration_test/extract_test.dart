@@ -9,8 +9,8 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:tom_media_demo_kit/extract.dart';
 import 'package:tom_media_extract_platform/tom_media_extract_platform.dart';
-import 'package:tom_media_extract_platform_example/check.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();

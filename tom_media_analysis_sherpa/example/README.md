@@ -6,6 +6,11 @@ with the speech stretches and the speakers marked under it, the spectrogram
 and the sound events — and a check of every fixture. The models are fetched
 once and stay in the store.
 
+The screen, the check and the fixtures are `tom_media_demo_kit`'s
+(`package:tom_media_demo_kit/analysis.dart`), shared with the demo
+application; this example only opens sherpa-onnx's analyzers for them
+(`lib/models.dart`) and the platform's decoders.
+
 ```sh
 flutter run -d macos                             # the screen
 flutter test integration_test -d macos           # the check as a test
@@ -45,8 +50,9 @@ The measures are `tom_media_model`'s `spanAgreement` and `diarizationError`.
 
 ## The fixtures
 
-`assets/fixtures/`, each FLAC beside a JSON with its references (FFmpeg's
-loudness, the marked speech stretches and sentences with their speakers):
+`assets/analysis/` of `tom_media_demo_kit`, each FLAC beside a JSON with
+its references (FFmpeg's loudness, the marked speech stretches and
+sentences with their speakers):
 
 - **Speech:** FLEURS recordings (Google, CC-BY-4.0: Conneau et al.,
   "FLEURS: Few-shot Learning Evaluation of Universal Representations of

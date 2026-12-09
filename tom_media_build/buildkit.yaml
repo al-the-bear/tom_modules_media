@@ -1,0 +1,10 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_media_build
+
+project_id: MEDBUILD
+natures: [tom-framework]
+
+doccheck:
+  skip: >-
+    The repository's manually driven CI (publish_to: none), tooling and not a
+    library: its README is its guide; it has no changelog or API summary.

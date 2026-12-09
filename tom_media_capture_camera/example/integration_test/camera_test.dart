@@ -7,6 +7,7 @@ library;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:tom_media_capture_camera_example/main.dart';
+import 'package:tom_media_demo_kit/camera.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -18,7 +19,8 @@ void main() {
     while (!cameraCheck.isCompleted) {
       await tester.pump(const Duration(milliseconds: 200));
     }
-    final Map<String, Object?> report = await cameraCheck.future;
+    final CameraCheck check = await cameraCheck.future;
+    final Map<String, Object?> report = check.report;
     // ignore: avoid_print
     print('CAMERA_CHECK $report');
     expect(report['failures'], isEmpty);

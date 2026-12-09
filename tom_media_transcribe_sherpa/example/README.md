@@ -3,7 +3,9 @@
 Transcripts with `tom_media_transcribe_sherpa`: a screen that fetches a
 model into the platform's store, transcribes a speech fixture and shows it
 in `MediaTranscriptView`, with the models' licences; and a check of every
-fixture through every model chosen.
+fixture through every model chosen. The screen and the check are
+`tom_media_demo_kit`'s (`transcribe.dart`); the example makes the sherpa
+transcribers they run (`lib/sherpa_transcribers.dart`).
 
 ```sh
 flutter run -d macos                                       # the screen
@@ -28,10 +30,10 @@ base URL holding the same files (`silero_vad.onnx` and the `.tar.bz2`
 archives). A browser needs such a mirror: GitHub's release downloads send
 no CORS headers. The Android emulator reaches the host as `10.0.2.2`.
 
-The fixtures (`assets/speech/`) are FLEURS recordings (Google, CC-BY-4.0:
-Conneau et al., "FLEURS: Few-shot Learning Evaluation of Universal
-Representations of Speech", 2022, `google/fleurs` on Hugging Face),
-16 kHz mono, each beside its reference text: English and German, clean,
+The fixtures (`tom_media_demo_kit/assets/speech/`) are FLEURS recordings
+(Google, CC-BY-4.0: Conneau et al., "FLEURS: Few-shot Learning Evaluation
+of Universal Representations of Speech", 2022, `google/fleurs` on Hugging
+Face), 16 kHz mono, each beside its reference text: English and German, clean,
 with pink noise at 5 dB SNR, and two speakers taking turns. `en_uneven` is
 `en_two` with every other sentence 25 dB quieter. The recordings were cut,
 levelled, joined and mixed by the media probe's fixture script (archived

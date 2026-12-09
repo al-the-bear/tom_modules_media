@@ -10,6 +10,13 @@ flutter run -d chrome --dart-define=CHECK=true   # records three seconds, prints
 flutter test integration_test -d macos           # the same check as a test
 ```
 
+The panel, the preview's waiting state and the check are
+`tom_media_demo_kit`'s (`camera.dart`: `CameraRecorderPanel`,
+`runCameraCheck`), which the demo application shares; this example keeps
+only `lib/main.dart`, which wraps the plugin's `OpenedCamera` as the kit's
+`OpenedVideoCamera`, and the recorder for its platform (`lib/recorder.dart`,
+`recorder_io.dart`, `recorder_web.dart`).
+
 The platform folders carry what recording needs: the camera and microphone
 entitlements and usage texts on macOS, the usage texts on iOS, the `CAMERA`
 and `RECORD_AUDIO` permissions on Android.

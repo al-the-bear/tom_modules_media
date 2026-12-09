@@ -9,8 +9,8 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:tom_media_capture_record/tom_media_capture_record.dart';
-import 'package:tom_media_capture_record_example/check.dart';
 import 'package:tom_media_capture_record_example/host.dart';
+import 'package:tom_media_demo_kit/record.dart';
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -21,7 +21,7 @@ void main() {
     final RecordAudioRecorder recorder = RecordAudioRecorder(
       host: await createRecordHost(),
     );
-    final RecordingCheck check = await runRecordingCheck(recorder);
+    final AudioRecorderCheck check = await runAudioRecorderCheck(recorder);
     await recorder.dispose();
     // ignore: avoid_print
     print('RECORD_CHECK ${jsonEncode(check.report)}');

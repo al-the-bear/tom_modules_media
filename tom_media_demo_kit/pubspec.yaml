@@ -1,0 +1,44 @@
+name: tom_media_demo_kit
+description: >-
+  The screens, checks and fixtures of the Tom media modules' examples and of
+  the demo application, over the API packages only: a host passes in the
+  implementations it uses. Not published.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.8
+  flutter: ">=3.38.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # The API packages only: a host (an example, the demo application) passes
+  # in the implementations it has, so taking the kit adds no plugin and no
+  # native library to it.
+  tom_media_analysis:
+    path: ../tom_media_analysis
+  tom_media_analysis_dart:
+    path: ../tom_media_analysis_dart
+  tom_media_capture:
+    path: ../tom_media_capture
+  tom_media_extract:
+    path: ../tom_media_extract
+  tom_media_model:
+    path: ../tom_media_model
+  tom_media_transcribe:
+    path: ../tom_media_transcribe
+  tom_media_ui:
+    path: ../tom_media_ui
+  web: ^1.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  assets:
+    - assets/speech/
+    - assets/analysis/
+    - assets/extract/
+    - assets/chain/
