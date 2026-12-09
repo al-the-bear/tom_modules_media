@@ -119,7 +119,12 @@ The onset strength is the rise of the log power in 24 bands from 30 Hz to
 (half overlapping, each detrended by a 0.5 s moving average and normalised
 to its lag 0); the beat's period is the lag between 40 and 240 BPM whose
 multiples repeat most, weighted by a preference for tempos near
-`preferredBpm` (110 by default, an octave wide on a log scale).
+`preferredBpm` (110 by default, an octave wide on a log scale). A bar
+holds a whole number of beats: the strongest repetition between 1.2 and
+6 s is taken as the bar, and a lag that does not divide it into 2, 3, 4,
+6, 8, 12 or 16 beats (within a frame per beat) keeps 30 % of its score.
+That removes the dotted-eighth reading (4/3 of the tempo) that the 3+3+2
+patterns of hip-hop and reggae suggest.
 
 - `bpm` is that tempo, `alternative` its half or double — whichever
   repeats more within 40 to 240 BPM. The octave is not in the onset
@@ -139,12 +144,15 @@ The sound is decimated to about 11 kHz and read with a long FFT (about
 0.6 s); spectral peaks between 45 Hz and 2.1 kHz that stand above twice
 their local floor are put into a chroma at a tenth of a semitone, the bass
 (below 200 Hz) apart from the rest. The tuning offset is found and folded
-in; the twelve pitch classes are correlated with Temperley's major and
-minor profiles, and the tonic gets a bonus from the bass.
+in; the twelve pitch classes are correlated with the EDMA major and minor
+profiles (Faraldo, Jordà and Herrera, 2017), and the tonic gets a bonus
+from the bass. Their minor profile weights the flat seventh above the
+leading tone, as modal minor loops use it; profiles from classical
+corpora read such a loop as the major key a whole step below.
 
 - `key` is the best key, `alternative` the second. The misses on real
-  music are near keys: the chord a whole step below the tonic (modal
-  ♭VII, D minor read as C), a fifth, or the other mode; a relative key is
+  music are near keys: a fifth, the chord a whole step below the tonic
+  (modal ♭VII, D minor read as C), or the other mode; a relative key is
   undecidable where the music itself is (Am–F–C–G is C major's
   vi–IV–I–V). There is no key confidence: the margin between the two
   does not tell right from wrong.
@@ -154,14 +162,23 @@ minor profiles, and the tonic gets a bonus from the bass.
 
 ### How good it is
 
-Measured on 353 real loops, songs and kit mixes, royalty-free material
+Measured on 354 real loops, songs and kit mixes, royalty-free material
 measured where it lies and never kept as a fixture: the first tempo right
-(±4 %) 60 % of the time, the first or its half or double 83 %; the key
-right on 11 of 17 kit mixes and 50 of 137 single loops (25 get none), the
-first or second choice on 14 of 17 and 72 of 137. The unit tests use
+(±4 %) 62 % of the time, the first or its half or double 89 %; the key
+right on 12 of 18 kit mixes and 52 of 137 single loops (25 get none), the
+first or second choice on 14 of 18 and 66 of 137. The unit tests use
 generated pieces (drums, bass, a chord a bar, a melody, ending on the
 tonic) at five tempos and in six keys, and hold the key exact and the
 tempo to one of the two candidates — the first between 90 and 128 BPM.
+
+`tool/measure_music.dart` measures it on such a set where the music lies:
+a manifest (default `~/Music/tom_tempo_key/manifest.tsv`) names per line
+the category, the tempo and key labels, whether the item is a loop
+(repeated to 30 s) and its files (mixed when several); `ffmpeg` decodes
+them. It prints the tallies per category, the misses by kind (the half or
+double, 4/3, a fifth, the relative, the flat seventh), and with `--out`
+one line per item. `measureMusic` takes any `MediaMusicAnalyzer`, for
+trying a variant against the same set.
 
 ## The check
 

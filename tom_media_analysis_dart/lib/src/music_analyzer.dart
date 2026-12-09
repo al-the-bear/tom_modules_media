@@ -10,25 +10,28 @@ import 'package:tom_media_analysis/tom_media_analysis.dart';
 /// The tempo and the key of a sound fed chunk by chunk
 /// ([MediaMusicAnalyzer]), each as two candidates.
 ///
-/// **How good it is.** Measured on 353 real loops, songs and kit mixes, the
-/// first tempo is right (±4 %) 60 % of the time and the first or its
-/// alternative (the half or double) 83 %; 12 get no tempo. The octave of a
+/// **How good it is.** Measured on 354 real loops, songs and kit mixes, the
+/// first tempo is right (±4 %) 62 % of the time and the first or its
+/// alternative (the half or double) 89 %; 11 get no tempo. The octave of a
 /// tempo is not decided by the onset pattern, only by a preference for
-/// tempos near [preferredBpm]. The key is right on 11 of 17 kit mixes and
-/// on 50 of 137 single loops (25 get none), the first or the second choice
-/// on 14 of 17 and 72 of 137; the misses are near keys (the chord a whole
-/// step below the tonic, a fifth, the other mode). Show both candidates.
+/// tempos near [preferredBpm]. The key is right on 12 of 18 kit mixes and
+/// on 52 of 137 single loops (25 get none), the first or the second choice
+/// on 14 of 18 and 66 of 137; the misses are near keys (a fifth, the chord
+/// a whole step below the tonic, the other mode). Show both candidates.
 ///
 /// **Tempo.** The onset strength (the rise of the log spectrum in 24 bands
 /// from 30 Hz to 8 kHz, about 86 values a second) is autocorrelated in
 /// 12-second windows; a beat's period is the lag whose multiples repeat
-/// most, weighted towards [preferredBpm]. No tempo for less than six
+/// most, weighted towards [preferredBpm], among those that divide the bar
+/// (the strongest repetition between 1.2 and 6 s) into whole beats. No
+/// tempo for less than six
 /// seconds, or where the pattern hardly repeats (speech, noise, a held
 /// tone, silence).
 ///
 /// **Key.** A chroma of the sound decimated to about 11 kHz (a long FFT,
 /// spectral peaks above their local floor, the tuning found and folded),
-/// correlated with Temperley's key profiles, the tonic helped by the bass
+/// correlated with the EDMA key profiles (Faraldo, Jordà and Herrera,
+/// 2017), the tonic helped by the bass
 /// below 200 Hz. No key where the spectrum is not tonal: drums, speech,
 /// noise, a single tone.
 ///
@@ -124,25 +127,46 @@ final class DartMusicAnalyzer implements MediaMusicAnalyzer {
     envMean /= env.length;
     // Next to nothing rises: a held tone, silence.
     if (envMean < 0.05) return null;
-    final int maxLag = (fps * 60 / 30).ceil();
+    // Up to 6 s: room for a bar of slow music.
+    final int maxLag = (fps * 6).ceil();
     final Float64List r = _meanAcf(env, fps, maxLag);
     final int minLag = (fps * 60 / 240).floor();
     final int topLag = (fps * 60 / 40).ceil();
+    final int combReach = (fps * 2).ceil();
+    final double bar = _barLag(r, fps);
     double best = -1;
     int bestLag = 0;
+    double plain = -1;
+    int plainLag = 0;
     for (int lag = minLag; lag <= topLag; lag++) {
+      if (r[lag] < r[lag - 1] || r[lag] < r[lag + 1]) continue;
       // A beat's period repeats at its multiples; an eighth's only at every
       // other one. Summing the multiples picks the family of the beat.
       double comb = 0;
-      for (int m = 1; m <= 4 && m * lag <= maxLag; m++) {
+      for (int m = 1; m <= 4 && m * lag <= combReach; m++) {
         comb += r[m * lag] / m;
       }
       final double bpm = 60 * fps / lag;
       final double octaves = math.log(bpm / preferredBpm) / math.ln2;
       final double prior = math.exp(-0.5 * math.pow(octaves / 0.9, 2));
       final double score = comb * prior;
-      if (score > best && r[lag] >= r[lag - 1] && r[lag] >= r[lag + 1]) {
-        best = score;
+      if (score > plain) {
+        plain = score;
+        plainLag = lag;
+      }
+      // A bar holds a whole number of beats: 2, 3, 4, 6, 8, 12 or 16. A
+      // dotted-eighth pulse (the 3+3+2 of a hip-hop or reggae pattern, read
+      // as 4/3 of the tempo) does not divide it, and loses here.
+      double fit = 1;
+      if (bar > 0) {
+        double off = double.infinity;
+        for (final int n in const [2, 3, 4, 6, 8, 12, 16]) {
+          off = math.min(off, (bar / n - lag).abs());
+        }
+        fit = 0.3 + 0.7 * math.exp(-0.5 * off * off);
+      }
+      if (score * fit > best) {
+        best = score * fit;
         bestLag = lag;
       }
     }
@@ -154,7 +178,9 @@ final class DartMusicAnalyzer implements MediaMusicAnalyzer {
     mean /= topLag - minLag + 1;
     // The beat's repetition must stand out of the autocorrelation: speech
     // and noise stay within 0.06 of its mean, music lies well above.
-    if (r[bestLag] - mean < 0.08) return null;
+    // (Judged at the beat chosen without the bar, so that whether there is
+    // a beat does not depend on which reading of it wins.)
+    if (r[plainLag] - mean < 0.08) return null;
     final double a = r[bestLag - 1];
     final double b = r[bestLag];
     final double c = r[bestLag + 1];
@@ -228,12 +254,16 @@ final class DartMusicAnalyzer implements MediaMusicAnalyzer {
   }
 }
 
-// Temperley's key profiles (the Kostka-Payne corpus).
+// The EDMA key profiles of Faraldo, Jordà and Herrera ("A multi-profile
+// method for key estimation in EDM", AES 2017): weights per degree from the
+// tonic, chromatic upwards. Unlike profiles from classical corpora, the
+// minor profile weights the flat seventh above the leading tone, so a modal
+// minor loop is not read as the major key a whole step below.
 const List<double> _major = [
-  .748, .060, .488, .082, .670, .460, .096, .715, .104, .366, .057, .400, //
+  1.00, .29, .50, .40, .60, .56, .32, .80, .31, .45, .42, .39, //
 ];
 const List<double> _minor = [
-  .712, .084, .474, .618, .049, .460, .105, .747, .404, .067, .133, .330, //
+  1.00, .31, .44, .58, .33, .49, .29, .78, .43, .29, .53, .32, //
 ];
 
 double _correlation(List<double> x, List<double> y) {
@@ -254,6 +284,25 @@ double _correlation(List<double> x, List<double> y) {
     syy += (y[i] - my) * (y[i] - my);
   }
   return sxx * syy <= 0 ? 0 : sxy / math.sqrt(sxx * syy);
+}
+
+/// The bar's period in frames, refined between frames: the strongest
+/// repetition of the onset strength between 1.2 and 6 s; 0 for none.
+double _barLag(Float64List r, double fps) {
+  double most = -1;
+  int at = 0;
+  for (int lag = (fps * 1.2).round(); lag < r.length - 1; lag++) {
+    if (r[lag] > most && r[lag] >= r[lag - 1] && r[lag] >= r[lag + 1]) {
+      most = r[lag];
+      at = lag;
+    }
+  }
+  if (at == 0) return 0;
+  final double a = r[at - 1];
+  final double b = r[at];
+  final double c = r[at + 1];
+  final double d = a - 2 * b + c;
+  return at + (d == 0 ? 0 : (0.5 * (a - c) / d).clamp(-0.5, 0.5));
 }
 
 /// The largest power of two up to 1.5 times [x].

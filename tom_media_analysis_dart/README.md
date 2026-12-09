@@ -41,7 +41,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_analysis_dart: ^0.1.1
+  tom_media_analysis_dart: ^0.1.2
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_analysis_dart`).
@@ -97,12 +97,13 @@ those bounds (0.4, 0.4, 0.5 LU) on every platform, over each platform's
 own decoder. About a hundred times real time on a desktop, true peak and
 spectrogram included.
 
-Tempo and key, measured on 353 real loops, songs and kit mixes (royalty-free
-material, measured outside the repository): the first tempo right (±4 %)
-60 % of the time, the first or its half or double 83 %; the key right on
-11 of 17 kit mixes and 50 of 137 single loops, the first or the second
-choice on 14 of 17 and 72 of 137. The misses are near keys: a whole step
-below the tonic (modal ♭VII), a fifth, the other mode. The tests hold the
+Tempo and key, measured on 354 real loops, songs and kit mixes (royalty-free
+material, measured outside the repository by `tool/measure_music.dart`):
+the first tempo right (±4 %) 62 % of the time, the first or its half or
+double 89 %; the key right on 12 of 18 kit mixes and 52 of 137 single
+loops, the first or the second choice on 14 of 18 and 66 of 137. The
+misses are near keys: a fifth, a whole step below the tonic (modal ♭VII),
+the other mode. The tests hold the
 generated pieces at five tempos and in six keys: the key exact, the tempo
 one of the two candidates (the first between 90 and 128 BPM), and none for
 noise, tones, silence and drums' key.

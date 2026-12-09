@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2
+
+`DartMusicAnalyzer`: the tempo keeps only lags that divide the bar into
+whole beats, so a dotted-eighth pulse is no longer read as 4/3 of the
+tempo; the key is matched with the EDMA profiles, which read modal minor
+loops as minor. On 354 real items the first tempo is right 62 % (was
+61 %), the first or its half or double 89 % (was 83 %); the key on kit
+mixes 12 of 18 (was 10). `tool/measure_music.dart` measures it on a set
+of real music named by a manifest.
+
 ## 0.1.1
 
 `DartMusicAnalyzer`: the tempo (with its half or double and a confidence)
