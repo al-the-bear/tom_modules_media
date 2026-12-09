@@ -4,7 +4,7 @@ description: >-
   extract, transcribe, analyse, the whole chain — with the checks of the
   by-hand runs and a device page whose text heads every report.
 publish_to: 'none'
-version: 0.1.0+1
+version: 0.1.1+2
 
 environment:
   sdk: ^3.10.8

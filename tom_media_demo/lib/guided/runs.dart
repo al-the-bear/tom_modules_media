@@ -268,9 +268,11 @@ final List<GuidedRun> guidedRuns = [
       GuidedStep(
         'install',
         StepKind.instruct,
-        'Install what the plugins need: sudo apt install libgstreamer1.0-dev '
-            'libgstreamer-plugins-base1.0-dev gstreamer1.0-plugins-good ffmpeg '
-            'pulseaudio-utils.',
+        'Install what the release needs (README, Linux packages): sudo apt '
+            'install gstreamer1.0-plugins-base gstreamer1.0-plugins-good '
+            'gstreamer1.0-libav gstreamer1.0-plugins-bad ffmpeg '
+            'pulseaudio-utils; then unpack the release tarball and start '
+            './tom_media_demo/tom_media_demo.',
       ),
       GuidedStep(
         'camera-check',
@@ -301,7 +303,8 @@ final List<GuidedRun> guidedRuns = [
         'preview-minute',
         StepKind.observe,
         'The camera preview; one minute of video with sound: its size, and '
-            'its codecs (ffprobe <file>).',
+            'its codecs (ffprobe on the file, in '
+            '~/.local/share/dev.tom.media.tom_media_demo/recordings/).',
         target: 'Camera',
         recording: true,
       ),
@@ -357,9 +360,10 @@ final List<GuidedRun> guidedRuns = [
       GuidedStep(
         'mac-reset',
         StepKind.instruct,
-        'macOS: build the demo for release and start it from Finder, after '
-            'tccutil reset Microphone dev.tom.media.tomMediaDemo and tccutil '
-            'reset Camera dev.tom.media.tomMediaDemo.',
+        'macOS: install the demo from the release zip (README) and start it '
+            'from Finder, after tccutil reset Microphone '
+            'dev.tom.media.tomMediaDemo and tccutil reset Camera '
+            'dev.tom.media.tomMediaDemo in a terminal.',
       ),
       GuidedStep(
         'mac-mic',
@@ -396,8 +400,9 @@ final List<GuidedRun> guidedRuns = [
         'win-off',
         StepKind.observe,
         "Windows: Settings > Privacy & security > Microphone, turn Let "
-            'desktop apps access your microphone off, start the demo: what does '
-            'the screen show? The same for the camera; turn both on again.',
+            'desktop apps access your microphone off, start the demo (the '
+            'release zip): what does the screen show? The same for the camera; '
+            'turn both on again.',
         target: 'Record',
       ),
       GuidedStep(
@@ -416,16 +421,20 @@ final List<GuidedRun> guidedRuns = [
       GuidedStep(
         'chrome',
         StepKind.observe,
-        "Chrome: the browser's permission prompt; block it once (what does "
-            'the screen show?), reset it in the site settings; record a minute '
-            'of sound in each format offered and a minute of video, note sizes.',
+        'Chrome: start the demo in it from a terminal (cd '
+            'tom_ai/modules_media/tom_media_demo, flutter run -d chrome). '
+            "The browser's permission prompt; block it once (what does the "
+            'screen show?), reset it in the site settings; record a minute of '
+            'sound in each format offered and a minute of video, note sizes.',
         target: 'Record',
         recording: true,
       ),
       GuidedStep(
         'safari-firefox',
         StepKind.observe,
-        'Safari and Firefox: the same, and what each offers.',
+        'Safari and Firefox: the same (flutter run -d web-server in '
+            'tom_media_demo, then open the address shown), and what each '
+            'offers.',
         target: 'Record',
       ),
       _report,
@@ -459,23 +468,32 @@ final List<GuidedRun> guidedRuns = [
         StepKind.observe,
         "A video taken by the phone's own camera app (4K, HEVC, HDR, slow "
             'motion if the phone has them): open it in the long-file check (Pick '
-            'a file) and in the Whole chain; what opens, and whether the frames '
-            'are upright.',
+            "a file) and under A file of the Whole chain, which lists the app's "
+            'own folder (Android: adb push <file> '
+            '/sdcard/Android/data/dev.tom.media.tom_media_demo/files/; iOS: the '
+            'Files app, On My iPhone > tom_media_demo, or Finder); what opens, '
+            'and whether the frames are upright.',
         target: 'Whole chain',
       ),
       GuidedStep(
         'hour',
         StepKind.check,
         'An hour: the long-file check over the test hour written on the '
-            'device, or a picked hour of video; the time and the memory.',
+            'device (sound only), then over an hour of video picked (made on '
+            'mbp: ffmpeg -f lavfi -i testsrc2=size=1280x720:rate=30 -f lavfi '
+            '-i sine=frequency=440 -t 3600 -c:v libx264 -c:a aac long.mp4, '
+            'copied to the device); the time and the memory, and whether the '
+            'app stays responsive.',
         target: 'hour',
       ),
       GuidedStep(
         'linux-without',
         StepKind.instruct,
-        'Linux desktop: with libgstreamer1.0-dev, libgstreamer-plugins-base1.0-dev '
-            'and gstreamer1.0-plugins-good installed, run the extraction check '
-            'and note which fixtures open.',
+        'Linux desktop: with gstreamer1.0-plugins-base and '
+            'gstreamer1.0-plugins-good but without gstreamer1.0-libav and '
+            'gstreamer1.0-plugins-bad (sudo apt remove them for this step if '
+            'they are installed), run the extraction check and note which '
+            'fixtures open.',
       ),
       GuidedStep(
         'linux-with',
@@ -493,9 +511,10 @@ final List<GuidedRun> guidedRuns = [
       GuidedStep(
         'browsers',
         StepKind.instruct,
-        'Safari and Firefox: run the extraction check in each, with the '
-            'developer console open; which fixtures open, and are the frame '
-            'times right?',
+        'Safari and Firefox: start the demo with flutter run -d web-server '
+            'in tom_media_demo, open the address in each with the developer '
+            'console open and run the extraction check; which fixtures open, '
+            'and are the frame times right?',
       ),
       _report,
     ],
@@ -567,7 +586,10 @@ final List<GuidedRun> guidedRuns = [
         'hour',
         StepKind.check,
         'An hour: the long-file check over the test hour, or a picked real '
-            'hour of talk; then open it in the Whole chain and let it analyse; '
+            'hour of talk; then put the file into the Whole chain\'s folder '
+            '(Android: adb push <file> '
+            '/sdcard/Android/data/dev.tom.media.tom_media_demo/files/; iOS: the '
+            'Files app or Finder), open it under A file and let it analyse; '
             'note the times and whether the app stays responsive.',
         target: 'hour',
       ),
