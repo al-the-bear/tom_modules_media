@@ -582,17 +582,18 @@ The tempo of a sound, with the half or double of it that may be meant.
 
 ### MusicKeyEstimate
 
-A key and the second choice.
+A key, the second choice, and how sure the first is.
 
 | Constructor | Description |
 | --- | --- |
-| `MusicKeyEstimate` | `key` and `alternative` required. |
+| `MusicKeyEstimate` | `key` and `alternative` required, `confidence` optional. |
 | `MusicKeyEstimate.fromJson` | Reads the JSON form. |
 
 | Property | Type | Description |
 | --- | --- | --- |
 | `key` | `MusicKey` | The likelier key. |
 | `alternative` | `MusicKey` | The second choice, usually a near key. |
+| `confidence` | `double?` | How far `key` stands above every key unrelated to it (its fifths, relative and parallel key left out), 0 to 1; null where the analyzer gives none. Written to JSON only when set. |
 
 | Method | Returns | Description |
 | --- | --- | --- |

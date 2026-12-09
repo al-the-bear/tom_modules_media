@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+`MusicKeyEstimate.confidence`: how far the key stands above every key
+unrelated to it (its fifths, relative and parallel key are left out), 0 to
+1, or null where the analyzer gives none; in the JSON as `confidence` when
+set, and JSON without it still reads.
+
 ## 0.2.1
 
 The results of a music analysis: `MusicAnalysis` (duration, `tempo`,

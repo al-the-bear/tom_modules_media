@@ -45,7 +45,7 @@ TruePeakMeter
 | `preferredBpm` | The setting. |
 | `capabilities({cancel})` | Always available. |
 | `add(chunk)` | Takes one chunk, mixed to mono; the first sets the format, a chunk in another or a sample that is not a finite number is an `ArgumentError`; `StateError` after `finish`. |
-| `finish()` | The `MusicAnalysis`: the tempo with its half or double and a confidence, the key with its second choice; no tempo for less than 6 s or no repeating beat, no key for sound that is not tonal. Once only. |
+| `finish()` | The `MusicAnalysis`: the tempo with its half or double and a confidence, the key with its second choice and a confidence (how far it stands above every key unrelated to it); no tempo for less than 6 s or no repeating beat, no key for sound that is not tonal. Once only. |
 | `analyze(sound, {total, onProgress, cancel})` | From `tom_media_analysis`: `add` for every chunk of a stream, then `finish`. |
 | `dispose()` | Nothing to free. |
 

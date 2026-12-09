@@ -37,7 +37,7 @@ Add it from pub.dev, together with the implementation an application chooses:
 
 ```yaml
 dependencies:
-  tom_media_analysis: ^0.1.1
+  tom_media_analysis: ^0.1.2
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_analysis`).

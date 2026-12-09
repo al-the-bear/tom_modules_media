@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+The guide describes `MusicKeyEstimate.confidence` (`tom_media_model`
+0.2.2), which an analyzer may give.
+
 ## 0.1.1
 
 `MediaMusicAnalyzer`, the streaming tempo-and-key analyzer, with its

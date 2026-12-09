@@ -41,7 +41,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_analysis_dart: ^0.1.2
+  tom_media_analysis_dart: ^0.1.3
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_analysis_dart`).
@@ -80,7 +80,9 @@ Future<void> music(Stream<AudioChunk> sound) async {
   final MusicTempo? t = m.tempo;
   final MusicKeyEstimate? k = m.key;
   if (t != null) print('${t.bpm.round()} BPM, or ${t.alternative.round()}');
-  if (k != null) print('${k.key.name}, or ${k.alternative.name}');
+  if (k != null) {
+    print('${k.key.name}, or ${k.alternative.name} (${k.confidence})');
+  }
 }
 ```
 
@@ -103,7 +105,9 @@ the first tempo right (±4 %) 62 % of the time, the first or its half or
 double 89 %; the key right on 12 of 18 kit mixes and 52 of 137 single
 loops, the first or the second choice on 14 of 18 and 66 of 137. The
 misses are near keys: a fifth, a whole step below the tonic (modal ♭VII),
-the other mode. The tests hold the
+the other mode. The key's confidence tells them apart in part: at 0.45
+or more 26 of 36 first answers were right, below it 42 of 99. The tests
+hold the
 generated pieces at five tempos and in six keys: the key exact, the tempo
 one of the two candidates (the first between 90 and 128 BPM), and none for
 noise, tones, silence and drums' key.

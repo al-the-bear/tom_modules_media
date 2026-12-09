@@ -34,7 +34,50 @@ const PcmFormat mono = PcmFormat(sampleRate: rate);
 /// True when [bpm] is within 4 % of [want].
 bool near(double bpm, double want) => (bpm / want - 1).abs() <= 0.04;
 
+/// [midis] held for [seconds], each note with four harmonics.
+Float32List heldChord(List<int> midis, {int seconds = 20}) {
+  final int n = seconds * rate;
+  final Float32List s = Float32List(n);
+  for (final int m in midis) {
+    final double f = 440 * math.pow(2, (m - 69) / 12).toDouble();
+    for (int h = 1; h <= 4; h++) {
+      for (int i = 0; i < n; i++) {
+        s[i] += 0.05 / h * math.sin(2 * math.pi * f * h * i / rate);
+      }
+    }
+  }
+  return s;
+}
+
 void main() {
+  group('the key confidence', () {
+    test('is high where one key stands out: the C major scale over a C '
+        'bass', () {
+      final MusicKeyEstimate k = analyze(
+        DartMusicAnalyzer(),
+        mono,
+        heldChord([48, 60, 62, 64, 65, 67, 69, 71, 72]),
+      ).key!;
+      expect(k.key, const MusicKey(0, MusicMode.major));
+      expect(k.confidence, greaterThan(0.5));
+    });
+
+    for (final (String name, List<int> notes) in [
+      ('the whole-tone scale', [60, 62, 64, 66, 68, 70]),
+      ('a diminished seventh chord', [60, 63, 66, 69]),
+      ('all twelve notes', [for (int m = 60; m < 72; m++) m]),
+    ]) {
+      test('is low where no key stands out: $name', () {
+        final MusicKeyEstimate k = analyze(
+          DartMusicAnalyzer(),
+          mono,
+          heldChord(notes),
+        ).key!;
+        expect(k.confidence, lessThan(0.15), reason: '$k');
+      });
+    }
+  });
+
   group('generated pieces: five tempos, six keys', () {
     const List<double> tempos = [70, 90, 110, 128, 150];
     const List<MusicKey> keys = [
@@ -60,6 +103,9 @@ void main() {
             ),
           );
           expect(a.key?.key, key, reason: 'the first key');
+          // The pieces name their key plainly: every unrelated key lies
+          // well below it.
+          expect(a.key?.confidence, inInclusiveRange(0.25, 1));
           final MusicTempo tempo = a.tempo!;
           // The octave is decided by the preferred tempo, so one of the
           // two candidates is the tempo and the other its half or double.

@@ -127,7 +127,7 @@ file piece by piece without loading it.
 | `Spectrogram` | columns over time, each with the level in dB of every frequency band, the lowest first, the bands spaced logarithmically from `minHz` to `maxHz` |
 | `MusicAnalysis` | duration, a `tempo` and a `key`, either null where the sound has none |
 | `MusicTempo` | `bpm`, its `alternative` (the half or double) and a `confidence` from 0 to 1 |
-| `MusicKeyEstimate` | the `key` and the second choice, `alternative` |
+| `MusicKeyEstimate` | the `key`, the second choice, `alternative`, and a `confidence` from 0 to 1 (how far the key stands above every unrelated key: its fifths, relative and parallel key are not counted against it), null where the analyzer gives none |
 | `MusicKey` | a tonic (pitch class 0 to 11, 0 = C) and a `MusicMode`, `major` or `minor`; `name` is `C`, `A#m` and so on, `parse` reads such a name (flats too), `relative` gives the relative major or minor; JSON `{tonic: "A#", mode: "minor"}` |
 | `TimeSpan` | a stretch of time, for instance of speech; `overlap` gives the time two share |
 | `SpeakerTurn` | a stretch and the label of who speaks |

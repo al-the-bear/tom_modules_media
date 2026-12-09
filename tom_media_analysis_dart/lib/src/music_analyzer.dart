@@ -18,6 +18,8 @@ import 'package:tom_media_analysis/tom_media_analysis.dart';
 /// on 52 of 137 single loops (25 get none), the first or the second choice
 /// on 14 of 18 and 66 of 137; the misses are near keys (a fifth, the chord
 /// a whole step below the tonic, the other mode). Show both candidates.
+/// The key's confidence separates right first answers from wrong ones:
+/// at 0.45 or more 26 of 36 were right, below 42 of 99.
 ///
 /// **Tempo.** The onset strength (the rise of the log spectrum in 24 bands
 /// from 30 Hz to 8 kHz, about 86 values a second) is autocorrelated in
@@ -32,8 +34,10 @@ import 'package:tom_media_analysis/tom_media_analysis.dart';
 /// spectral peaks above their local floor, the tuning found and folded),
 /// correlated with the EDMA key profiles (Faraldo, Jordà and Herrera,
 /// 2017), the tonic helped by the bass
-/// below 200 Hz. No key where the spectrum is not tonal: drums, speech,
-/// noise, a single tone.
+/// below 200 Hz. Its confidence is one minus the best score of a key
+/// unrelated to it (not its fifths, relative or parallel key) over its own.
+/// No key where the spectrum is not tonal: drums, speech, noise, a single
+/// tone.
 ///
 /// The sound is mixed to mono; any sample rate is taken. Memory grows by
 /// one number per 12 ms of sound (the onset strength), about 2 MB an hour.
@@ -250,8 +254,36 @@ final class DartMusicAnalyzer implements MediaMusicAnalyzer {
     }
     MusicKey keyOf(int k) =>
         MusicKey(k % 12, k >= 12 ? MusicMode.minor : MusicMode.major);
-    return MusicKeyEstimate(key: keyOf(first), alternative: keyOf(second));
+    return MusicKeyEstimate(
+      key: keyOf(first),
+      alternative: keyOf(second),
+      confidence: _keyConfidence(scores, first),
+    );
   }
+}
+
+/// How far the key [first] stands above every key unrelated to it: one
+/// minus the best unrelated score over the winner's, 0 to 1. Related, and
+/// left out, are the key itself, its two fifths in the same mode, its
+/// relative and its parallel key: telling those apart is the second
+/// choice's job, not the confidence's.
+double _keyConfidence(Float64List scores, int first) {
+  final int tonic = first % 12;
+  final bool minor = first >= 12;
+  final int mode = minor ? 12 : 0;
+  final Set<int> related = {
+    first,
+    (tonic + 7) % 12 + mode,
+    (tonic + 5) % 12 + mode,
+    minor ? (tonic + 3) % 12 : (tonic + 9) % 12 + 12,
+    tonic + (minor ? 0 : 12),
+  };
+  double unrelated = double.negativeInfinity;
+  for (int k = 0; k < 24; k++) {
+    if (!related.contains(k) && scores[k] > unrelated) unrelated = scores[k];
+  }
+  if (scores[first] <= 0) return 0;
+  return (1 - unrelated / scores[first]).clamp(0.0, 1.0);
 }
 
 // The EDMA key profiles of Faraldo, Jordà and Herrera ("A multi-profile

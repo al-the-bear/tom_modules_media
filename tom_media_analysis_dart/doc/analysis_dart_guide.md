@@ -106,7 +106,7 @@ sample rate.
 ```dart
 final MusicAnalysis m = await DartMusicAnalyzer().analyze(sound);
 // m.tempo: bpm 128.2, alternative 64.1, confidence 0.88
-// m.key:   key C (major), alternative C minor
+// m.key:   key C (major), alternative C minor, confidence 0.52
 ```
 
 Both come as two candidates, because neither can be decided by the sound
@@ -154,8 +154,19 @@ corpora read such a loop as the major key a whole step below.
   music are near keys: a fifth, the chord a whole step below the tonic
   (modal ♭VII, D minor read as C), or the other mode; a relative key is
   undecidable where the music itself is (Am–F–C–G is C major's
-  vi–IV–I–V). There is no key confidence: the margin between the two
-  does not tell right from wrong.
+  vi–IV–I–V).
+- `confidence` is one minus the best score of a key unrelated to `key`
+  over the score of `key`, 0 to 1. Unrelated means not its fifths, its
+  relative or its parallel key: those are the usual second choices, and
+  telling them apart is what `alternative` is for. So a high value says
+  the key lies in that neighbourhood. On the real music below, first
+  answers with a confidence of 0.45 or more were right 26 times in 36
+  (72 %), those below 42 times in 99 (42 %); the bottom quarter, below
+  about 0.18, was right a third of the time. Clear generated pieces lie
+  between 0.29 and 0.58; a held whole-tone, diminished or chromatic
+  cluster, where no key stands out, below 0.1. The margin between the two
+  candidates says less: right answers have hardly more of it than wrong
+  ones.
 - No key when the chroma is not concentrated on semitones, the tonal
   peaks hold less than 12 % of the spectrum, or fewer than two pitch
   classes sound: speech, noise, a single tone, drums alone.
@@ -166,18 +177,22 @@ Measured on 354 real loops, songs and kit mixes, royalty-free material
 measured where it lies and never kept as a fixture: the first tempo right
 (±4 %) 62 % of the time, the first or its half or double 89 %; the key
 right on 12 of 18 kit mixes and 52 of 137 single loops (25 get none), the
-first or second choice on 14 of 18 and 66 of 137. The unit tests use
+first or second choice on 14 of 18 and 66 of 137; the key's confidence
+as above. The unit tests use
 generated pieces (drums, bass, a chord a bar, a melody, ending on the
-tonic) at five tempos and in six keys, and hold the key exact and the
-tempo to one of the two candidates — the first between 90 and 128 BPM.
+tonic) at five tempos and in six keys, and hold the key exact (its
+confidence at least 0.25) and the tempo to one of the two candidates —
+the first between 90 and 128 BPM; held chords hold the confidence high
+for the C major scale over a C bass and low for symmetric clusters.
 
 `tool/measure_music.dart` measures it on such a set where the music lies:
 a manifest (default `~/Music/tom_tempo_key/manifest.tsv`) names per line
 the category, the tempo and key labels, whether the item is a loop
 (repeated to 30 s) and its files (mixed when several); `ffmpeg` decodes
 them. It prints the tallies per category, the misses by kind (the half or
-double, 4/3, a fifth, the relative, the flat seventh), and with `--out`
-one line per item. `measureMusic` takes any `MediaMusicAnalyzer`, for
+double, 4/3, a fifth, the relative, the flat seventh), how the key's
+confidence splits right from wrong answers, and with `--out` one line per
+item. `measureMusic` takes any `MediaMusicAnalyzer`, for
 trying a variant against the same set.
 
 ## The check

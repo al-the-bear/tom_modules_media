@@ -35,7 +35,8 @@ implementations produce and consume them; `tom_media_ui` draws them.
   `withSpeakers` joins it with the turns of a speaker analysis.
 - **Analysis.** `AudioAnalysis` (peak, RMS, true peak, EBU R128 `Loudness`,
   a `Waveform` and a `Spectrogram` for display), `MusicAnalysis` (a
-  `MusicTempo` and a `MusicKeyEstimate`, each with its alternative;
+  `MusicTempo` and a `MusicKeyEstimate`, each with its alternative and a
+  confidence;
   `MusicKey` parses and names keys such as `A#m`), `TimeSpan` for
   stretches of speech, `SpeakerTurn`, `SoundEvent`.
 - **Capabilities and errors.** `MediaCapability` says whether something can
@@ -58,7 +59,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_model: ^0.2.1
+  tom_media_model: ^0.2.2
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_model`).

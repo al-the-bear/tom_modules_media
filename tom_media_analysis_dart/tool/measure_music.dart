@@ -131,7 +131,10 @@ final class MusicVerdict {
                 '${t.confidence.toStringAsFixed(2)}',
       tempo,
       item.keys.join('/'),
-      k == null ? '-' : '${k.key.name} ${k.alternative.name}',
+      k == null
+          ? '-'
+          : '${k.key.name} ${k.alternative.name} '
+                '${k.confidence?.toStringAsFixed(2) ?? '-'}',
       key,
     ].join('\t');
   }
@@ -271,6 +274,8 @@ String summarize(List<MusicVerdict> verdicts) {
       '${vs.first.item.bpm == null ? '' : '; either candidate $either'}',
     );
     b.writeln('  key:   ${count(vs.map((v) => v.key))}');
+    final String? split = keyConfidenceSplit(vs);
+    if (split != null) b.writeln('  key confidence: $split');
   }
   final List<MusicVerdict> music = [
     for (final MusicVerdict v in verdicts)
@@ -284,6 +289,33 @@ String summarize(List<MusicVerdict> verdicts) {
     'either candidate ${music.where((v) => v.tempoEither).length}',
   );
   return b.toString();
+}
+
+/// How the key confidence separates right first answers from wrong ones
+/// among [verdicts] (items with a key and an answer): the medians of each,
+/// and how many answers at or above 0.45 are right against those below.
+/// Null when there is nothing to compare.
+String? keyConfidenceSplit(List<MusicVerdict> verdicts) {
+  final List<(double, bool)> rows = [
+    for (final MusicVerdict v in verdicts)
+      if (v.item.keys.isNotEmpty && v.result.key?.confidence != null)
+        (v.result.key!.confidence!, v.key == 'ok'),
+  ];
+  if (rows.isEmpty) return null;
+  double median(Iterable<double> xs) {
+    final List<double> s = xs.toList()..sort();
+    return s.isEmpty ? double.nan : s[s.length ~/ 2];
+  }
+
+  String share(Iterable<(double, bool)> xs) {
+    final List<(double, bool)> l = xs.toList();
+    return '${l.where((r) => r.$2).length} of ${l.length} right';
+  }
+
+  return 'median ${median(rows.where((r) => r.$2).map((r) => r.$1)).toStringAsFixed(2)} '
+      'right, ${median(rows.where((r) => !r.$2).map((r) => r.$1)).toStringAsFixed(2)} '
+      'wrong; at 0.45 or more ${share(rows.where((r) => r.$1 >= 0.45))}, '
+      'below ${share(rows.where((r) => r.$1 < 0.45))}';
 }
 
 DartMusicAnalyzer Function() _dart(double preferred) =>

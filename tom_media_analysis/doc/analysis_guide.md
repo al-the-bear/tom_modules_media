@@ -64,9 +64,12 @@ with a `MusicAnalysis`:
   double, whichever the sound supports better) and a `confidence` from 0
   to 1; null for sound without a beat (speech, noise, a held tone) or too
   short to tell.
-- `key`: a `MusicKeyEstimate` with the `key` and an `alternative` (the
-  second choice); null for sound without a key (drums alone, speech,
-  noise, a single tone). There is no key confidence.
+- `key`: a `MusicKeyEstimate` with the `key`, an `alternative` (the
+  second choice) and, where the analyzer gives one, a `confidence` from 0
+  to 1: how far the key stands above every key unrelated to it (its
+  fifths, relative and parallel key, the usual second choices, are not
+  counted against it); null for sound without a key (drums alone, speech,
+  noise, a single tone).
 
 Neither the octave of a tempo nor a key against its near keys can be
 decided from the sound often enough to show one answer: an application

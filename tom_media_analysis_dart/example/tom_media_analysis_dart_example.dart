@@ -66,7 +66,8 @@ Future<void> main(List<String> args) async {
     print(
       key == null
           ? 'key           none'
-          : 'key           ${key.key.name}, or ${key.alternative.name}',
+          : 'key           ${key.key.name}, or ${key.alternative.name} '
+                '(confidence ${fixed(key.confidence)})',
     );
   } finally {
     await file.close();

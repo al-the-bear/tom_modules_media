@@ -144,18 +144,23 @@ final class MusicTempo {
       '${alternative.toStringAsFixed(1)} BPM)';
 }
 
-/// The key of a sound as two candidates.
+/// The key of a sound as two candidates, and how sure the first is.
 ///
 /// The second choice is usually a neighbour of the first: its relative
 /// key, a fifth away, or the chord a whole step below the tonic in modal
 /// music. Either may be right.
 final class MusicKeyEstimate {
-  const MusicKeyEstimate({required this.key, required this.alternative});
+  const MusicKeyEstimate({
+    required this.key,
+    required this.alternative,
+    this.confidence,
+  });
 
   /// Reads the JSON form written by [toJson].
   factory MusicKeyEstimate.fromJson(JsonMap json) => MusicKeyEstimate(
     key: MusicKey.fromJson(jsonRequired<JsonMap>(json, 'key')),
     alternative: MusicKey.fromJson(jsonRequired<JsonMap>(json, 'alternative')),
+    confidence: jsonOptional<double>(json, 'confidence'),
   );
 
   /// The more likely key.
@@ -164,19 +169,29 @@ final class MusicKeyEstimate {
   /// The second choice.
   final MusicKey alternative;
 
+  /// How far [key] stands above every key unrelated to it, 0 to 1; null
+  /// where the analyzer gives none. The keys related to [key] (its fifths,
+  /// its relative and its parallel key) are left out of the comparison,
+  /// since telling them apart is what [alternative] is for: a high value
+  /// says that the key lies in that neighbourhood, not which of the
+  /// neighbours it is.
+  final double? confidence;
+
   JsonMap toJson() => {
     'key': key.toJson(),
     'alternative': alternative.toJson(),
+    'confidence': ?confidence,
   };
 
   @override
   bool operator ==(Object other) =>
       other is MusicKeyEstimate &&
       other.key == key &&
-      other.alternative == alternative;
+      other.alternative == alternative &&
+      other.confidence == confidence;
 
   @override
-  int get hashCode => Object.hash(key, alternative);
+  int get hashCode => Object.hash(key, alternative, confidence);
 
   @override
   String toString() => '$key (or $alternative)';

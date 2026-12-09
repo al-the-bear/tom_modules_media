@@ -445,6 +445,32 @@ void main() {
       expect(full.toString(), contains('84.2'));
       expect(full.key.toString(), 'A#m (or C#)');
     });
+
+    test('a key estimate carries its confidence through JSON, and none '
+        'when it has none', () {
+      final MusicKeyEstimate sure = MusicKeyEstimate(
+        key: MusicKey.parse('Am'),
+        alternative: MusicKey.parse('C'),
+        confidence: 0.47,
+      );
+      expect(sure.toJson()['confidence'], 0.47);
+      expect(MusicKeyEstimate.fromJson(throughText(sure.toJson())), sure);
+      final MusicKeyEstimate plain = MusicKeyEstimate(
+        key: MusicKey.parse('Am'),
+        alternative: MusicKey.parse('C'),
+      );
+      expect(plain.toJson().containsKey('confidence'), isFalse);
+      expect(MusicKeyEstimate.fromJson(throughText(plain.toJson())), plain);
+      expect(plain, isNot(sure));
+      // JSON written before the field existed still reads.
+      expect(
+        MusicKeyEstimate.fromJson({
+          'key': MusicKey.parse('Am').toJson(),
+          'alternative': MusicKey.parse('C').toJson(),
+        }).confidence,
+        isNull,
+      );
+    });
   });
 
   group('progress, capability and errors', () {
