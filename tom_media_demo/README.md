@@ -20,8 +20,9 @@ published.
 | Extract | a fixture video's facts, sound and frames |
 | Transcribe | the speech fixtures with sherpa-onnx's models and, on Apple platforms and Android, the system recognizer |
 | Analyse | loudness, waveform, spectrogram, speech, speakers and sound events |
-| Whole chain | record or take the sample, extract, transcribe, analyse, export SRT and WebVTT |
-| Checks | every module's check as a button, with its figures and the lines its terminal run prints; *Run every automatic check*; the results of this run |
+| Whole chain | record, take the sample or open a file from storage; extract, transcribe, analyse, export SRT and WebVTT; save the recording, the transcripts and the analysis to storage |
+| Storage | where media is opened from and results are saved: a GitHub repository, or a folder on a desktop; the token |
+| Checks | every module's check as a button, with its figures and the lines its terminal run prints; *Run every automatic check*; the results of this run; *Save the reports* to storage |
 | Guided runs | the by-hand runs (`audiovideohand1`–`7` of the webwork quest), step by step |
 | Report | this device's report: saved, shared, copied |
 
@@ -65,6 +66,48 @@ again at the end — and saves it to the app's documents folder
 (`tom_media_report_<platform>_<model>_<UTC time>Z.md` / `.json`), shares it
 through the platform's share sheet, or copies it. An agent writes it into
 the *Unmeasured, by hand* rows of the research document.
+
+## Opening and saving
+
+The Storage entry chooses the place; the Whole chain and the Checks page
+use it.
+
+| Platform | Places |
+| --- | --- |
+| macOS, Windows, Linux | a GitHub repository, or a folder picked with the platform's dialog |
+| iPhone, iPad, Android | a GitHub repository |
+| Web | none (the entries say so) |
+
+- **GitHub.** The repository is `owner/name`, by default
+  `al-the-bear/tom_tsm_demo_vault`, the Tom Secrets Manager's demo
+  repository. It is **public**: everything saved there can be read by
+  anyone. The token is asked for once (*Set the token*, or the first time
+  GitHub is reached) and kept in the platform's secret store (the login
+  keychain on macOS, the Keychain on iOS), never in a file; *Forget it*
+  removes it.
+- **A folder.** *Pick a folder* asks with the platform's dialog. The macOS
+  app is sandboxed and may use a picked folder only until it ends: pick it
+  again after a restart.
+
+Every save goes to `tom_media_demo/<device>/<UTC date>/<UTC time>_<name>`,
+in the repository and in a folder alike; *Where things go* on the Storage
+page names the folder of this device.
+
+| What | From | Saved as |
+| --- | --- | --- |
+| a recording | Whole chain, after *Record* | the recording's file |
+| the transcript | Whole chain, after the transcription | `<name>_transcript.txt`, `.srt`, `.vtt` |
+| the analysis | Whole chain, after the analysis | `<name>_analysis.json` (signal, speech, speaker turns, sound events) |
+| the reports | Checks, *Save the reports* | `report.md`, `report.json` and one `check_<id>.txt` per check run |
+
+*From storage* in the Whole chain (and *List the media there* on the
+Storage page) lists the sound and video files there (by extension) and takes the one chosen into the chain; a file from GitHub
+is fetched to the device first. A file larger than the place takes is
+refused with its size and the limit.
+
+The code is `lib/storage/`, over `tom_core_storage` (`TomGitHubStorage`,
+`TomLocalFileSystemStorage`) and `tom_credentials_ui` (the token dialog,
+the secret store); the kit's screens see only its `DemoStorage` seam.
 
 ## Installing
 
@@ -116,8 +159,8 @@ a new app needs only its App ID and profile, which Xcode makes.
 | Microphone | the first recording, and the Record check | all; on Windows *Settings › Privacy and security › Microphone › Let desktop apps access your microphone* must be on |
 | Camera | the Camera page and check | all; on Windows the same switch for the camera |
 | Speech recognition | Apple's recognizer (Transcribe, Apple's check) | macOS, iOS; Siri and Dictation must be on |
-| Network | the models' first download from sherpa-onnx's GitHub release (about 1.3 GB for all three transcript models) | all |
-| Files | *Pick a file* in the long-file check | all; the macOS app is sandboxed and reads only what is picked |
+| Network | the models' first download from sherpa-onnx's GitHub release (about 1.3 GB for all three transcript models); opening and saving on GitHub | all |
+| Files | *Pick a file* in the long-file check; *Pick a folder* on the Storage page | all; the macOS app is sandboxed and reads only what is picked, until it ends |
 
 ### Where the report goes
 
@@ -191,7 +234,15 @@ flutter test integration_test/start_test.dart -d macos           # the app start
 flutter test integration_test/analysis_check_test.dart -d macos  # the Analysis check, as the Checks page runs it
 flutter test integration_test/checks_test.dart -d macos          # every automatic check, and the report
 flutter test integration_test/checks_test.dart -d <emulator> --dart-define=MODELS=whisper-base,parakeet-v3
+flutter test integration_test/storage_live_test.dart -d macos --dart-define-from-file=<token.json>
 ```
+
+`storage_live_test.dart` saves, lists, opens and removes a report and a
+recording on GitHub (and in a folder on a desktop) through the platform's
+secret store, then forgets the token; `<token.json>` holds
+`{"DEMO_GITHUB_TOKEN": "…"}` and is kept out of the repository. Without
+it the test skips. Run `flutter clean` afterwards: a build made with a
+`--dart-define` holds the value.
 
 `checks_test.dart` takes `CHECKS` and `MODELS` as `--run-checks=` and
 `--models=` do. Run the files one at a time: on macOS a second test file can

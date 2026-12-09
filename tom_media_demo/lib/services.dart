@@ -13,6 +13,7 @@ import 'platform/camera_opener.dart';
 import 'platform/chain_platform.dart';
 import 'platform/platform.dart';
 import 'platform/sherpa_transcribers.dart';
+import 'storage/storage_hub.dart';
 
 /// How the demo was started: where the models come from and how many
 /// threads sherpa-onnx uses.
@@ -37,9 +38,13 @@ final class DemoConfig {
 /// The implementations the demo picks — every one there is — each made
 /// when a page first needs it and kept for the run.
 final class DemoServices {
-  DemoServices(this.config);
+  DemoServices(this.config, {StorageHub? storage})
+    : storage = storage ?? StorageHub(device: 'device');
 
   final DemoConfig config;
+
+  /// Where the demo opens and saves (a GitHub repository, a folder).
+  final StorageHub storage;
 
   /// The platform's extractor.
   late final MediaExtractor extractor = PlatformMediaExtractor();

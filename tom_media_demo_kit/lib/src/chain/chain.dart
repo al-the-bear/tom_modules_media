@@ -115,6 +115,15 @@ final class ChainAnalysis {
 
   /// Why no sound events are named, where they are not.
   final String? eventsReason;
+
+  /// Every figure as JSON, for saving.
+  Map<String, Object?> toJson() => {
+    'signal': signal.toJson(),
+    'speech': [for (final TimeSpan s in speech) s.toJson()],
+    'turns': [for (final SpeakerTurn t in turns) t.toJson()],
+    'events': [for (final SoundEvent e in events) e.toJson()],
+    'eventsReason': ?eventsReason,
+  };
 }
 
 /// The chain's steps over the [processors] a host started.

@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   camera_desktop
+  flutter_secure_storage_windows
   record_windows
   share_plus
   tom_media_extract_platform

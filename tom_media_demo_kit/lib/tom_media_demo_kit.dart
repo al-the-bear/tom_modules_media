@@ -12,3 +12,4 @@ export 'src/check_page.dart';
 export 'src/device.dart';
 export 'src/fixtures.dart';
 export 'src/report.dart';
+export 'src/storage.dart';

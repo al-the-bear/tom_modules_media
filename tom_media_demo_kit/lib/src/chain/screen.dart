@@ -3,26 +3,38 @@
 library;
 
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:tom_media_analysis/tom_media_analysis.dart';
 
+import '../storage.dart';
 import 'chain.dart';
 import 'platform.dart';
 import 'record_panels.dart';
 import 'views.dart';
 
-enum _Source { sample, audio, video, file }
+enum _Source { sample, audio, video, file, storage }
 
 /// The whole chain on one screen, over the implementations [platform]
 /// gives: the processors are started when the screen is shown and stopped
 /// when it goes.
 class ChainScreen extends StatefulWidget {
-  const ChainScreen({required this.platform, this.engineFilter, super.key});
+  const ChainScreen({
+    required this.platform,
+    this.engineFilter,
+    this.storage,
+    super.key,
+  });
 
   final ChainPlatform platform;
+
+  /// Where a file is opened from and the results are saved to (a GitHub
+  /// repository, a folder); none where the host offers none.
+  final DemoStorage? storage;
 
   /// Which of the host's engines are offered; every one when null. A test
   /// leaves out an engine that would ask for a permission nobody answers.
@@ -38,6 +50,16 @@ class _ChainScreenState extends State<ChainScreen> {
   _Source _sourceKind = _Source.sample;
   final TextEditingController _path = TextEditingController();
   ChainInbox? _inbox;
+
+  /// The media files in [ChainScreen.storage], once listed.
+  List<String>? _stored;
+  String? _storedError;
+
+  /// The last recording made here, which can be saved.
+  MediaRecording? _recording;
+
+  /// What the results are named after: the source's file name.
+  String _sourceName = 'sample';
 
   Extraction? _extraction;
   String _status = '';
@@ -137,7 +159,100 @@ class _ChainScreenState extends State<ChainScreen> {
     if (mounted) setState(() => _progress = p.fraction);
   }
 
-  Future<void> _useSample() async => _extract(await loadChainSample());
+  Future<void> _useSample() async {
+    _sourceName = 'speech_two';
+    await _extract(await loadChainSample());
+  }
+
+  /// The last segment of [path] without its extension.
+  static String _baseName(String path) {
+    final String last = path.split(RegExp(r'[/\\]')).last;
+    final int dot = last.lastIndexOf('.');
+    return dot > 0 ? last.substring(0, dot) : last;
+  }
+
+  /// The name a saved result gets: the source's name and [what].
+  String _resultName(String what) => '${_sourceName}_$what';
+
+  Future<void> _readStorage() async {
+    setState(() {
+      _stored = null;
+      _storedError = null;
+    });
+    try {
+      final List<String> files = await widget.storage!.listMedia();
+      if (mounted) setState(() => _stored = files);
+    } on Object catch (e) {
+      if (mounted) setState(() => _storedError = '$e');
+    }
+  }
+
+  Future<void> _openStored(String path) async {
+    _sourceName = _baseName(path);
+    MediaSource source;
+    try {
+      setState(() => _status = 'Fetching $path…');
+      source = await widget.storage!.open(path);
+    } on Object catch (e) {
+      if (mounted) setState(() => _status = 'Could not open $path: $e');
+      return;
+    }
+    await _extract(source);
+  }
+
+  /// Saves through [save] and says where it went, or why it did not.
+  Future<void> _saveTo(String what, Future<String> Function() save) async {
+    String message;
+    try {
+      message = 'Saved $what: ${await save()}';
+    } on Object catch (e) {
+      message = 'Could not save $what: $e';
+    }
+    if (!mounted) return;
+    setState(() => _status = message);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _saveRecording() {
+    final MediaRecording r = _recording!;
+    final String ext = switch (r.source) {
+      MediaFileSource(:final String path) => path.split('.').last,
+      _ => 'bin',
+    };
+    return _saveTo(
+      'the recording',
+      () => widget.storage!.saveSource('$_sourceName.$ext', r.source),
+    );
+  }
+
+  Future<void> _saveTranscript(MediaTranscript t) =>
+      _saveTo('the transcript', () async {
+        final DemoStorage s = widget.storage!;
+        final List<String> where = [
+          for (final (String ext, String text) in [
+            ('txt', t.toText()),
+            ('srt', t.toSrt()),
+            ('vtt', t.toWebVtt()),
+          ])
+            await s.save(
+              _resultName('transcript.$ext'),
+              Uint8List.fromList(utf8.encode(text)),
+            ),
+        ];
+        return where.join(', ');
+      });
+
+  Future<void> _saveAnalysis(ChainAnalysis a) => _saveTo(
+    'the analysis',
+    () => widget.storage!.save(
+      _resultName('analysis.json'),
+      Uint8List.fromList(
+        utf8.encode(const JsonEncoder.withIndent('  ').convert(a.toJson())),
+      ),
+    ),
+  );
 
   /// A path on this device, or a URL (in the browser relative to the page).
   MediaSource _typedSource(String text) {
@@ -299,12 +414,33 @@ class _ChainScreenState extends State<ChainScreen> {
                   if (transcript != null)
                     _section(
                       '5. Transcript',
-                      TranscriptExportView(
-                        transcript: transcript,
-                        onExport: (String name, String text) =>
-                            unawaited(_export(name, text)),
-                        position: _position,
-                        onSeek: _seek,
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          TranscriptExportView(
+                            transcript: transcript,
+                            onExport: (String name, String text) =>
+                                unawaited(_export(name, text)),
+                            position: _position,
+                            onSeek: _seek,
+                          ),
+                          if (widget.storage != null)
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: OutlinedButton.icon(
+                                key: const Key('save-transcript'),
+                                icon: const Icon(Icons.cloud_upload_outlined),
+                                onPressed: _cancel != null
+                                    ? null
+                                    : () => unawaited(
+                                        _saveTranscript(transcript),
+                                      ),
+                                label: const Text(
+                                  'Save text, SRT and WebVTT to storage',
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                 ],
@@ -348,20 +484,39 @@ class _ChainScreenState extends State<ChainScreen> {
   Widget _sourceStep() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      SegmentedButton<_Source>(
-        segments: const [
-          ButtonSegment(value: _Source.sample, label: Text('Sample video')),
-          ButtonSegment(value: _Source.audio, label: Text('Record sound')),
-          ButtonSegment(value: _Source.video, label: Text('Record video')),
-          ButtonSegment(value: _Source.file, label: Text('A file')),
-        ],
-        selected: {_sourceKind},
-        onSelectionChanged: _cancel != null
-            ? null
-            : (Set<_Source> s) {
-                setState(() => _sourceKind = s.single);
-                if (s.single == _Source.file) unawaited(_readInbox());
-              },
+      // Five choices are wider than a phone: the row scrolls.
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SegmentedButton<_Source>(
+          segments: [
+            const ButtonSegment(
+              value: _Source.sample,
+              label: Text('Sample video'),
+            ),
+            const ButtonSegment(
+              value: _Source.audio,
+              label: Text('Record sound'),
+            ),
+            const ButtonSegment(
+              value: _Source.video,
+              label: Text('Record video'),
+            ),
+            const ButtonSegment(value: _Source.file, label: Text('A file')),
+            if (widget.storage != null)
+              const ButtonSegment(
+                value: _Source.storage,
+                label: Text('From storage'),
+              ),
+          ],
+          selected: {_sourceKind},
+          onSelectionChanged: _cancel != null
+              ? null
+              : (Set<_Source> s) {
+                  setState(() => _sourceKind = s.single);
+                  if (s.single == _Source.file) unawaited(_readInbox());
+                  if (s.single == _Source.storage) unawaited(_readStorage());
+                },
+        ),
       ),
       const SizedBox(height: 12),
       switch (_sourceKind) {
@@ -374,11 +529,11 @@ class _ChainScreenState extends State<ChainScreen> {
         ),
         _Source.audio => SoundRecordPanel(
           createRecorder: widget.platform.createAudioRecorder,
-          onRecorded: (MediaRecording r) => unawaited(_extract(r.source)),
+          onRecorded: _recorded,
         ),
         _Source.video => CameraRecordPanel(
           createCamera: widget.platform.createCamera,
-          onRecorded: (MediaRecording r) => unawaited(_extract(r.source)),
+          onRecorded: _recorded,
         ),
         _Source.file => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,9 +542,78 @@ class _ChainScreenState extends State<ChainScreen> {
             _pathField(),
           ],
         ),
+        _Source.storage => _storageList(),
       },
+      if (widget.storage != null &&
+          _recording != null &&
+          (_sourceKind == _Source.audio || _sourceKind == _Source.video))
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: OutlinedButton.icon(
+              key: const Key('save-recording'),
+              icon: const Icon(Icons.cloud_upload_outlined),
+              onPressed: _cancel != null ? null : _saveRecording,
+              label: const Text('Save the recording'),
+            ),
+          ),
+        ),
     ],
   );
+
+  void _recorded(MediaRecording r) {
+    final String name = switch (r.source) {
+      MediaFileSource(:final String path) => _baseName(path),
+      _ => 'recording',
+    };
+    setState(() {
+      _recording = r;
+      _sourceName = name;
+    });
+    unawaited(_extract(r.source));
+  }
+
+  /// The media files in the storage, each a button.
+  Widget _storageList() {
+    final List<String>? files = _stored;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: SelectableText('Media in ${widget.storage!.description}:'),
+            ),
+            IconButton(
+              tooltip: 'List again',
+              icon: const Icon(Icons.refresh),
+              onPressed: () => unawaited(_readStorage()),
+            ),
+          ],
+        ),
+        if (_storedError case final String e)
+          Text('Could not list: $e')
+        else if (files == null)
+          const LinearProgressIndicator()
+        else
+          Wrap(
+            spacing: 8,
+            children: [
+              if (files.isEmpty) const Text('none yet'),
+              for (final String path in files)
+                ActionChip(
+                  key: Key('stored-$path'),
+                  label: Text(path),
+                  onPressed: _cancel != null
+                      ? null
+                      : () => unawaited(_openStored(path)),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
 
   Future<void> _readInbox() async {
     final ChainInbox? box = await widget.platform.inbox();
@@ -417,7 +641,10 @@ class _ChainScreenState extends State<ChainScreen> {
             label: Text(path.split(RegExp(r'[/\\]')).last),
             onPressed: _cancel != null
                 ? null
-                : () => unawaited(_extract(MediaSource.file(path))),
+                : () {
+                    _sourceName = _baseName(path);
+                    unawaited(_extract(MediaSource.file(path)));
+                  },
           ),
       ],
     ),
@@ -444,6 +671,7 @@ class _ChainScreenState extends State<ChainScreen> {
             : () {
                 final String text = _path.text.trim();
                 if (text.isNotEmpty) {
+                  _sourceName = _baseName(text);
                   unawaited(_extract(_typedSource(text)));
                 }
               },
@@ -544,6 +772,18 @@ class _ChainScreenState extends State<ChainScreen> {
         if (a != null) ...[
           const SizedBox(height: 8),
           ChainAnalysisView(analysis: a, position: _position, onSeek: _seek),
+          if (widget.storage != null)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton.icon(
+                key: const Key('save-analysis'),
+                icon: const Icon(Icons.cloud_upload_outlined),
+                onPressed: _cancel != null
+                    ? null
+                    : () => unawaited(_saveAnalysis(a)),
+                label: const Text('Save the analysis as JSON'),
+              ),
+            ),
         ],
       ],
     );

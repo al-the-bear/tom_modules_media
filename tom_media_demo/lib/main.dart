@@ -19,6 +19,7 @@ import 'services.dart';
 import 'session.dart';
 import 'session_store.dart';
 import 'shell.dart';
+import 'storage/storage_hub.dart';
 
 Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,7 +56,10 @@ Future<void> main(List<String> args) async {
   runApp(
     TomMediaDemoApp(
       session: session,
-      services: DemoServices(DemoConfig.fromEnvironment()),
+      services: DemoServices(
+        DemoConfig.fromEnvironment(),
+        storage: await StorageHub.open(device),
+      ),
     ),
   );
 }
@@ -76,6 +80,16 @@ class TomMediaDemoApp extends StatefulWidget {
 
 class _TomMediaDemoAppState extends State<TomMediaDemoApp> {
   final CheckOptions _options = CheckOptions();
+
+  /// Where a storage call asks for a GitHub token.
+  final GlobalKey<NavigatorState> _navigator = GlobalKey<NavigatorState>();
+
+  @override
+  void initState() {
+    super.initState();
+    widget.services.storage.navigator = _navigator;
+  }
+
   late final List<DemoSection> _sections = demoSections(
     widget.services,
     _options,
@@ -83,6 +97,7 @@ class _TomMediaDemoAppState extends State<TomMediaDemoApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    navigatorKey: _navigator,
     title: 'Tom Media Demo',
     theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
     home: DemoShell(sections: _sections, session: widget.session),

@@ -39,6 +39,7 @@ void main() {
       'Transcribe',
       'Analyse',
       'Whole chain',
+      'Storage',
       'Checks',
       'Guided runs',
       'Report',

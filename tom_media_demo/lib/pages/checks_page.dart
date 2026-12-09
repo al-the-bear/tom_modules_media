@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -11,6 +13,7 @@ import 'package:tom_media_model_store/tom_media_model_store.dart'
 import '../checks/catalogue.dart';
 import '../checks/test_hour.dart';
 import '../platform/sherpa_transcribers.dart';
+import '../report/run_report.dart';
 import '../services.dart';
 import '../session.dart';
 
@@ -38,6 +41,34 @@ class ChecksPage extends StatefulWidget {
 class _ChecksPageState extends State<ChecksPage> {
   CheckOptions get _options => widget.options;
   String? _running;
+  String _saved = '';
+
+  /// Saves the run's report (Markdown and JSON, the device page at the top)
+  /// and every check's report (its text, the device text in its header)
+  /// to the storage.
+  Future<void> _saveReports() async {
+    final DemoStorage? storage = widget.services.storage.storage;
+    if (storage == null) return;
+    setState(() => _saved = 'Saving the reports…');
+    String text;
+    try {
+      Uint8List utf(String s) => Uint8List.fromList(utf8.encode(s));
+      final RunReport report = RunReport(widget.session);
+      final List<String> where = [
+        await storage.save('report.md', utf(report.toMarkdown())),
+        await storage.save('report.json', utf(report.toJsonText())),
+        for (final Map<String, Object?> c in widget.session.checks)
+          await storage.save(
+            'check_${c['tag'] ?? c['title']}.txt',
+            utf((c['text'] as String?) ?? const JsonEncoder().convert(c)),
+          ),
+      ];
+      text = 'Saved ${where.length} files, the first ${where.first}';
+    } on Object catch (e) {
+      text = 'Could not save the reports: $e';
+    }
+    if (mounted) setState(() => _saved = text);
+  }
 
   Future<void> _runAll() async {
     setState(() => _running = 'starting');
@@ -57,7 +88,7 @@ class _ChecksPageState extends State<ChecksPage> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: widget.session,
+    listenable: Listenable.merge([widget.session, widget.services.storage]),
     builder: (BuildContext context, _) => ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -69,9 +100,21 @@ class _ChecksPageState extends State<ChecksPage> {
               label: const Text('Run every automatic check'),
             ),
             const SizedBox(width: 12),
+            OutlinedButton.icon(
+              key: const Key('save-reports'),
+              onPressed:
+                  widget.services.storage.storage == null ||
+                      widget.session.checks.isEmpty
+                  ? null
+                  : _saveReports,
+              icon: const Icon(Icons.cloud_upload_outlined),
+              label: const Text('Save the reports'),
+            ),
+            const SizedBox(width: 12),
             if (_running != null) Expanded(child: Text('Running: $_running')),
           ],
         ),
+        if (_saved.isNotEmpty) SelectableText(_saved),
         if (_running != null) const LinearProgressIndicator(),
         const SizedBox(height: 8),
         Text('Checks', style: Theme.of(context).textTheme.titleMedium),

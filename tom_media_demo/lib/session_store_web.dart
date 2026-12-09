@@ -3,6 +3,8 @@
 final class SessionStore {
   static Future<SessionStore?> here() async => null;
 
+  static Future<SessionStore?> named(String name) async => null;
+
   Future<String?> read() async => null;
 
   Future<void> write(String text) async {}

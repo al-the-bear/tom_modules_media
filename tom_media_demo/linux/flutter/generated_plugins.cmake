@@ -4,6 +4,7 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   camera_desktop
+  flutter_secure_storage_linux
   record_linux
   tom_media_extract_platform
   url_launcher_linux

@@ -14,13 +14,14 @@ import 'guided/guided_pages.dart';
 import 'pages/checks_page.dart';
 import 'pages/device_page.dart';
 import 'pages/report_page.dart';
+import 'pages/storage_page.dart';
 import 'services.dart';
 import 'session.dart';
 import 'shell.dart';
 
 /// The demo's entries, in the order of the navigation: the device page,
-/// one entry per module, the whole chain, the checks, the guided runs and
-/// the report. [options] is what the person chose for the checks, shared
+/// one entry per module, the whole chain, the storage, the checks, the
+/// guided runs and the report. [options] is what the person chose for the checks, shared
 /// by the Checks page and the guided steps.
 List<DemoSection> demoSections(DemoServices services, CheckOptions options) {
   late final List<DemoSection> sections;
@@ -100,8 +101,22 @@ List<DemoSection> demoSections(DemoServices services, CheckOptions options) {
       title: 'Whole chain',
       icon: Icons.account_tree,
       description: 'Record, extract, transcribe, analyse and export in one go.',
+      build: (BuildContext context, DemoSession session) => ListenableBuilder(
+        listenable: services.storage,
+        builder: (BuildContext context, _) => ChainScreen(
+          platform: services.chain,
+          storage: services.storage.storage,
+        ),
+      ),
+    ),
+    DemoSection(
+      title: 'Storage',
+      icon: Icons.cloud_outlined,
+      description:
+          'Where media is opened from and results are saved: GitHub, or a '
+          'folder on a desktop.',
       build: (BuildContext context, DemoSession session) =>
-          ChainScreen(platform: services.chain),
+          StoragePage(hub: services.storage),
     ),
     DemoSection(
       title: 'Checks',

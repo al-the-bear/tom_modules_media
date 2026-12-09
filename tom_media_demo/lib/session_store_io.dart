@@ -10,8 +10,11 @@ final class SessionStore {
 
   final File file;
 
-  static Future<SessionStore?> here() async => SessionStore(
-    File('${(await getApplicationSupportDirectory()).path}/demo_session.json'),
+  static Future<SessionStore?> here() => named('demo_session.json');
+
+  /// A file of its own in the support folder, kept the same way.
+  static Future<SessionStore?> named(String name) async => SessionStore(
+    File('${(await getApplicationSupportDirectory()).path}/$name'),
   );
 
   Future<String?> read() async =>
