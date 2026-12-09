@@ -215,8 +215,8 @@ final List<GuidedRun> guidedRuns = [
       const GuidedStep(
         'formats',
         StepKind.observe,
-        'Record one minute in each format offered (AAC variants, AMR, Opus, '
-            'FLAC, WAV); note the sizes; watch the level meter.',
+        'Record one minute in each format offered (AAC-LC, Opus, FLAC, WAV); '
+            'note the sizes; watch the level meter.',
         target: 'Record',
         recording: true,
       ),
