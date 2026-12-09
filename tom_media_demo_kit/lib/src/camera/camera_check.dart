@@ -4,6 +4,7 @@ library;
 
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show Size;
 import 'package:tom_media_capture/tom_media_capture.dart';
 
 import '../report.dart';
@@ -24,6 +25,12 @@ final class CameraCheck implements DemoCheckResult {
   @override
   final List<String> failures = [];
 }
+
+/// [size] as the report writes it, `1280x720`; null when unknown. Written
+/// out rather than through `Size.toString`, which a release build removes
+/// (every `dart:ui` class's `toString` reads `Instance of 'Size'` there).
+String? demoPictureSize(Size? size) =>
+    size == null ? null : '${size.width.round()}x${size.height.round()}';
 
 /// Opens the first camera through [open], records [length] from it and
 /// verifies the length, the format the capabilities promised, the picture
@@ -66,12 +73,12 @@ Future<CameraCheck> runCameraCheck(
       );
     } on MediaException catch (error) {
       report['openMs'] = clock.elapsedMilliseconds;
-      report['pictureSize'] = 'null';
+      report['pictureSize'] = null;
       failures.add('the camera did not open: ${error.message}');
       return check;
     }
     report['openMs'] = clock.elapsedMilliseconds;
-    report['pictureSize'] = '${camera.pictureSize}';
+    report['pictureSize'] = demoPictureSize(camera.pictureSize);
     onCameraOpened?.call(camera);
 
     log?.call('Recording ${length.inSeconds} s');

@@ -327,18 +327,29 @@ MediaException _mapError(Object error, String what) {
   if (error is MediaException) return error;
   final String detail = _detailOf(error);
   final String lower = detail.toLowerCase();
-  if (lower.contains('ffmpeg')) {
+  // Linux records through programs: one that could not be started is
+  // missing; one that ran and found no sound server is not.
+  if (_soundServerAbsent(lower)) {
     return MediaUnavailable(
-      '$what It needs the program ffmpeg, which is not installed.',
+      '$what No PulseAudio sound server answers (PipeWire\'s PulseAudio '
+      'server counts): it runs in a desktop session, not over SSH alone.',
       detail: detail,
     );
   }
-  if (lower.contains('parecord') || lower.contains('pactl')) {
-    return MediaUnavailable(
-      '$what It needs the program parecord (pulseaudio-utils), which is not '
-      'installed.',
-      detail: detail,
-    );
+  if (_programMissing(lower)) {
+    if (lower.contains('ffmpeg')) {
+      return MediaUnavailable(
+        '$what It needs the program ffmpeg, which is not installed.',
+        detail: detail,
+      );
+    }
+    if (lower.contains('parecord') || lower.contains('pactl')) {
+      return MediaUnavailable(
+        '$what It needs the program parecord (pulseaudio-utils), which is '
+        'not installed.',
+        detail: detail,
+      );
+    }
   }
   if (lower.contains('permission') ||
       lower.contains('denied') ||
@@ -356,6 +367,19 @@ MediaException _mapError(Object error, String what) {
   }
   return MediaFailed(what, detail: detail);
 }
+
+/// Whether a program could not be started at all: not on the path.
+bool _programMissing(String lower) =>
+    lower.contains('no such file or directory') ||
+    lower.contains('cannot run') ||
+    lower.contains('command not found') ||
+    lower.contains('errno = 2');
+
+/// Whether PulseAudio's tools ran and found no server to talk to.
+bool _soundServerAbsent(String lower) =>
+    lower.contains('pa_context_connect') ||
+    (lower.contains('connection refused') &&
+        (lower.contains('pactl') || lower.contains('parecord')));
 
 RecordingEnd _endOf(RecordStop stop) {
   final String? message = stop.error;

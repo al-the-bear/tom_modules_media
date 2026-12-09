@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:tom_media_demo_kit/tom_media_demo_kit.dart';
@@ -227,17 +226,18 @@ class LongFileChoice extends StatefulWidget {
 
 class _LongFileChoiceState extends State<LongFileChoice> {
   Future<void> _pick() async {
-    final FilePickerResult? picked = await FilePicker.pickFiles(
+    final List<PlatformFile> picked = await FilePicker.pickFiles(
       type: FileType.media,
-      withData: kIsWeb,
     );
-    final PlatformFile? file = picked?.files.single;
-    if (file == null) return;
-    setState(() {
-      widget.options.longFile = file.path != null
-          ? MediaSource.file(file.path!)
-          : MediaSource.bytes(file.bytes!, name: file.name);
-    });
+    if (picked.isEmpty) return;
+    final PlatformFile file = picked.first;
+    final String? path = file.path;
+    // In a browser the picked file has no path: its bytes are read.
+    final MediaSource source = path != null
+        ? MediaSource.file(path)
+        : MediaSource.bytes(await file.readAsBytes(), name: file.name);
+    if (!mounted) return;
+    setState(() => widget.options.longFile = source);
   }
 
   @override

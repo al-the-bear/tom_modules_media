@@ -66,7 +66,114 @@ again at the end — and saves it to the app's documents folder
 through the platform's share sheet, or copies it. An agent writes it into
 the *Unmeasured, by hand* rows of the research document.
 
-## Running
+## Installing
+
+The builds are the assets of the GitHub release
+[`tom_media_demo-v<version>`](https://github.com/al-the-bear/tom_modules_media/releases)
+of this repository; iOS is installed from a Mac (below).
+
+| Platform | File | Install |
+| --- | --- | --- |
+| macOS 12 or later (Apple silicon and Intel) | `tom_media_demo-<version>-macos.zip` | Unzip it, move `tom_media_demo.app` into *Applications*, open it. It is signed with the team's Developer ID and notarised: Gatekeeper asks once whether to open an app downloaded from the Internet, nothing more. |
+| Windows 10 or 11, x64 | `tom_media_demo-<version>-windows-x64.zip` | Right-click › *Extract All*, open the folder `tom_media_demo`, start `tom_media_demo.exe`. It is not code-signed: SmartScreen says *Windows protected your PC*; choose *More info* › *Run anyway* (once). Keep the folder whole: the `.exe` needs the `.dll` files and `data` beside it. |
+| Linux, x64 | `tom_media_demo-<version>-linux-x64.tar.gz` | `tar -xzf tom_media_demo-<version>-linux-x64.tar.gz`, then `./tom_media_demo/tom_media_demo`. It needs the packages below. |
+| Android 7 or later | `tom_media_demo-<version>-android.apk` | Open the file on the phone (or `adb install tom_media_demo-<version>-android.apk`) and allow the browser or the files app to install unknown apps when asked. One APK for every processor. It is signed with the build Mac's debug key: an APK built elsewhere has another signature, so uninstall the old app first. |
+| iPhone, iPad | none: built and installed from a Mac | See below. |
+
+**Linux packages** (Debian and Ubuntu names; a desktop has most of them):
+
+| Package | For |
+| --- | --- |
+| `libgtk-3-0t64` (`libgtk-3-0`), `libgstreamer1.0-0`, `libgstreamer-plugins-base1.0-0` | starting at all: the libraries the application links |
+| `gstreamer1.0-plugins-base`, `gstreamer1.0-plugins-good` | extraction (WAV, WebM, Ogg; the camera's picture) |
+| `gstreamer1.0-libav`, `gstreamer1.0-plugins-bad` | MP4, MOV and MKV with H.264, HEVC or AAC: the fixtures of the extraction check and the whole chain |
+| `pulseaudio-utils` and a running PulseAudio or PipeWire-Pulse server | recording sound (`parecord`, `pactl`); a desktop session runs the server |
+| `ffmpeg` | recording AAC, Opus and FLAC (WAV is written without it) |
+
+**iPhone and iPad.** The app is built on a Mac with Xcode and this
+repository, signed with the team `76GL2352WM` (the Apple Developer Program
+account the Tom Secrets Manager uses); Xcode makes the App ID and the team's
+development profile itself. Connect the device by cable, then:
+
+```sh
+cd tom_ai/modules_media/tom_media_demo
+flutter devices                        # the device's id
+flutter run --release -d <device id>   # builds, installs and starts it
+```
+
+A device the team has not registered yet is registered by Xcode on the
+first build (answer *Trust* on the device). On the device, *Settings ›
+Privacy and Security › Developer Mode* must be on (iOS 16 and later; the
+phone restarts once). The development profile lasts a year (the current
+one until 2027-12-08): a free Apple ID's profile expires after seven days,
+the team's does not. The certificates are the team's and serve every app;
+a new app needs only its App ID and profile, which Xcode makes.
+
+### What the app asks for
+
+| Permission | When | Platforms |
+| --- | --- | --- |
+| Microphone | the first recording, and the Record check | all; on Windows *Settings › Privacy and security › Microphone › Let desktop apps access your microphone* must be on |
+| Camera | the Camera page and check | all; on Windows the same switch for the camera |
+| Speech recognition | Apple's recognizer (Transcribe, Apple's check) | macOS, iOS; Siri and Dictation must be on |
+| Network | the models' first download from sherpa-onnx's GitHub release (about 1.3 GB for all three transcript models) | all |
+| Files | *Pick a file* in the long-file check | all; the macOS app is sandboxed and reads only what is picked |
+
+### Where the report goes
+
+The Report page saves `tom_media_report_<platform>_<model>_<UTC time>Z.md`
+and `.json`, shares them or copies the Markdown:
+
+| Platform | Folder |
+| --- | --- |
+| macOS | `~/Library/Containers/dev.tom.media.tomMediaDemo/Data/Documents/` (the app is sandboxed) |
+| Windows | `Documents` in the user's folder |
+| Linux | the user's documents folder (`xdg-user-dir DOCUMENTS`, usually `~/Documents`) |
+| iPhone, iPad | *Files › On My iPhone › tom_media_demo*, or Finder with the device connected |
+| Android | the app's private folder, which no other app reaches: use *Share* or *Copy* |
+
+## The automatic checks without a person
+
+On macOS, Windows and Linux the release build itself runs the automatic
+checks from a command line, writes the report and ends with exit code 0 when
+every check passed, 1 when one failed:
+
+```sh
+tom_media_demo --run-checks                          # every automatic check
+tom_media_demo --run-checks=extract,hour,transcript --models=whisper-base,parakeet-v3
+tom_media_demo --run-checks --no-platform-recognizers --report-dir=<folder>
+```
+
+The macOS executable is `tom_media_demo.app/Contents/MacOS/tom_media_demo`;
+started from a terminal, macOS asks that terminal for the microphone,
+camera and speech-recognition permissions, so leave Apple's recognizer out
+there (`--no-platform-recognizers`) or start it with
+`open -n --stdout <file> tom_media_demo.app --args --run-checks …`, so the
+app asks itself. Every line is printed (`DEMO_CHECK_START`, the check lines,
+`DEMO_REPORT <path>`, `DEMO_RESULT <tag> passed|<failures>`, last
+`DEMO_DONE passed|failed`; on macOS each line starts with `flutter:` and a space). The
+check ids are `record`, `camera`, `extract`, `hour`, `transcript`, `apple`,
+`android`, `analysis` and `chain`.
+
+## Building a release
+
+The manual CI (`tom_media_build`) builds what the host it runs on can build
+into `tom_media_build/release/<version>/` (gitignored), the version being
+the demo's pubspec version without its build number:
+
+| Host | `./ci.sh :release` makes |
+| --- | --- |
+| a Mac | the macOS zip, signed with the team's Developer ID Application identity, notarised and stapled (`tool/macos_release.sh`; `MEDIA_TEAM_ID`, `MEDIA_MACOS_SIGNING_IDENTITY`, `MEDIA_NOTARY_PROFILE`, default the team's `tsm-notary` profile); the Android APK; the signed iOS build (checked, not kept) |
+| Windows (from Git Bash) | the Windows zip |
+| Linux | the Linux tarball |
+
+Copy the Windows and Linux files into the Mac's release folder, then
+`./ci.sh :publish` uploads every file there to the GitHub release
+`tom_media_demo-v<version>` of `al-the-bear/tom_modules_media` (made when
+missing, files of the same name replaced) with `gh`. Raise the demo's
+version for a new release. No binary is ever committed.
+
+## Running from the source
 
 ```sh
 flutter run -d macos                                   # or ios, android, windows, linux
@@ -83,17 +190,18 @@ flutter test                              # the shell: every entry, the checks l
 flutter test integration_test/start_test.dart -d macos           # the app starts and every entry opens
 flutter test integration_test/analysis_check_test.dart -d macos  # the Analysis check, as the Checks page runs it
 flutter test integration_test/checks_test.dart -d macos          # every automatic check, and the report
+flutter test integration_test/checks_test.dart -d <emulator> --dart-define=MODELS=whisper-base,parakeet-v3
 ```
 
-Run them one at a time: on macOS a second test file can start before the
-first application has closed. Under `flutter test` on macOS the system
-recognizer asks the terminal for its permission and macOS ends the
-application, so `checks_test.dart` leaves Apple's check out (its line says
-so); started from the app, it runs.
+`checks_test.dart` takes `CHECKS` and `MODELS` as `--run-checks=` and
+`--models=` do. Run the files one at a time: on macOS a second test file can
+start before the first application has closed. Under `flutter test` on macOS
+the system recognizer asks the terminal for its permission and macOS ends
+the application, so `checks_test.dart` leaves the platform recognizers out
+(their lines say so); started from the app, they run.
 
 Bundle id `dev.tom.media.tomMediaDemo` (Apple), application id
-`dev.tom.media.tom_media_demo` (Android); the app asks for the microphone,
-the camera and, on Apple platforms, speech recognition.
+`dev.tom.media.tom_media_demo` (Android).
 
 ## License
 

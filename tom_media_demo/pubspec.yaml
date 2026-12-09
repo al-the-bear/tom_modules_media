@@ -12,8 +12,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  device_info_plus: ^12.1.0
-  package_info_plus: ^9.0.0
+  device_info_plus: ^13.3.0
+  package_info_plus: ^10.2.2
   path_provider: ^2.1.5
   tom_media_analysis:
     path: ../tom_media_analysis
@@ -50,8 +50,8 @@ dependencies:
   tom_media_ui:
     path: ../tom_media_ui
   web: ^1.1.1
-  file_picker: ^11.0.3
-  share_plus: ^12.0.2
+  file_picker: ^13.6.1
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:

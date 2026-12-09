@@ -7,7 +7,7 @@ import Foundation
 
 import camera_desktop
 import device_info_plus
-import file_picker
+import file_picker_darwin
 import package_info_plus
 import record_darwin
 import share_plus

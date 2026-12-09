@@ -529,7 +529,7 @@ void main() {
         ),
       );
       await startFailing(
-        PlatformException(code: 'record', message: 'parecord exited (1)'),
+        const ProcessException('parecord', [], 'No such file or directory', 2),
         isA<MediaUnavailable>().having(
           (e) => e.message,
           'message',
@@ -537,6 +537,39 @@ void main() {
         ),
       );
     });
+
+    test(
+      'a sound server that does not answer is not a missing program',
+      () async {
+        await startFailing(
+          const ProcessException(
+            'pactl',
+            ['list', 'sources'],
+            'Connection failure: Connection refused\n'
+                'pa_context_connect() failed: Connection refused',
+          ),
+          isA<MediaUnavailable>().having(
+            (e) => e.message,
+            'message',
+            allOf(contains('sound server'), isNot(contains('not installed'))),
+          ),
+        );
+      },
+    );
+
+    test(
+      'a program that ran and failed is a failure, not a missing one',
+      () async {
+        await startFailing(
+          PlatformException(code: 'record', message: 'parecord exited (1)'),
+          isA<MediaFailed>().having(
+            (e) => e.detail,
+            'detail',
+            contains('parecord exited (1)'),
+          ),
+        );
+      },
+    );
 
     test('a refused permission, a missing device, anything else', () async {
       await startFailing(

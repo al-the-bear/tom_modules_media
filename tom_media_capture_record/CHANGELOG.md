@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1
+
+On Linux, a sound server that does not answer (`pactl` or `parecord`
+refused, as over SSH without a desktop session) is reported as such, not as
+`parecord` missing; a program is called missing only when it could not be
+started, and one that ran and failed is a `MediaFailed` with its output.
+
 ## 0.1.0
 
 Audio recording over `record` on macOS, Windows, Linux, iOS, Android and the

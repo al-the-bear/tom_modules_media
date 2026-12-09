@@ -11,6 +11,8 @@ import 'package:flutter/material.dart';
 import 'package:tom_media_demo_kit/tom_media_demo_kit.dart';
 
 import 'checks/catalogue.dart';
+import 'checks/quit.dart';
+import 'checks/unattended.dart';
 import 'device.dart';
 import 'sections.dart';
 import 'services.dart';
@@ -18,7 +20,7 @@ import 'session.dart';
 import 'session_store.dart';
 import 'shell.dart';
 
-Future<void> main() async {
+Future<void> main(List<String> args) async {
   WidgetsFlutterBinding.ensureInitialized();
   DemoDevice device;
   try {
@@ -26,6 +28,24 @@ Future<void> main() async {
   } on Object {
     // The device plugin is no reason not to start: Dart's own facts do.
     device = DemoDevice.here(appName: 'Tom Media Demo');
+  }
+  final UnattendedRun? unattended;
+  try {
+    unattended = UnattendedRun.parse(args);
+  } on FormatException catch (e) {
+    // ignore: avoid_print
+    print('DEMO_USAGE ${e.message}');
+    await quit(2);
+  }
+  if (unattended != null) {
+    runApp(const _UnattendedApp());
+    final UnattendedOutcome outcome = await unattended.run(
+      DemoServices(DemoConfig.fromEnvironment()),
+      device,
+      // ignore: avoid_print
+      out: print,
+    );
+    await quit(outcome.exitCode);
   }
   // The run of this device, as it was left: check results and notes.
   final DemoSession session = await DemoSession.open(
@@ -66,5 +86,22 @@ class _TomMediaDemoAppState extends State<TomMediaDemoApp> {
     title: 'Tom Media Demo',
     theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
     home: DemoShell(sections: _sections, session: widget.session),
+  );
+}
+
+/// What the window shows while the checks run unattended.
+class _UnattendedApp extends StatelessWidget {
+  const _UnattendedApp();
+
+  @override
+  Widget build(BuildContext context) => const MaterialApp(
+    title: 'Tom Media Demo',
+    home: Scaffold(
+      body: Center(
+        child: Text(
+          'Running the automatic checks; the window closes when done.',
+        ),
+      ),
+    ),
   );
 }
