@@ -117,8 +117,8 @@ RESULTS_PLACEHOLDER
 
 ## The sample video
 
-`tom_media_demo_kit/assets/chain/speech_two.mp4`: two voices reading a
-FLEURS passage (Google, CC-BY-4.0) over FFmpeg's test picture; how it was
+`tom_media_demo_kit/assets/chain/speech_two.mp4`: six readers, men and
+women in turn, reading a FLEURS passage (Google, CC-BY-4.0) over FFmpeg's test picture; how it was
 made and its reference values are in
 [its README](../tom_media_demo_kit/assets/chain/README.md).
 

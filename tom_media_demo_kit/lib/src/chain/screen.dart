@@ -369,7 +369,7 @@ class _ChainScreenState extends State<ChainScreen> {
           alignment: Alignment.centerLeft,
           child: FilledButton(
             onPressed: _cancel != null ? null : _useSample,
-            child: const Text('Use speech_two.mp4 (two voices, 61 s)'),
+            child: const Text('Use speech_two.mp4 (six readers, 61 s)'),
           ),
         ),
         _Source.audio => SoundRecordPanel(

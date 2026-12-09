@@ -41,8 +41,12 @@ threads (default 2).
 
 ```sh
 flutter test                              # the shell: every entry, the checks list, the report
-flutter test integration_test -d macos    # the app starts and every entry opens
+flutter test integration_test/start_test.dart -d macos           # the app starts and every entry opens
+flutter test integration_test/analysis_check_test.dart -d macos  # the Analysis check, as the Checks page runs it
 ```
+
+Run them one at a time: on macOS a second test file can start before the
+first application has closed.
 
 Bundle id `dev.tom.media.tomMediaDemo` (Apple), application id
 `dev.tom.media.tom_media_demo` (Android); the app asks for the microphone,

@@ -19,8 +19,8 @@ import 'package:tom_media_transcribe/tom_media_transcribe.dart';
 import '../fixtures.dart';
 import 'platform.dart';
 
-/// The sample of the chain, `chain/speech_two.mp4`: two voices reading a
-/// FLEURS passage over a test picture, 61.16 s; as a source every platform
+/// The sample of the chain, `chain/speech_two.mp4`: six readers, men and
+/// women in turn, reading a FLEURS passage over a test picture, 61.16 s; as a source every platform
 /// opens alike (its bytes, named).
 Future<MediaSource> loadChainSample() async {
   final ByteData data = await DemoFixtures.load('chain/speech_two.mp4');

@@ -1,5 +1,5 @@
 /// The check of the whole chain: the sample video `chain/speech_two.mp4`
-/// (two voices reading a FLEURS passage over a test picture) extracted,
+/// (six FLEURS readers, men and women in turn, over a test picture) extracted,
 /// transcribed by every engine the host offers, analysed, joined and
 /// exported, each result held to a bound; optionally a fresh audio
 /// recording put through extraction and analysis.
@@ -412,6 +412,12 @@ List<TimeSpan> _speechMarks(Map<String, Object?> truth) => [
     TimeSpan(_duration(s[0]! as num), _duration(s[1]! as num)),
 ];
 
+/// The marked sentences as turns of two speakers: the sample's six FLEURS
+/// readers by their `speaker` label, men and women. The chain tells the
+/// separation there are two speakers, and the men/women split is the only
+/// two-speaker reference the passage has; the analysis check, which does not
+/// tell the number, is held to the readers instead
+/// (`AnalysisFixtures.speakerTurns`).
 List<SpeakerTurn> _sentenceMarks(Map<String, Object?> truth) => [
   for (final Map<Object?, Object?> s
       in ((truth['sentences'] as List<Object?>?) ?? const [])

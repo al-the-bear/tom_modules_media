@@ -230,7 +230,7 @@ Speech Recognition.
 together, as an application would:
 
 1. **Source:** a recording of sound or of a video, or the sample video
-   (two voices reading a FLEURS passage over a test picture).
+   (six FLEURS readers, men and women in turn, over a test picture).
 2. **Extraction:** the file's facts, its sound and a strip of frames.
 3. **Transcripts side by side:** every engine of the platform (sherpa-onnx
    with each model, Apple's recognizer, Android's) on the same recording,

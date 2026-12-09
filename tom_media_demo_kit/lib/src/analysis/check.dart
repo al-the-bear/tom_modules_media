@@ -257,7 +257,7 @@ Future<AnalysisCheck> runAnalysisCheck(
         final List<SpeakerTurn> turns = await models.speakers.separate(
           _chunked(samples),
         );
-        final List<SpeakerTurn> marked = _sentenceMarks(truth);
+        final List<SpeakerTurn> marked = AnalysisFixtures.speakerTurns(truth);
         final DiarizationError error = diarizationError(
           turns,
           marked,
@@ -413,20 +413,6 @@ List<TimeSpan> _speechMarks(Map<String, Object?> truth) => [
       in ((truth['speech'] as List<Object?>?) ?? const [])
           .cast<List<Object?>>())
     TimeSpan(_duration(s[0]! as num), _duration(s[1]! as num)),
-];
-
-/// The marked sentences as turns of their voices.
-List<SpeakerTurn> _sentenceMarks(Map<String, Object?> truth) => [
-  for (final Map<Object?, Object?> s
-      in ((truth['sentences'] as List<Object?>?) ?? const [])
-          .cast<Map<Object?, Object?>>())
-    SpeakerTurn(
-      span: TimeSpan(
-        _duration(s['start']! as num),
-        _duration(s['end']! as num),
-      ),
-      speaker: s['speaker']! as String,
-    ),
 ];
 
 Duration _duration(num seconds) =>

@@ -57,4 +57,30 @@ abstract final class AnalysisFixtures {
       (jsonDecode(await DemoFixtures.loadString('analysis/$fixture.json'))
               as Map<Object?, Object?>)
           .cast<String, Object?>();
+
+  /// Who reads each sentence of [truth] (the JSON of [AnalysisFixtures.truth]),
+  /// as the turns a speaker analysis is held to.
+  ///
+  /// A sentence names its reader as `voice` (`fleurs:<file>`,
+  /// `librispeech:<speaker>`) and a coarser label as `speaker`. For the
+  /// LibriSpeech fixtures the two agree; for the FLEURS ones `speaker` is
+  /// the reader's sex, so `en_two`'s six readers are two labels there.
+  /// Held to the labels, a separation that finds the readers scores as if
+  /// it had mixed them up (a DER of 0.55 where it is 0.20), so the reader
+  /// comes first; `speaker` only where a sentence has no `voice`.
+  static List<SpeakerTurn> speakerTurns(Map<String, Object?> truth) => [
+    for (final Map<Object?, Object?> s
+        in ((truth['sentences'] as List<Object?>?) ?? const [])
+            .cast<Map<Object?, Object?>>())
+      SpeakerTurn(
+        span: TimeSpan(
+          _seconds(s['start']! as num),
+          _seconds(s['end']! as num),
+        ),
+        speaker: (s['voice'] ?? s['speaker'])! as String,
+      ),
+  ];
 }
+
+Duration _seconds(num seconds) =>
+    Duration(microseconds: (seconds * 1e6).round());
