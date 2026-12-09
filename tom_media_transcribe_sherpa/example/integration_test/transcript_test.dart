@@ -5,13 +5,13 @@
 /// (or `-d <device>`; `--dart-define=MIRROR=<url>` for a mirror).
 library;
 
-import 'dart:convert';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:tom_media_demo_kit/transcribe.dart';
 import 'package:tom_media_transcribe_sherpa_example/main.dart';
 import 'package:tom_media_transcribe_sherpa_example/sherpa_transcribers.dart';
+import 'package:tom_media_demo_kit/tom_media_demo_kit.dart'
+    show demoCheckLines, DemoCheckLineStyle;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -25,10 +25,11 @@ void main() {
       // ignore: avoid_print
       log: (String line) => print('TRANSCRIPT_LOG $line'),
     );
-    for (final MapEntry<String, Object?> e in check.report.entries) {
-      // ignore: avoid_print
-      print('TRANSCRIPT_CHECK ${e.key} ${jsonEncode(e.value)}');
-    }
+    demoCheckLines(
+      'TRANSCRIPT_CHECK',
+      check,
+      style: DemoCheckLineStyle.keyedEntries,
+    ).forEach(print);
     expect(check.failures, isEmpty);
   }, timeout: const Timeout(Duration(minutes: 180)));
 }

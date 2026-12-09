@@ -195,7 +195,29 @@ Future<MediaTranscriber> _open(
   Map<String, Object?>? figures,
   void Function(String line)? log,
 ) async {
-  final TranscriberSetup setup = TranscriberSetup(language: language, log: log);
+  // A download's progress in tenths, so a model of hundreds of megabytes
+  // shows that it moves without a line per chunk.
+  final Map<String, int> tenths = {};
+  final TranscriberSetup setup = TranscriberSetup(
+    language: language,
+    log: log,
+    onProgress: log == null
+        ? null
+        : (String note, double? fraction) {
+            if (fraction == null) {
+              if (tenths[note] == null) {
+                tenths[note] = -1;
+                log(note);
+              }
+              return;
+            }
+            final int tenth = (fraction * 10).floor();
+            if (tenth > (tenths[note] ?? -1)) {
+              tenths[note] = tenth;
+              log('$note: ${tenth * 10} %');
+            }
+          },
+  );
   final Stopwatch clock = Stopwatch()..start();
   final MediaTranscriber transcriber = await named.open(setup);
   figures?['openMs'] = clock.elapsedMilliseconds;

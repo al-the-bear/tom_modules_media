@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 
+import 'check_lines.dart';
 import 'device.dart';
 import 'report.dart';
 
@@ -17,9 +18,23 @@ class DemoCheckPage extends StatefulWidget {
     required this.run,
     this.device,
     this.onReport,
+    this.tag,
+    this.lineStyle = DemoCheckLineStyle.whole,
+    this.failuresLine = true,
+    this.before,
   });
 
   final String title;
+
+  /// The tag of the check's lines (`RECORD_CHECK`): shown, and kept in the
+  /// report, as the terminal run prints them. None: no lines.
+  final String? tag;
+  final DemoCheckLineStyle lineStyle;
+  final bool failuresLine;
+
+  /// What the person sets before running it (the models of a transcript
+  /// check), shown above the button.
+  final Widget? before;
 
   /// What the check does and what it holds the results to.
   final String description;
@@ -47,13 +62,25 @@ class _DemoCheckPageState extends State<DemoCheckPage> {
       _error = null;
     });
     try {
+      final Stopwatch clock = Stopwatch()..start();
       final DemoCheckResult result = await widget.run((String line) {
         if (mounted) setState(() => _log.add(line));
       });
+      final String? tag = widget.tag;
       final DemoReport report = DemoReport(
         title: widget.title,
         result: result,
         device: widget.device,
+        tag: tag,
+        lines: tag == null
+            ? const []
+            : demoCheckLines(
+                tag,
+                result,
+                style: widget.lineStyle,
+                failuresLine: widget.failuresLine,
+              ),
+        elapsed: clock.elapsed,
       );
       widget.onReport?.call(report);
       if (mounted) setState(() => _report = report);
@@ -73,6 +100,10 @@ class _DemoCheckPageState extends State<DemoCheckPage> {
       children: [
         Text(widget.description),
         const SizedBox(height: 12),
+        if (widget.before != null) ...[
+          widget.before!,
+          const SizedBox(height: 12),
+        ],
         Row(
           children: [
             FilledButton.icon(
@@ -110,6 +141,27 @@ class _DemoCheckPageState extends State<DemoCheckPage> {
               color: report.passed ? Colors.green : theme.colorScheme.error,
             ),
           ),
+          if (report.lines.isNotEmpty) ...[
+            Row(
+              children: [
+                Text('Lines', style: theme.textTheme.titleSmall),
+                IconButton(
+                  tooltip: 'Copy the lines',
+                  icon: const Icon(Icons.copy, size: 18),
+                  onPressed: () => unawaited(
+                    Clipboard.setData(
+                      ClipboardData(text: report.lines.join('\n')),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SelectableText(
+              report.lines.join('\n'),
+              style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+            ),
+            const Divider(),
+          ],
           SelectableText(
             report.toText(),
             style: const TextStyle(fontFamily: 'monospace', fontSize: 12),

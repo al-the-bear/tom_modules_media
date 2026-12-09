@@ -50,6 +50,8 @@ dependencies:
   tom_media_ui:
     path: ../tom_media_ui
   web: ^1.1.1
+  file_picker: ^11.0.3
+  share_plus: ^12.0.2
 
 dev_dependencies:
   flutter_test:

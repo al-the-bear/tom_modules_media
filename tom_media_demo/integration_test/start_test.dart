@@ -10,7 +10,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:tom_media_demo/device.dart';
 import 'package:tom_media_demo/main.dart';
 import 'package:tom_media_demo/services.dart';
-import 'package:tom_media_demo/shell.dart';
+import 'package:tom_media_demo/session.dart';
 import 'package:tom_media_demo_kit/tom_media_demo_kit.dart';
 
 void main() {
@@ -40,8 +40,17 @@ void main() {
       'Analyse',
       'Whole chain',
       'Checks',
+      'Guided runs',
+      'Report',
     ]) {
-      await tester.tap(find.descendant(of: rail, matching: find.text(entry)));
+      // A short window shows part of the rail; it scrolls.
+      final Finder destination = find.descendant(
+        of: rail,
+        matching: find.text(entry),
+      );
+      await tester.ensureVisible(destination);
+      await tester.pump();
+      await tester.tap(destination);
       // A page may start a plugin (a camera, a recorder): give it a moment
       // rather than waiting for it to settle.
       await tester.pump(const Duration(milliseconds: 800));

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:tom_media_demo_kit/tom_media_demo_kit.dart';
+import 'session.dart';
 
 /// One entry of the demo: a module or a page.
 final class DemoSection {
@@ -21,24 +21,7 @@ final class DemoSection {
   final Widget Function(BuildContext context, DemoSession session) build;
 }
 
-/// What the pages of one run of the demo share: the device and the reports
-/// made so far.
-final class DemoSession extends ChangeNotifier {
-  DemoSession(this.device);
-
-  final DemoDevice device;
-  final List<DemoReport> _reports = [];
-
-  /// Every report of this run, newest last.
-  List<DemoReport> get reports => List.unmodifiable(_reports);
-
-  void addReport(DemoReport report) {
-    _reports.add(report);
-    notifyListeners();
-  }
-}
-
-/// The demo's frame: a navigation rail on a wide window, a bar below on a
+/// The demo's frame: a navigation rail on a wide window, a drawer on a
 /// phone, and the chosen section's page.
 class DemoShell extends StatefulWidget {
   const DemoShell({super.key, required this.sections, required this.session});
@@ -82,17 +65,31 @@ class _DemoShellState extends State<DemoShell> {
         appBar: bar,
         body: Row(
           children: [
-            NavigationRail(
-              selectedIndex: _index,
-              labelType: NavigationRailLabelType.all,
-              onDestinationSelected: (int i) => setState(() => _index = i),
-              destinations: [
-                for (final DemoSection s in widget.sections)
-                  NavigationRailDestination(
-                    icon: Icon(s.icon),
-                    label: Text(s.title),
+            // Ten entries are taller than a short window: the rail scrolls.
+            LayoutBuilder(
+              builder: (BuildContext context, BoxConstraints constraints) =>
+                  SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: IntrinsicHeight(
+                        child: NavigationRail(
+                          selectedIndex: _index,
+                          labelType: NavigationRailLabelType.all,
+                          onDestinationSelected: (int i) =>
+                              setState(() => _index = i),
+                          destinations: [
+                            for (final DemoSection s in widget.sections)
+                              NavigationRailDestination(
+                                icon: Icon(s.icon),
+                                label: Text(s.title),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
                   ),
-              ],
             ),
             const VerticalDivider(width: 1),
             Expanded(child: page),
@@ -100,7 +97,7 @@ class _DemoShellState extends State<DemoShell> {
         ),
       );
     }
-    // Eight entries are too many for a bar below: a phone lists them in a
+    // Ten entries are too many for a bar below: a phone lists them in a
     // drawer.
     return Scaffold(
       appBar: bar,

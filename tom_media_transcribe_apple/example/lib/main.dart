@@ -23,6 +23,8 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:tom_media_demo_kit/transcribe.dart';
 import 'package:tom_media_transcribe_apple/tom_media_transcribe_apple.dart';
+import 'package:tom_media_demo_kit/tom_media_demo_kit.dart'
+    show demoCheckLines, DemoCheckValues;
 
 const bool _check = bool.fromEnvironment('CHECK');
 
@@ -56,7 +58,11 @@ Future<void> _runCheck() async {
     'failures': check.failures,
   };
   final String json = jsonEncode(report);
-  debugPrint('APPLE_CHECK $json');
+  demoCheckLines(
+    'APPLE_CHECK',
+    DemoCheckValues(report: report, failures: check.failures),
+    failuresLine: false,
+  ).forEach(debugPrint);
   final Directory support = await getApplicationSupportDirectory();
   await File('${support.path}/apple_check.json').writeAsString(json);
   _checkStatus.value = check.failures.isEmpty

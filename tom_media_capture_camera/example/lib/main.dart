@@ -8,13 +8,13 @@
 library;
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:tom_media_capture_camera/tom_media_capture_camera.dart';
 import 'package:tom_media_demo_kit/camera.dart';
 
 import 'recorder.dart';
+import 'package:tom_media_demo_kit/tom_media_demo_kit.dart' show demoCheckLines;
 
 const bool _checkMode = bool.fromEnvironment('CHECK');
 
@@ -37,9 +37,8 @@ class _CameraExampleAppState extends State<CameraExampleApp> {
   final CameraVideoRecorder _recorder = createVideoRecorder();
 
   void _reported(CameraCheck check) {
-    debugPrint('CAMERA_CHECK ${jsonEncode(check.report)}');
-    // Short enough for a log that cuts long lines (Android's logcat).
-    debugPrint('CAMERA_CHECK_FAILURES ${jsonEncode(check.failures)}');
+    // The failures on a line short enough for a log that cuts long lines.
+    demoCheckLines('CAMERA_CHECK', check).forEach(debugPrint);
     if (!cameraCheck.isCompleted) cameraCheck.complete(check);
   }
 

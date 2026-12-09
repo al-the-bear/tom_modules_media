@@ -10,9 +10,12 @@ library;
 import 'package:flutter/material.dart';
 import 'package:tom_media_demo_kit/tom_media_demo_kit.dart';
 
+import 'checks/catalogue.dart';
 import 'device.dart';
 import 'sections.dart';
 import 'services.dart';
+import 'session.dart';
+import 'session_store.dart';
 import 'shell.dart';
 
 Future<void> main() async {
@@ -24,15 +27,20 @@ Future<void> main() async {
     // The device plugin is no reason not to start: Dart's own facts do.
     device = DemoDevice.here(appName: 'Tom Media Demo');
   }
+  // The run of this device, as it was left: check results and notes.
+  final DemoSession session = await DemoSession.open(
+    device,
+    store: await SessionStore.here(),
+  );
   runApp(
     TomMediaDemoApp(
-      session: DemoSession(device),
+      session: session,
       services: DemoServices(DemoConfig.fromEnvironment()),
     ),
   );
 }
 
-class TomMediaDemoApp extends StatelessWidget {
+class TomMediaDemoApp extends StatefulWidget {
   const TomMediaDemoApp({
     super.key,
     required this.session,
@@ -43,9 +51,20 @@ class TomMediaDemoApp extends StatelessWidget {
   final DemoServices services;
 
   @override
+  State<TomMediaDemoApp> createState() => _TomMediaDemoAppState();
+}
+
+class _TomMediaDemoAppState extends State<TomMediaDemoApp> {
+  final CheckOptions _options = CheckOptions();
+  late final List<DemoSection> _sections = demoSections(
+    widget.services,
+    _options,
+  );
+
+  @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'Tom Media Demo',
     theme: ThemeData(colorSchemeSeed: Colors.indigo, useMaterial3: true),
-    home: DemoShell(sections: demoSections(services), session: session),
+    home: DemoShell(sections: _sections, session: widget.session),
   );
 }

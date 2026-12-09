@@ -7,13 +7,13 @@
 library;
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:tom_media_capture_record/tom_media_capture_record.dart';
 import 'package:tom_media_demo_kit/record.dart';
 
 import 'host.dart';
+import 'package:tom_media_demo_kit/tom_media_demo_kit.dart' show demoCheckLines;
 
 const bool _check = bool.fromEnvironment('CHECK');
 
@@ -73,10 +73,9 @@ class _CheckRunState extends State<_CheckRun> {
     final AudioRecorderCheck check = await runAudioRecorderCheck(
       widget.recorder,
     );
-    // One line a script can find in the run's output.
-    debugPrint('RECORD_CHECK ${jsonEncode(check.report)}');
-    // Short enough for a log that cuts long lines (Android's logcat).
-    debugPrint('RECORD_CHECK_FAILURES ${jsonEncode(check.failures)}');
+    // One line a script can find in the run's output, and the failures on a
+    // line short enough for a log that cuts long lines (Android's logcat).
+    demoCheckLines('RECORD_CHECK', check).forEach(debugPrint);
     if (!mounted) return;
     setState(
       () => _message = check.failures.isEmpty

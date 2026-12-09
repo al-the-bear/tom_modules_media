@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:tom_media_extract/tom_media_extract.dart';
 
+import '../check_lines.dart';
 import '../check_page.dart';
 import '../device.dart';
 import '../report.dart';
@@ -39,5 +40,7 @@ class ExtractionCheckPage extends StatelessWidget {
         runExtractionCheck(extractor, log: log),
     device: device,
     onReport: onReport,
+    tag: 'EXTRACT_CHECK',
+    lineStyle: DemoCheckLineStyle.entryObject,
   );
 }

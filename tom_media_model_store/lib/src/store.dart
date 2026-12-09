@@ -60,8 +60,9 @@ final class MediaModelStore {
   /// application's own mirror); the checksums hold all the same.
   final Uri? baseUrl;
 
-  /// How often a request that failed before any byte arrived is asked
-  /// again.
+  /// How often a request that failed is asked again: before any byte
+  /// arrived (a refused connection, a server error), or while the bytes
+  /// came (a connection closed halfway; that download starts again).
   final int retries;
 
   static const String _manifest = 'model.json';
@@ -140,10 +141,24 @@ final class MediaModelStore {
         );
       }
 
-      if (download.isArchive) {
-        await _archive(model, download, got, cancel);
-      } else {
-        await _file(model, download, got, cancel);
+      for (int attempt = 0; ; attempt++) {
+        try {
+          if (download.isArchive) {
+            await _archive(model, download, got, cancel);
+          } else {
+            await _file(model, download, got, cancel);
+          }
+          break;
+        } on _BrokenOff catch (e) {
+          if (attempt >= retries || cancel.isCancelled) {
+            throw MediaFailed(
+              'The download of ${model.title} broke off.',
+              detail: '${_url(model, download)}: ${e.error}',
+            );
+          }
+          got(0);
+          await _pause(attempt, cancel);
+        }
       }
       received = before + download.size;
     }
@@ -185,7 +200,14 @@ final class MediaModelStore {
     final ModelResponse response = await _get(url, cancel);
     final _Hash hash = _Hash();
     int count = 0;
-    final Stream<List<int>> bytes = response.bytes.map((List<int> chunk) {
+    // An error while the bytes come is the connection breaking off; the
+    // download is fetched again (see [retries]).
+    final Stream<List<int>> arriving = response.bytes.handleError(
+      (Object error) => throw _BrokenOff(error),
+      test: (dynamic error) =>
+          error is! TomOperationCancelled && error is! _BrokenOff,
+    );
+    final Stream<List<int>> bytes = arriving.map((List<int> chunk) {
       if (cancel.isCancelled) {
         throw TomOperationCancelled('fetch ${model.id}', cancel.reason);
       }
@@ -212,13 +234,7 @@ final class MediaModelStore {
       } on MediaFailed catch (e) {
         final bool refused = RegExp(r'HTTP 4\d\d').hasMatch(e.detail ?? '');
         if (refused || attempt >= retries || cancel.isCancelled) rethrow;
-        await Future.any<Object?>([
-          Future<void>.delayed(Duration(seconds: attempt + 1)),
-          cancel.whenCancelled,
-        ]);
-        if (cancel.isCancelled) {
-          throw TomOperationCancelled('fetch', cancel.reason);
-        }
+        await _pause(attempt, cancel);
       }
     }
   }
@@ -267,6 +283,8 @@ final class MediaModelStore {
       }
     } on TomOperationCancelled {
       rethrow;
+    } on _BrokenOff {
+      rethrow;
     } on MediaException {
       rethrow;
     } on Object catch (error) {
@@ -301,6 +319,18 @@ final class MediaModelStore {
         'The archive of ${model.title} lacks files the catalogue names.',
         detail: '${_url(model, download)}: ${missing.join(', ')}',
       );
+    }
+  }
+
+  /// The wait before asking again: a second, then two; throws when [cancel]
+  /// ends it.
+  static Future<void> _pause(int attempt, TomCancellationToken cancel) async {
+    await Future.any<Object?>([
+      Future<void>.delayed(Duration(seconds: attempt + 1)),
+      cancel.whenCancelled,
+    ]);
+    if (cancel.isCancelled) {
+      throw TomOperationCancelled('fetch', cancel.reason);
     }
   }
 
@@ -433,4 +463,14 @@ final class _DigestSink implements Sink<Digest> {
 
   @override
   void close() {}
+}
+
+/// A download that broke off while its bytes came: [error] is what the
+/// connection reported.
+final class _BrokenOff implements Exception {
+  _BrokenOff(this.error);
+  final Object error;
+
+  @override
+  String toString() => 'the download broke off: $error';
 }

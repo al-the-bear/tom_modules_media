@@ -7,6 +7,7 @@
 /// passes in the implementations it has.
 library;
 
+export 'src/check_lines.dart';
 export 'src/check_page.dart';
 export 'src/device.dart';
 export 'src/fixtures.dart';

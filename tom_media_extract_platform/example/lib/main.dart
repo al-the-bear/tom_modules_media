@@ -12,12 +12,12 @@
 /// this example constructs the platform extractor and passes it in.
 library;
 
-import 'dart:convert';
-
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:tom_media_demo_kit/extract.dart';
 import 'package:tom_media_extract_platform/tom_media_extract_platform.dart';
+import 'package:tom_media_demo_kit/tom_media_demo_kit.dart'
+    show demoCheckLines, DemoCheckLineStyle;
 
 const bool _check = bool.fromEnvironment('CHECK');
 const String _hour = String.fromEnvironment('HOUR');
@@ -54,17 +54,22 @@ Future<String> _runHour(MediaExtractor extractor) async {
     // ignore: avoid_print
     log: print,
   );
-  debugPrint('EXTRACT_HOUR ${jsonEncode(result.report)}');
+  demoCheckLines(
+    'EXTRACT_HOUR',
+    result,
+    failuresLine: false,
+  ).forEach(debugPrint);
   return '${result.report}';
 }
 
 Future<String> _runCheck(MediaExtractor extractor) async {
   final ExtractionCheck check = await runExtractionCheck(extractor);
   // One line per file: the iOS and Android logs cut long lines.
-  for (final MapEntry<String, Object?> entry in check.report.entries) {
-    debugPrint('EXTRACT_CHECK ${jsonEncode({entry.key: entry.value})}');
-  }
-  debugPrint('EXTRACT_CHECK_FAILURES ${jsonEncode(check.failures)}');
+  demoCheckLines(
+    'EXTRACT_CHECK',
+    check,
+    style: DemoCheckLineStyle.entryObject,
+  ).forEach(debugPrint);
   return check.failures.isEmpty ? 'Check passed.' : check.failures.join('\n');
 }
 

@@ -10,11 +10,10 @@
 /// them Android's recognizer ([openAndroid]).
 library;
 
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
 import 'package:tom_media_demo_kit/transcribe.dart';
 import 'package:tom_media_transcribe_android/tom_media_transcribe_android.dart';
+import 'package:tom_media_demo_kit/tom_media_demo_kit.dart' show demoCheckLines;
 
 const bool _check = bool.fromEnvironment('CHECK');
 
@@ -39,7 +38,13 @@ class AndroidExampleApp extends StatelessWidget {
         open: openAndroid,
         languages: locales,
         onDone: (result) {
-          if (_check) debugPrint('ANDROID_CHECK ${jsonEncode(result.report)}');
+          if (_check) {
+            demoCheckLines(
+              'ANDROID_CHECK',
+              result,
+              failuresLine: false,
+            ).forEach(debugPrint);
+          }
         },
       ),
     ),

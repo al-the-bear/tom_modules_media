@@ -106,5 +106,6 @@ final class DemoServices {
 
   /// Whether this platform has Apple's or Android's recognizer.
   bool get hasPlatformRecognizer => _apple || _android;
+  bool get hasAppleRecognizer => _apple;
   bool get isAndroid => _android;
 }

@@ -174,6 +174,51 @@ void main() {
     );
   });
 
+  test('a download that breaks off is fetched again; one that keeps breaking '
+      'off fails, leaving no partial file', () async {
+    final MemoryModelDownloader breaking = MemoryModelDownloader(
+      downloader.files,
+      chunk: 512,
+    )..breakingOff = 2;
+    final MediaModel model = modelWith();
+    await MediaModelStore(storage, breaking).fetch(model);
+    expect(storage.files['model-x/vad.onnx'], single);
+    expect(storage.files['model-x/encoder.int8.onnx'], encoder);
+    expect(
+      breaking.requests.where((u) => u.path.endsWith('vad.onnx')),
+      hasLength(3),
+    );
+
+    // The archive breaking off: its files are fetched again.
+    storage.files
+      ..remove('model-x/model.json')
+      ..remove('model-x/encoder.int8.onnx');
+    breaking
+      ..requests.clear()
+      ..breakingOff = 1;
+    await MediaModelStore(storage, breaking).fetch(model);
+    expect(storage.files['model-x/encoder.int8.onnx'], encoder);
+    expect(breaking.requests, [
+      base.resolve('model-x.tar.bz2'),
+      base.resolve('model-x.tar.bz2'),
+    ]);
+
+    final MemoryModelStorage empty = MemoryModelStorage();
+    breaking.breakingOff = 3;
+    await expectLater(
+      MediaModelStore(empty, breaking).fetch(model),
+      throwsA(
+        isA<MediaFailed>().having(
+          (MediaFailed e) => e.message,
+          'message',
+          'The download of Model X broke off.',
+        ),
+      ),
+    );
+    expect(empty.files.keys.where((k) => k.endsWith('.part')), isEmpty);
+    expect(await MediaModelStore(empty, breaking).find(model), isNull);
+  });
+
   test('cancelling stops the download and leaves no partial file', () async {
     final TomCancellationSource cancel = TomCancellationSource();
     final MediaModel model = modelWith();

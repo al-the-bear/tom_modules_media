@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:tom_media_extract/tom_media_extract.dart' show MediaExtractor;
 
+import '../check_lines.dart';
 import '../check_page.dart';
 import '../device.dart';
 import '../report.dart';
@@ -51,6 +52,8 @@ class AnalysisCheckPage extends StatelessWidget {
         'of the measurement, the obvious sound named first.',
     device: device,
     onReport: onReport,
+    tag: 'ANALYSIS_CHECK',
+    lineStyle: DemoCheckLineStyle.keyedEntries,
     run: (void Function(String line) log) => runAnalysisCheck(
       extractor,
       openModels: openModels,

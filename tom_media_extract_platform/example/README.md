@@ -14,7 +14,9 @@ flutter run -d chrome --release --dart-define=HOUR=hour.m4a   # a long file read
 With `HOUR` the file is a URL relative to the page in a browser (put it in
 the served folder) and a path elsewhere; the result is printed as
 `EXTRACT_HOUR {json}` (a release build in a browser prints it to the
-browser's console), in Chrome with the script heap's peak.
+browser's console), with the memory held before and at its peak: the
+process's resident set natively, the script heap in Chrome (`memory` names
+which).
 
 The screen, the check and the long-file measurement are in
 `tom_media_demo_kit` (`package:tom_media_demo_kit/extract.dart`), shared

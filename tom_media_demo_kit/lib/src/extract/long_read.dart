@@ -9,8 +9,8 @@ import '../report.dart';
 import 'memory.dart';
 
 /// What reading a long file whole cost: the figures in [report]
-/// (`soundSeconds`, `chunks`, `elapsedSeconds`, `heapBeforeMb`,
-/// `heapPeakMb`). It holds the figures to no bound, so [failures] is
+/// (`soundSeconds`, `chunks`, `elapsedSeconds`, `memory`,
+/// `memoryBeforeMb`, `memoryPeakMb`). It holds the figures to no bound, so [failures] is
 /// empty; the figures are compared by hand across devices.
 final class LongReadMeasure implements DemoCheckResult {
   LongReadMeasure._(this.report);
@@ -24,8 +24,10 @@ final class LongReadMeasure implements DemoCheckResult {
 
 /// Reads the sound of [source] whole at 16 kHz mono with [extractor], chunk
 /// by chunk, and measures the seconds of sound, the seconds it took, and
-/// the most memory the browser's scripts held while it ran (Chrome tells;
-/// elsewhere null): whether an extractor streams an hour or holds it.
+/// the most memory held while it ran — the process's resident set
+/// natively, the script heap in Chrome, null in a browser that does not
+/// tell; `memory` names which: whether an extractor streams an hour or
+/// holds it.
 ///
 /// [log] is told every further 10 % of the file as
 /// `EXTRACT_HOUR_PROGRESS <n> % after <s> s`.
@@ -35,7 +37,7 @@ Future<LongReadMeasure> measureLongRead(
   void Function(String line)? log,
 }) async {
   final Stopwatch clock = Stopwatch()..start();
-  final int? before = usedHeapBytes;
+  final int? before = usedMemoryBytes;
   int? peak = before;
   int frames = 0;
   int chunks = 0;
@@ -55,7 +57,7 @@ Future<LongReadMeasure> measureLongRead(
   )) {
     frames += chunk.samples.length;
     chunks++;
-    final int? now = usedHeapBytes;
+    final int? now = usedMemoryBytes;
     if (now != null && (peak == null || now > peak)) peak = now;
   }
   clock.stop();
@@ -63,7 +65,8 @@ Future<LongReadMeasure> measureLongRead(
     'soundSeconds': frames / 16000,
     'chunks': chunks,
     'elapsedSeconds': clock.elapsedMilliseconds / 1000,
-    'heapBeforeMb': before == null ? null : before / 1048576,
-    'heapPeakMb': peak == null ? null : peak / 1048576,
+    'memory': memoryMeasure,
+    'memoryBeforeMb': before == null ? null : (before / 1048576).round(),
+    'memoryPeakMb': peak == null ? null : (peak / 1048576).round(),
   });
 }

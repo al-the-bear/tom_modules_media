@@ -720,7 +720,7 @@ packages:
       path: "../tom_media_model_store"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.1.1"
   tom_media_sherpa:
     dependency: "direct main"
     description:

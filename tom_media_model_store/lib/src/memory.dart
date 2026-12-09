@@ -81,6 +81,10 @@ final class MemoryModelDownloader implements ModelDownloader {
   /// How many more requests fail as a dropped connection would.
   int failing = 0;
 
+  /// How many more answers break off halfway through the file, as a
+  /// connection closed while receiving data would.
+  int breakingOff = 0;
+
   @override
   Future<ModelResponse> get(
     Uri url, {
@@ -101,9 +105,17 @@ final class MemoryModelDownloader implements ModelDownloader {
         detail: '$url: HTTP 404',
       );
     }
+    final bool breaks = breakingOff > 0;
+    if (breaks) breakingOff--;
     Stream<List<int>> pieces() async* {
       for (int at = 0; at < bytes.length; at += chunk) {
         await Future<void>.delayed(Duration.zero);
+        if (breaks && at >= bytes.length ~/ 2) {
+          throw MediaFailed(
+            'The model cannot be downloaded.',
+            detail: '$url: connection closed while receiving data',
+          );
+        }
         yield bytes.sublist(at, (at + chunk).clamp(0, bytes.length));
       }
     }

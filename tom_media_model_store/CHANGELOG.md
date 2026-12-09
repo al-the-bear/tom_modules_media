@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+A download that breaks off while its bytes come (a connection closed
+halfway through a large archive) is fetched again, as a request that fails
+before any byte arrives already was, up to `retries` times; one that keeps
+breaking off fails with *The download of … broke off.*, leaving no partial
+file. `MemoryModelDownloader.breakingOff` makes answers break off halfway.
+
 ## 0.1.0
 
 The model store: `MediaModelStore` fetches a model's files on the

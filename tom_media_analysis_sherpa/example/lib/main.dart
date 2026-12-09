@@ -19,7 +19,6 @@
 library;
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -28,6 +27,8 @@ import 'package:tom_media_extract_platform/tom_media_extract_platform.dart'
     show PlatformMediaExtractor;
 
 import 'models.dart';
+import 'package:tom_media_demo_kit/tom_media_demo_kit.dart'
+    show demoCheckLines, DemoCheckLineStyle;
 
 const bool _check = bool.fromEnvironment('CHECK');
 const String _mirror = String.fromEnvironment('MIRROR');
@@ -102,10 +103,11 @@ class _CheckRunState extends State<_CheckRun> {
     final AnalysisCheck check = await runExampleCheck(
       log: (String line) => debugPrint('ANALYSIS_LOG $line'),
     );
-    for (final MapEntry<String, Object?> e in check.report.entries) {
-      debugPrint('ANALYSIS_CHECK ${e.key} ${jsonEncode(e.value)}');
-    }
-    debugPrint('ANALYSIS_CHECK_FAILURES ${jsonEncode(check.failures)}');
+    demoCheckLines(
+      'ANALYSIS_CHECK',
+      check,
+      style: DemoCheckLineStyle.keyedEntries,
+    ).forEach(debugPrint);
     if (mounted) {
       setState(
         () => _status = check.failures.isEmpty

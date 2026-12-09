@@ -16,7 +16,6 @@
 library;
 
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:tom_media_demo_kit/transcribe.dart';
@@ -24,6 +23,8 @@ import 'package:tom_media_transcribe_sherpa/tom_media_transcribe_sherpa.dart';
 
 import 'sherpa_transcribers.dart';
 import 'store.dart';
+import 'package:tom_media_demo_kit/tom_media_demo_kit.dart'
+    show demoCheckLines, DemoCheckLineStyle;
 
 const bool _check = bool.fromEnvironment('CHECK');
 const String _models = String.fromEnvironment(
@@ -65,10 +66,11 @@ Future<void> _runCheck() async {
     log: (String line) => debugPrint('TRANSCRIPT_LOG $line'),
   );
   // One line per model: the iOS and Android logs cut long lines.
-  for (final MapEntry<String, Object?> e in check.report.entries) {
-    debugPrint('TRANSCRIPT_CHECK ${e.key} ${jsonEncode(e.value)}');
-  }
-  debugPrint('TRANSCRIPT_CHECK_FAILURES ${jsonEncode(check.failures)}');
+  demoCheckLines(
+    'TRANSCRIPT_CHECK',
+    check,
+    style: DemoCheckLineStyle.keyedEntries,
+  ).forEach(debugPrint);
   _checkStatus.value = check.failures.isEmpty
       ? 'check passed'
       : check.failures.join('\n');
