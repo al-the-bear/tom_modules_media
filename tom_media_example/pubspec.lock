@@ -650,14 +650,14 @@ packages:
       path: "../tom_media_analysis"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.1.1"
   tom_media_analysis_dart:
     dependency: "direct main"
     description:
       path: "../tom_media_analysis_dart"
       relative: true
     source: path
-    version: "0.1.0"
+    version: "0.1.2"
   tom_media_analysis_sherpa:
     dependency: "direct main"
     description:
@@ -706,7 +706,7 @@ packages:
       path: "../tom_media_model"
       relative: true
     source: path
-    version: "0.2.0"
+    version: "0.2.1"
   tom_media_model_store:
     dependency: "direct main"
     description:
