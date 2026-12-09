@@ -400,6 +400,53 @@ void main() {
     });
   });
 
+  group('music figures', () {
+    test('a key reads and writes its name, sharps for flats', () {
+      expect(MusicKey.parse('A#m'), const MusicKey(10, MusicMode.minor));
+      expect(MusicKey.parse('Bbm'), const MusicKey(10, MusicMode.minor));
+      expect(MusicKey.parse('C').name, 'C');
+      expect(const MusicKey(1, MusicMode.minor).name, 'C#m');
+      expect(() => MusicKey.parse('H'), throwsA(isA<MediaJsonException>()));
+    });
+
+    test('the relative key has the same notes in the other mode', () {
+      expect(MusicKey.parse('C').relative, MusicKey.parse('Am'));
+      expect(MusicKey.parse('Am').relative, MusicKey.parse('C'));
+      expect(MusicKey.parse('F#m').relative, MusicKey.parse('A'));
+    });
+
+    test('a key names its tonic and mode in JSON and refuses others', () {
+      final key = MusicKey.parse('D#m');
+      expect(key.toJson(), {'tonic': 'D#', 'mode': 'minor'});
+      expect(MusicKey.fromJson(throughText(key.toJson())), key);
+      expect(
+        () => MusicKey.fromJson({'tonic': 'X', 'mode': 'minor'}),
+        throwsA(isA<MediaJsonException>()),
+      );
+      expect(
+        () => MusicKey.fromJson({'tonic': 'C', 'mode': 'dorian'}),
+        throwsA(isA<MediaJsonException>()),
+      );
+    });
+
+    test('a music analysis round-trips with and without its figures', () {
+      final full = MusicAnalysis(
+        duration: const Duration(seconds: 30),
+        tempo: const MusicTempo(bpm: 84.2, alternative: 168.4, confidence: 0.4),
+        key: MusicKeyEstimate(
+          key: MusicKey.parse('A#m'),
+          alternative: MusicKey.parse('C#'),
+        ),
+      );
+      expect(MusicAnalysis.fromJson(throughText(full.toJson())), full);
+      const none = MusicAnalysis(duration: Duration(seconds: 3));
+      expect(MusicAnalysis.fromJson(throughText(none.toJson())), none);
+      expect(none.toJson().keys, ['durationMs']);
+      expect(full.toString(), contains('84.2'));
+      expect(full.key.toString(), 'A#m (or C#)');
+    });
+  });
+
   group('progress, capability and errors', () {
     test('progress round-trips and gives a fraction when the total is '
         'known', () {

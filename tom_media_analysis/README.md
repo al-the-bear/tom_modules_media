@@ -16,6 +16,10 @@ speech engine. The repository's README says which packages exist.
   gives an `AudioAnalysis`: peak and RMS, EBU R128 loudness, and a waveform
   and a spectrogram for display. It never holds the sound; `analyze` feeds
   it a whole stream with progress and cancellation.
+- **Tempo and key.** `MediaMusicAnalyzer` is fed the same way and gives a
+  `MusicAnalysis`: the tempo and the key of music, each as two candidates
+  (the tempo's half or double, the key's second choice), null where there
+  is none.
 - **Speech stretches.** `MediaSpeechDetector` finds where somebody speaks.
 - **Speakers.** `MediaSpeakerAnalyzer` tells who speaks when, with the
   number of speakers when the application knows it; the turns join with a
@@ -33,7 +37,7 @@ Add it from pub.dev, together with the implementation an application chooses:
 
 ```yaml
 dependencies:
-  tom_media_analysis: ^0.1.0
+  tom_media_analysis: ^0.1.1
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_analysis`).

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+`DartMusicAnalyzer`: the tempo (with its half or double and a confidence)
+and the key (with the second choice) of music, streamed in pure Dart, none
+for sound without a beat or a key. The example prints both.
+
 ## 0.1.0
 
 `DartSignalAnalyzer`, the streaming signal analyzer: peak and RMS, EBU R128

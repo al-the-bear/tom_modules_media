@@ -1,7 +1,7 @@
 name: tom_media_analysis_dart
 description: >-
   Audio analysis in pure Dart for the Tom media packages: peak, RMS, EBU R128 loudness per channel, true peak, waveform and spectrogram, streamed chunk by chunk.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/al-the-bear/tom_modules_media
 issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
 topics:

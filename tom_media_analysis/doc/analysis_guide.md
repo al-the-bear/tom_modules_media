@@ -3,15 +3,17 @@
 What an application may rely on and what an implementation of
 `tom_media_analysis` has to do. The symbols are listed in
 [api/api_summary_media_analysis.md](api/api_summary_media_analysis.md); the
-values (`AudioAnalysis`, `Loudness`, `Waveform`, `Spectrogram`, `TimeSpan`,
-`SpeakerTurn`, `SoundEvent`, `AudioChunk`) are those of `tom_media_model`,
+values (`AudioAnalysis`, `Loudness`, `Waveform`, `Spectrogram`,
+`MusicAnalysis`, `TimeSpan`, `SpeakerTurn`, `SoundEvent`, `AudioChunk`) are
+those of `tom_media_model`,
 which this package exports.
 
-## Four kinds of analysis, four interfaces
+## Five kinds of analysis, five interfaces
 
 | Interface | Gives | Needs |
 | --- | --- | --- |
 | `MediaSignalAnalyzer` | `AudioAnalysis`: levels, loudness, waveform, spectrogram | the samples alone |
+| `MediaMusicAnalyzer` | `MusicAnalysis`: tempo and key, each as two candidates | the samples alone |
 | `MediaSpeechDetector` | `List<TimeSpan>`: where somebody speaks | a model |
 | `MediaSpeakerAnalyzer` | `List<SpeakerTurn>`: who speaks when | models, and the whole sound at once |
 | `MediaSoundEventAnalyzer` | `List<SoundEvent>`: the kinds of sound heard | a model |
@@ -51,6 +53,24 @@ chunk, tells the progress against `total`, ends with
 What the figures mean is in the model's guide: `peakDbfs` and `rmsDbfs` in
 decibels below full scale, `Loudness` after EBU R128 in LUFS and LU (null
 where the sound is too short or too quiet for a figure).
+
+## The music analyzer
+
+`MediaMusicAnalyzer` streams like the signal analyzer — `add`, `finish`
+once, and `analyze(sound, total:, onProgress:, cancel:)` — and finishes
+with a `MusicAnalysis`:
+
+- `tempo`: a `MusicTempo` with `bpm`, an `alternative` (its half or
+  double, whichever the sound supports better) and a `confidence` from 0
+  to 1; null for sound without a beat (speech, noise, a held tone) or too
+  short to tell.
+- `key`: a `MusicKeyEstimate` with the `key` and an `alternative` (the
+  second choice); null for sound without a key (drums alone, speech,
+  noise, a single tone). There is no key confidence.
+
+Neither the octave of a tempo nor a key against its near keys can be
+decided from the sound often enough to show one answer: an application
+shows both candidates and lets the user pick.
 
 ## The model-based analyzers
 

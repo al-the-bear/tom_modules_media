@@ -37,19 +37,55 @@ extension MediaSignalAnalyzerStream on MediaSignalAnalyzer {
     Duration? total,
     MediaProgressCallback? onProgress,
     TomCancellationToken cancel = TomCancellationToken.none,
-  }) async {
-    await for (final AudioChunk chunk in sound) {
-      if (cancel.isCancelled) {
-        throw TomOperationCancelled('analyze', cancel.reason);
-      }
-      add(chunk);
-      onProgress?.call(MediaProgress(done: chunk.end, total: total));
-    }
+  }) => _feed(sound, add, finish, total, onProgress, cancel);
+}
+
+/// Estimates the tempo and the key of music.
+///
+/// Fed like a [MediaSignalAnalyzer]: [add] every chunk of one stream in
+/// order, then [finish]. Each figure comes as two candidates, the more
+/// likely first ([MusicTempo], [MusicKeyEstimate]), and is null where the
+/// sound has none (speech, noise, a tone, drums without a key).
+abstract interface class MediaMusicAnalyzer implements MediaAnalyzer {
+  /// Takes the next chunk. Every chunk has the format of the first.
+  void add(AudioChunk chunk);
+
+  /// Ends the sound and gives its figures. Nothing can be added afterwards.
+  MusicAnalysis finish();
+}
+
+/// Feeding a whole stream to a [MediaMusicAnalyzer].
+extension MediaMusicAnalyzerStream on MediaMusicAnalyzer {
+  /// Adds every chunk of [sound] and finishes. [onProgress] is told the
+  /// time worked through; [cancel] ends it with [TomOperationCancelled].
+  Future<MusicAnalysis> analyze(
+    Stream<AudioChunk> sound, {
+    Duration? total,
+    MediaProgressCallback? onProgress,
+    TomCancellationToken cancel = TomCancellationToken.none,
+  }) => _feed(sound, add, finish, total, onProgress, cancel);
+}
+
+/// Adds every chunk of [sound] with [add], then gives [finish]'s result.
+Future<T> _feed<T>(
+  Stream<AudioChunk> sound,
+  void Function(AudioChunk) add,
+  T Function() finish,
+  Duration? total,
+  MediaProgressCallback? onProgress,
+  TomCancellationToken cancel,
+) async {
+  await for (final AudioChunk chunk in sound) {
     if (cancel.isCancelled) {
       throw TomOperationCancelled('analyze', cancel.reason);
     }
-    return finish();
+    add(chunk);
+    onProgress?.call(MediaProgress(done: chunk.end, total: total));
   }
+  if (cancel.isCancelled) {
+    throw TomOperationCancelled('analyze', cancel.reason);
+  }
+  return finish();
 }
 
 /// Finds where somebody speaks.

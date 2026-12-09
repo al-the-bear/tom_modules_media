@@ -101,6 +101,53 @@ class FakeSignalAnalyzer extends _FakeAnalyzer implements MediaSignalAnalyzer {
   }
 }
 
+/// A music analyzer for tests: it counts what it is fed and answers
+/// [result] with the length it was fed.
+class FakeMusicAnalyzer extends _FakeAnalyzer implements MediaMusicAnalyzer {
+  FakeMusicAnalyzer({
+    MediaCapability capability = const MediaCapability.available(),
+    this.result = const MusicAnalysis(
+      duration: Duration.zero,
+      tempo: MusicTempo(bpm: 120, alternative: 60, confidence: 0.8),
+      key: MusicKeyEstimate(
+        key: MusicKey(0, MusicMode.major),
+        alternative: MusicKey(9, MusicMode.minor),
+      ),
+    ),
+  }) : super(capability);
+
+  /// The figures [finish] gives, with the duration of what was added.
+  MusicAnalysis result;
+
+  /// The chunks added, in order.
+  final List<AudioChunk> added = [];
+
+  bool finished = false;
+
+  @override
+  void add(AudioChunk chunk) {
+    capability.ensure();
+    if (finished) {
+      throw StateError('add after finish');
+    }
+    if (added.isNotEmpty && chunk.format != added.first.format) {
+      throw ArgumentError.value(chunk.format, 'chunk', 'the format changed');
+    }
+    added.add(chunk);
+  }
+
+  @override
+  MusicAnalysis finish() {
+    capability.ensure();
+    finished = true;
+    return MusicAnalysis(
+      duration: added.fold(Duration.zero, (sum, c) => sum + c.duration),
+      tempo: result.tempo,
+      key: result.key,
+    );
+  }
+}
+
 /// A speech detector for tests: it answers [stretches].
 class FakeSpeechDetector extends _FakeAnalyzer implements MediaSpeechDetector {
   FakeSpeechDetector({

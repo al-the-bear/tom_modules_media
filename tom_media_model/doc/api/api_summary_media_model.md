@@ -44,6 +44,8 @@ TranscriptWord         TranscriptSegment    MediaTranscript
 TimeSpan               SpeakerTurn          SoundEvent
 Loudness               Waveform             Spectrogram
 AudioAnalysis          SpanAgreement        DiarizationError
+MusicAnalysis          MusicTempo           MusicKeyEstimate
+MusicKey               MusicMode (enum)
 ```
 
 ## Classes
@@ -523,6 +525,93 @@ The figures of a sound's signal.
 | `loudness` | `Loudness` | EBU R128 loudness. |
 | `waveform` | `Waveform?` | The shape for display. |
 | `spectrogram` | `Spectrogram?` | The frequencies over time for display. |
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `toJson` | `JsonMap` | The JSON form. |
+
+### MusicMode
+
+Whether a key is major or minor: `major`, `minor`.
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `parse` | `MusicMode` | `static`: reads `major` or `minor`; anything else is a `MediaJsonException`. |
+
+### MusicKey
+
+A key: a tonic and a mode.
+
+| Constructor | Description |
+| --- | --- |
+| `MusicKey` | `tonic` (a pitch class, 0 = C to 11 = B) and `mode`. |
+| `MusicKey.parse` | Reads a name as `name` writes it (`C`, `A#m`); a flat (`Bb`, `Ebm`) is read as the sharp of the same pitch. |
+| `MusicKey.fromJson` | Reads the JSON form. |
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `pitchNames` | `List<String>` | `static const`: `C`, `C#` … `B`. |
+| `tonic` | `int` | The pitch class of the tonic. |
+| `mode` | `MusicMode` | Major or minor. |
+| `tonicName` | `String` | The tonic's name, sharps for the black keys. |
+| `name` | `String` | `C`, `A#m`: the tonic, `m` for minor. |
+| `relative` | `MusicKey` | The key with the same notes and the other mode. |
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `toJson` | `JsonMap` | `{tonic: "A#", mode: "minor"}`. |
+
+### MusicTempo
+
+The tempo of a sound, with the half or double of it that may be meant.
+
+| Constructor | Description |
+| --- | --- |
+| `MusicTempo` | `bpm`, `alternative`, `confidence` required. |
+| `MusicTempo.fromJson` | Reads the JSON form. |
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `bpm` | `double` | Beats per minute, the likelier reading. |
+| `alternative` | `double` | The other reading, usually the half or double (JSON `alternativeBpm`). |
+| `confidence` | `double` | 0 to 1, how clearly the beat repeats. |
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `toJson` | `JsonMap` | The JSON form. |
+
+### MusicKeyEstimate
+
+A key and the second choice.
+
+| Constructor | Description |
+| --- | --- |
+| `MusicKeyEstimate` | `key` and `alternative` required. |
+| `MusicKeyEstimate.fromJson` | Reads the JSON form. |
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `key` | `MusicKey` | The likelier key. |
+| `alternative` | `MusicKey` | The second choice, usually a near key. |
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `toJson` | `JsonMap` | The JSON form. |
+
+### MusicAnalysis
+
+The tempo and key of a sound.
+
+| Constructor | Description |
+| --- | --- |
+| `MusicAnalysis` | `duration` required; `tempo` and `key` optional. |
+| `MusicAnalysis.fromJson` | Reads the JSON form. |
+
+| Property | Type | Description |
+| --- | --- | --- |
+| `duration` | `Duration` | The length analysed. |
+| `tempo` | `MusicTempo?` | Null for sound without a beat. |
+| `key` | `MusicKeyEstimate?` | Null for sound without a key. |
 
 | Method | Returns | Description |
 | --- | --- | --- |

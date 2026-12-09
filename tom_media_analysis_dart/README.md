@@ -4,8 +4,9 @@
 > These packages are BSD-3-Clause licensed.
 
 The signal figures of a sound in pure Dart: peak and RMS, EBU R128
-loudness, the true peak, a waveform and a spectrogram for display. An
-implementation of `tom_media_analysis`'s `MediaSignalAnalyzer`. No Flutter
+loudness, the true peak, a waveform and a spectrogram for display; and the
+tempo and key of music. Implementations of `tom_media_analysis`'s
+`MediaSignalAnalyzer` and `MediaMusicAnalyzer`. No Flutter
 and no platform code: the same analyzer runs in an application on every
 platform, in a command-line tool and on a server.
 
@@ -28,6 +29,11 @@ platform, in a command-line tool and on a server.
   as the sound grows when it is not.
 - **The meters on their own.** `EbuR128Meter` and `TruePeakMeter` measure
   without the rest.
+- **Tempo and key, each as two candidates.** `DartMusicAnalyzer` gives the
+  tempo with its half or double as the alternative and a confidence, and
+  the key with its second choice; no tempo for sound without a beat and no
+  key for sound without a key (speech, noise, a tone, drums alone). Show
+  both candidates: see *Accuracy*.
 
 ## Installation
 
@@ -35,7 +41,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_analysis_dart: ^0.1.0
+  tom_media_analysis_dart: ^0.1.1
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_analysis_dart`).
@@ -66,6 +72,18 @@ command line is [example/tom_media_analysis_dart_example.dart](example/tom_media
 dart run example/tom_media_analysis_dart_example.dart sound.wav
 ```
 
+Tempo and key of a piece of music:
+
+```dart
+Future<void> music(Stream<AudioChunk> sound) async {
+  final MusicAnalysis m = await DartMusicAnalyzer().analyze(sound);
+  final MusicTempo? t = m.tempo;
+  final MusicKeyEstimate? k = m.key;
+  if (t != null) print('${t.bpm.round()} BPM, or ${t.alternative.round()}');
+  if (k != null) print('${k.key.name}, or ${k.alternative.name}');
+}
+```
+
 ## Accuracy
 
 Held by the tests to EBU Tech 3341 (cases 1 to 4, the stereo tone at -23
@@ -79,22 +97,33 @@ those bounds (0.4, 0.4, 0.5 LU) on every platform, over each platform's
 own decoder. About a hundred times real time on a desktop, true peak and
 spectrogram included.
 
+Tempo and key, measured on 353 real loops, songs and kit mixes (royalty-free
+material, measured outside the repository): the first tempo right (±4 %)
+60 % of the time, the first or its half or double 83 %; the key right on
+11 of 17 kit mixes and 50 of 137 single loops, the first or the second
+choice on 14 of 17 and 72 of 137. The misses are near keys: a whole step
+below the tonic (modal ♭VII), a fifth, the other mode. The tests hold the
+generated pieces at five tempos and in six keys: the key exact, the tempo
+one of the two candidates (the first between 90 and 128 BPM), and none for
+noise, tones, silence and drums' key.
+
 ## Documentation
 
 - [doc/analysis_dart_guide.md](doc/analysis_dart_guide.md): what each
-  figure is, how it is measured, sizing for display, and the check.
+  figure is, how it is measured, sizing for display, tempo and key, and the
+  check.
 - [doc/api/api_summary_index.md](doc/api/api_summary_index.md): the API
   summary.
 
 ## Licence check
 
 Every package this one brings into an application, with its licence
-(`dart pub deps --no-dev`, the `LICENSE` file of each, 2026-12-07); none is
+(`dart pub deps --no-dev`, the `LICENSE` file of each, 2026-12-09); none is
 GPL, AGPL or LGPL:
 
 | Package | Version | Licence |
 | --- | --- | --- |
-| `tom_media_analysis`, `tom_media_model`, `tom_basics` | 0.1.0, 0.1.1, 3.5.0 | BSD-3-Clause |
+| `tom_media_analysis`, `tom_media_model`, `tom_basics` | 0.1.1, 0.2.1, 3.5.0 | BSD-3-Clause |
 | `fftea` | 1.5.0+1 | Apache-2.0 |
 | `async`, `collection`, `crypto`, `fixnum`, `http`, `http_parser`, `meta`, `path`, `source_span`, `stack_trace`, `string_scanner`, `term_glyph`, `typed_data`, `web`, `yaml_edit` | | BSD-3-Clause |
 | `uuid`, `yaml` | 4.6.0, 3.1.4 | MIT |

@@ -34,8 +34,10 @@ implementations produce and consume them; `tom_media_ui` draws them.
   the speaker. It writes itself as plain text, SRT and WebVTT, and
   `withSpeakers` joins it with the turns of a speaker analysis.
 - **Analysis.** `AudioAnalysis` (peak, RMS, true peak, EBU R128 `Loudness`,
-  a `Waveform` and a `Spectrogram` for display), `TimeSpan` for stretches of
-  speech, `SpeakerTurn`, `SoundEvent`.
+  a `Waveform` and a `Spectrogram` for display), `MusicAnalysis` (a
+  `MusicTempo` and a `MusicKeyEstimate`, each with its alternative;
+  `MusicKey` parses and names keys such as `A#m`), `TimeSpan` for
+  stretches of speech, `SpeakerTurn`, `SoundEvent`.
 - **Capabilities and errors.** `MediaCapability` says whether something can
   be done here, and if not, why in words and with a code. `MediaException` is
   sealed: permission refused, no device, unsupported, unavailable, failed.
@@ -56,7 +58,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_model: ^0.2.0
+  tom_media_model: ^0.2.1
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_model`).

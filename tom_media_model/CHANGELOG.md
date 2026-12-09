@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+The results of a music analysis: `MusicAnalysis` (duration, `tempo`,
+`key`), `MusicTempo` (`bpm`, the half or double as `alternative`, a
+`confidence`), `MusicKeyEstimate` (the key and the second choice) and
+`MusicKey` with `MusicMode` (named and parsed as `C`, `A#m`, flats read as
+sharps; `relative`), each with JSON.
+
 ## 0.2.0
 
 How far a result is right: `wordErrorRate` (with `comparableWords`),

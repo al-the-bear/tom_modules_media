@@ -94,6 +94,58 @@ void main() {
     });
   });
 
+  group('the music analyzer', () {
+    test('is fed a stream and gives two candidates for tempo and '
+        'key', () async {
+      final MediaMusicAnalyzer analyzer = FakeMusicAnalyzer();
+      final fractions = <double?>[];
+      final result = await analyzer.analyze(
+        sound(2),
+        total: const Duration(seconds: 2),
+        onProgress: (p) => fractions.add(p.fraction),
+      );
+      expect(result.duration, const Duration(seconds: 2));
+      expect(fractions, [0.5, 1.0]);
+      expect(result.tempo!.bpm, 120);
+      expect(result.tempo!.alternative, 60);
+      expect(result.key!.key.name, 'C');
+      expect(result.key!.alternative.name, 'Am');
+      expect(
+        () => analyzer.add(
+          AudioChunk(format: PcmFormat.speech, samples: Float32List(1)),
+        ),
+        throwsStateError,
+      );
+    });
+
+    test('answers no figures where the script says there are none and '
+        'stops on cancellation', () async {
+      final analyzer = FakeMusicAnalyzer(
+        result: const MusicAnalysis(duration: Duration.zero),
+      );
+      final result = await analyzer.analyze(sound(1));
+      expect(result.tempo, isNull);
+      expect(result.key, isNull);
+      final cancel = TomCancellationSource()..cancel('user');
+      await expectLater(
+        FakeMusicAnalyzer().analyze(sound(3), cancel: cancel.token),
+        throwsA(isA<TomOperationCancelled>()),
+      );
+    });
+
+    test('a refused capability is raised when fed', () {
+      final analyzer = FakeMusicAnalyzer(
+        capability: const MediaCapability.unavailable('no music here'),
+      );
+      expect(
+        () => analyzer.add(
+          AudioChunk(format: PcmFormat.speech, samples: Float32List(1)),
+        ),
+        throwsA(isA<MediaUnavailable>()),
+      );
+    });
+  });
+
   group('the model-based analyzers', () {
     test('a speech detector answers stretches', () async {
       const stretches = [

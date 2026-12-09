@@ -10,12 +10,14 @@
 
 The signal figures of a sound in pure Dart, streamed: `DartSignalAnalyzer`
 implements `MediaSignalAnalyzer`; `EbuR128Meter` and `TruePeakMeter` are
-the meters it is built from, usable on their own.
+the meters it is built from, usable on their own. `DartMusicAnalyzer`
+implements `MediaMusicAnalyzer`: the tempo and key of music.
 
 ## Class Hierarchy
 
 ```text
 MediaSignalAnalyzer (interface, tom_media_analysis)  ← DartSignalAnalyzer
+MediaMusicAnalyzer (interface, tom_media_analysis)   ← DartMusicAnalyzer
 EbuR128Meter
 TruePeakMeter
 ```
@@ -32,6 +34,18 @@ TruePeakMeter
 | `capabilities({cancel})` | Always available. |
 | `add(chunk)` | Takes one chunk; the first sets the format, a chunk in another or a sample that is not a finite number is an `ArgumentError`; `StateError` after `finish`. |
 | `finish()` | The `AudioAnalysis`: duration, peak, RMS, true peak, loudness, waveform, spectrogram. Once only. |
+| `analyze(sound, {total, onProgress, cancel})` | From `tom_media_analysis`: `add` for every chunk of a stream, then `finish`. |
+| `dispose()` | Nothing to free. |
+
+### DartMusicAnalyzer
+
+| Member | Description |
+| --- | --- |
+| `DartMusicAnalyzer({preferredBpm = 110})` | An analyzer; of a tempo and its half or double, the one nearer `preferredBpm` wins where the beat alone does not decide (40 to 240). |
+| `preferredBpm` | The setting. |
+| `capabilities({cancel})` | Always available. |
+| `add(chunk)` | Takes one chunk, mixed to mono; the first sets the format, a chunk in another or a sample that is not a finite number is an `ArgumentError`; `StateError` after `finish`. |
+| `finish()` | The `MusicAnalysis`: the tempo with its half or double and a confidence, the key with its second choice; no tempo for less than 6 s or no repeating beat, no key for sound that is not tonal. Once only. |
 | `analyze(sound, {total, onProgress, cancel})` | From `tom_media_analysis`: `add` for every chunk of a stream, then `finish`. |
 | `dispose()` | Nothing to free. |
 

@@ -1,11 +1,11 @@
-// The signal figures of a WAV file, from the command line: no Flutter, no
-// platform code.
+// The signal figures of a WAV file and, for music, its tempo and key, from
+// the command line: no Flutter, no platform code.
 //
 //   dart run example/tom_media_analysis_dart_example.dart sound.wav
 //
 // A WAV holding 16-bit integers or 32-bit floats is read in chunks of a
-// tenth of a second and fed to the analyzer, which never holds the sound;
-// with --json the whole result is printed as JSON.
+// tenth of a second and fed to both analyzers, which never hold the sound;
+// with --json both results are printed as JSON.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -28,12 +28,17 @@ Future<void> main(List<String> args) async {
     final DartSignalAnalyzer analyzer = DartSignalAnalyzer(
       expected: wav.duration,
     );
-    final AudioAnalysis result = await analyzer.analyze(
-      wav.chunks(file),
-      total: wav.duration,
-    );
+    final DartMusicAnalyzer music = DartMusicAnalyzer();
+    await for (final AudioChunk chunk in wav.chunks(file)) {
+      analyzer.add(chunk);
+      music.add(chunk);
+    }
+    final AudioAnalysis result = analyzer.finish();
+    final MusicAnalysis tempoAndKey = music.finish();
     if (args.contains('--json')) {
-      print(jsonEncode(result.toJson()));
+      print(
+        jsonEncode({'signal': result.toJson(), 'music': tempoAndKey.toJson()}),
+      );
       return;
     }
     String fixed(double? v) => v == null ? '-' : v.toStringAsFixed(2);
@@ -48,6 +53,20 @@ Future<void> main(List<String> args) async {
     print(
       'spectrogram   ${result.spectrogram!.columns.length} columns x '
       '${result.spectrogram!.bands} bands',
+    );
+    final MusicTempo? tempo = tempoAndKey.tempo;
+    final MusicKeyEstimate? key = tempoAndKey.key;
+    print(
+      tempo == null
+          ? 'tempo         none'
+          : 'tempo         ${tempo.bpm.toStringAsFixed(1)} BPM, or '
+                '${tempo.alternative.toStringAsFixed(1)} '
+                '(confidence ${fixed(tempo.confidence)})',
+    );
+    print(
+      key == null
+          ? 'key           none'
+          : 'key           ${key.key.name}, or ${key.alternative.name}',
     );
   } finally {
     await file.close();

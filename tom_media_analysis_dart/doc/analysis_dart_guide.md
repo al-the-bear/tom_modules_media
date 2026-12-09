@@ -2,8 +2,9 @@
 
 `tom_media_analysis_dart` measures a sound as it streams past: its level,
 its loudness after EBU R128, its true peak, and the two pictures an
-application draws of it. This guide says what each figure is, how it is
-measured, and how the pictures are sized.
+application draws of it; and, for music, its tempo and key. This guide
+says what each figure is, how it is measured, and how the pictures are
+sized.
 
 ## Feeding the analyzer
 
@@ -95,6 +96,73 @@ speech and music lie mostly between -100 and -20.
 `Float32List`s through `add` and give their figures at any time: a
 loudness meter on a live recording reads `integrated` while it records.
 
+## Tempo and key
+
+`DartMusicAnalyzer` implements `MediaMusicAnalyzer` and is fed the same
+way; `finish` gives a `MusicAnalysis` with the `duration`, a `tempo` and a
+`key`, either null where there is none. The sound is mixed to mono, at any
+sample rate.
+
+```dart
+final MusicAnalysis m = await DartMusicAnalyzer().analyze(sound);
+// m.tempo: bpm 128.2, alternative 64.1, confidence 0.88
+// m.key:   key C (major), alternative C minor
+```
+
+Both come as two candidates, because neither can be decided by the sound
+alone often enough to show only one.
+
+### Tempo
+
+The onset strength is the rise of the log power in 24 bands from 30 Hz to
+8 kHz, about 86 values a second. It is autocorrelated in 12-second windows
+(half overlapping, each detrended by a 0.5 s moving average and normalised
+to its lag 0); the beat's period is the lag between 40 and 240 BPM whose
+multiples repeat most, weighted by a preference for tempos near
+`preferredBpm` (110 by default, an octave wide on a log scale).
+
+- `bpm` is that tempo, `alternative` its half or double — whichever
+  repeats more within 40 to 240 BPM. The octave is not in the onset
+  pattern: on real loops a third of the misses are the half or double, and
+  only the preference moves them (a library of slow loops is better served
+  by `preferredBpm: 100`).
+- `confidence` is the autocorrelation at the beat, 0 to 1: above 0.8 a
+  steady, quantised beat; around 0.3 a loose or swung one.
+- No tempo for less than six seconds of sound, nearly no onsets, or a
+  pattern that hardly repeats (the peak less than 0.08 above the mean of
+  the lags): speech, noise, a held tone, silence. A voice or an effect
+  repeated as a loop has a pulse and keeps one.
+
+### Key
+
+The sound is decimated to about 11 kHz and read with a long FFT (about
+0.6 s); spectral peaks between 45 Hz and 2.1 kHz that stand above twice
+their local floor are put into a chroma at a tenth of a semitone, the bass
+(below 200 Hz) apart from the rest. The tuning offset is found and folded
+in; the twelve pitch classes are correlated with Temperley's major and
+minor profiles, and the tonic gets a bonus from the bass.
+
+- `key` is the best key, `alternative` the second. The misses on real
+  music are near keys: the chord a whole step below the tonic (modal
+  ♭VII, D minor read as C), a fifth, or the other mode; a relative key is
+  undecidable where the music itself is (Am–F–C–G is C major's
+  vi–IV–I–V). There is no key confidence: the margin between the two
+  does not tell right from wrong.
+- No key when the chroma is not concentrated on semitones, the tonal
+  peaks hold less than 12 % of the spectrum, or fewer than two pitch
+  classes sound: speech, noise, a single tone, drums alone.
+
+### How good it is
+
+Measured on 353 real loops, songs and kit mixes, royalty-free material
+measured where it lies and never kept as a fixture: the first tempo right
+(±4 %) 60 % of the time, the first or its half or double 83 %; the key
+right on 11 of 17 kit mixes and 50 of 137 single loops (25 get none), the
+first or second choice on 14 of 17 and 72 of 137. The unit tests use
+generated pieces (drums, bass, a chord a bar, a melody, ending on the
+tonic) at five tempos and in six keys, and hold the key exact and the
+tempo to one of the two candidates — the first between 90 and 128 BPM.
+
 ## The check
 
 The unit tests hold the meters to EBU Tech 3341 and 3342 with generated
@@ -104,4 +172,4 @@ probe's fixtures and two stereo ones through each platform's own decoder
 references within 0.4 LU (integrated, short-term) and 0.5 LU (range), the
 tones within 0.1 LU of -23.0 LUFS, on macOS, Windows, Linux, iOS, Android
 and in the browser. The example of this package measures a WAV file from
-the command line.
+the command line, tempo and key included.

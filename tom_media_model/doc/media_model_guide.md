@@ -125,6 +125,10 @@ file piece by piece without loading it.
 | `Loudness` | EBU R128: `integrated` and `shortTermMax` in LUFS, `range` in LU; null where the sound is too short or too quiet for the figure |
 | `Waveform` | the lowest and highest sample of each of a fixed number of buckets |
 | `Spectrogram` | columns over time, each with the level in dB of every frequency band, the lowest first, the bands spaced logarithmically from `minHz` to `maxHz` |
+| `MusicAnalysis` | duration, a `tempo` and a `key`, either null where the sound has none |
+| `MusicTempo` | `bpm`, its `alternative` (the half or double) and a `confidence` from 0 to 1 |
+| `MusicKeyEstimate` | the `key` and the second choice, `alternative` |
+| `MusicKey` | a tonic (pitch class 0 to 11, 0 = C) and a `MusicMode`, `major` or `minor`; `name` is `C`, `A#m` and so on, `parse` reads such a name (flats too), `relative` gives the relative major or minor; JSON `{tonic: "A#", mode: "minor"}` |
 | `TimeSpan` | a stretch of time, for instance of speech; `overlap` gives the time two share |
 | `SpeakerTurn` | a stretch and the label of who speaks |
 | `SoundEvent` | a kind of sound by the model's name for it and a probability |
