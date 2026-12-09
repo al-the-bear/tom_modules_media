@@ -471,7 +471,7 @@ final List<GuidedRun> guidedRuns = [
             "a file) and under A file of the Whole chain, which lists the app's "
             'own folder (Android: adb push <file> '
             '/sdcard/Android/data/dev.tom.media.tom_media_demo/files/; iOS: the '
-            'Files app, On My iPhone > tom_media_demo, or Finder); what opens, '
+            'Files app, On My iPhone > Tom Media Demo, or Finder); what opens, '
             'and whether the frames are upright.',
         target: 'Whole chain',
       ),

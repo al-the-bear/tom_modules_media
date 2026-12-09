@@ -129,7 +129,7 @@ and `.json`, shares them or copies the Markdown:
 | macOS | `~/Library/Containers/dev.tom.media.tomMediaDemo/Data/Documents/` (the app is sandboxed) |
 | Windows | `Documents` in the user's folder |
 | Linux | the user's documents folder (`xdg-user-dir DOCUMENTS`, usually `~/Documents`) |
-| iPhone, iPad | *Files › On My iPhone › tom_media_demo*, or Finder with the device connected |
+| iPhone, iPad | *Files › On My iPhone › Tom Media Demo*, or Finder with the device connected |
 | Android | the app's private folder, which no other app reaches: use *Share* or *Copy* |
 
 ## The automatic checks without a person
