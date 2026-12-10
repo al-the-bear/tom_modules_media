@@ -1,3 +1,4 @@
+import 'dart:math' show max;
 import 'dart:typed_data';
 
 import 'package:tom_media_transcribe/tom_media_transcribe.dart';
@@ -30,9 +31,11 @@ final class FixtureTranscription {
   final Duration sound;
 
   /// The work per second of sound (the real-time factor): below 1 is faster
-  /// than the sound plays.
+  /// than the sound plays. A sound of no length counts as a microsecond.
+  // Why not `clamp(1, 1 << 62)`: a shift is 32-bit in JavaScript, so in a
+  // browser `1 << 62` is 0 and the clamp throws.
   double get workPerSecond =>
-      elapsed.inMicroseconds / sound.inMicroseconds.clamp(1, 1 << 62);
+      elapsed.inMicroseconds / max(1, sound.inMicroseconds);
 
   /// The number of words with a time of their own.
   int get timedWords => transcript.segments.fold<int>(
