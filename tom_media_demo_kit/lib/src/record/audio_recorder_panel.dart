@@ -17,13 +17,20 @@ import 'package:tom_media_ui/tom_media_ui.dart';
 /// adds no plugin to it. The host keeps the recorder and disposes it; the
 /// panel cancels a recording still running when it goes away.
 ///
+/// [onRecorded] is told each recording when it is stopped: the whole
+/// chain's screen records with this panel and hands the recording to its
+/// next step.
+///
 /// The panel is a scrolling body without a [Scaffold], to sit under the
-/// host's own app bar or in a tab.
+/// host's own app bar or in a tab; with [scrollable] false it is a column
+/// for a host that scrolls itself.
 class AudioRecorderPanel extends StatefulWidget {
   const AudioRecorderPanel({
     super.key,
     required this.recorder,
     this.initialFormat = AudioFileFormat.aacLc,
+    this.onRecorded,
+    this.scrollable = true,
   });
 
   /// The recorder the panel records through; owned by the host.
@@ -32,6 +39,13 @@ class AudioRecorderPanel extends StatefulWidget {
   /// The format chosen at first, when the recorder offers it; else its
   /// first format.
   final AudioFileFormat initialFormat;
+
+  /// Told each recording when it is stopped.
+  final void Function(MediaRecording recording)? onRecorded;
+
+  /// Whether the panel scrolls itself; false: a column inside the host's
+  /// scrolling view.
+  final bool scrollable;
 
   @override
   State<AudioRecorderPanel> createState() => _AudioRecorderPanelState();
@@ -119,6 +133,7 @@ class _AudioRecorderPanelState extends State<AudioRecorderPanel> {
         '${recording.duration.inMilliseconds / 1000} s, '
         '${recording.sizeBytes} bytes.',
       );
+      widget.onRecorded?.call(recording);
     } on MediaException catch (error) {
       _say(error.message);
     }
@@ -145,58 +160,58 @@ class _AudioRecorderPanelState extends State<AudioRecorderPanel> {
   Widget build(BuildContext context) {
     final AudioRecorderCapabilities? can = _can;
     final bool idle = _state == MediaRecordButtonState.idle;
-    return ListView(
-      padding: const EdgeInsets.all(16),
-      children: [
-        MediaDevicePicker(
-          label: 'Microphone',
-          devices: _devices,
-          selected: _device,
-          enabled: idle,
-          onChanged: (d) => setState(() => _device = d),
-        ),
-        const SizedBox(height: 12),
-        DropdownButtonFormField<AudioFileFormat>(
-          key: ValueKey(can?.formats),
-          initialValue: can?.formats.contains(_format) ?? false
-              ? _format
-              : null,
-          decoration: const InputDecoration(labelText: 'Format'),
-          items: [
-            for (final f in can?.formats ?? const <AudioFileFormat>[])
-              DropdownMenuItem(value: f, child: Text(f.name)),
-          ],
-          onChanged: idle
-              ? (f) => setState(() => _format = f ?? _format)
-              : null,
-        ),
-        const SizedBox(height: 16),
-        MediaLevelMeter(level: _level),
-        const SizedBox(height: 16),
-        MediaRecordButton(
-          state: _state,
-          elapsed: _session?.elapsed,
-          unavailableReason: can?.reason,
-          onRecord: _record,
-          onStop: _stop,
-          onPause: (can?.pause ?? false)
-              ? () async {
-                  await _session!.pause();
-                  _show(() => _state = MediaRecordButtonState.paused);
-                }
-              : null,
-          onResume: () async {
-            await _session!.resume();
-            _show(() => _state = MediaRecordButtonState.recording);
-          },
-        ),
-        if ((can?.requirements ?? const []).isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Text('More formats need: ${can!.requirements.join('; ')}'),
+    final List<Widget> children = [
+      MediaDevicePicker(
+        label: 'Microphone',
+        devices: _devices,
+        selected: _device,
+        enabled: idle,
+        onChanged: (d) => setState(() => _device = d),
+      ),
+      const SizedBox(height: 12),
+      DropdownButtonFormField<AudioFileFormat>(
+        key: ValueKey(can?.formats),
+        initialValue: can?.formats.contains(_format) ?? false ? _format : null,
+        decoration: const InputDecoration(labelText: 'Format'),
+        items: [
+          for (final f in can?.formats ?? const <AudioFileFormat>[])
+            DropdownMenuItem(value: f, child: Text(f.name)),
         ],
-        const SizedBox(height: 16),
-        SelectableText(_message),
+        onChanged: idle ? (f) => setState(() => _format = f ?? _format) : null,
+      ),
+      const SizedBox(height: 16),
+      MediaLevelMeter(level: _level),
+      const SizedBox(height: 16),
+      MediaRecordButton(
+        state: _state,
+        elapsed: _session?.elapsed,
+        unavailableReason: can?.reason,
+        onRecord: _record,
+        onStop: _stop,
+        onPause: (can?.pause ?? false)
+            ? () async {
+                await _session!.pause();
+                _show(() => _state = MediaRecordButtonState.paused);
+              }
+            : null,
+        onResume: () async {
+          await _session!.resume();
+          _show(() => _state = MediaRecordButtonState.recording);
+        },
+      ),
+      if ((can?.requirements ?? const []).isNotEmpty) ...[
+        const SizedBox(height: 12),
+        Text('More formats need: ${can!.requirements.join('; ')}'),
       ],
-    );
+      const SizedBox(height: 16),
+      SelectableText(_message),
+    ];
+    return widget.scrollable
+        ? ListView(padding: const EdgeInsets.all(16), children: children)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: children,
+          );
   }
 }

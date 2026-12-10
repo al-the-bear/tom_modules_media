@@ -26,8 +26,13 @@ import 'video_camera_preview.dart';
 /// camera for the user, with the preview on screen, and gives the result to
 /// [onCheck]: an example's unattended run and its integration test.
 ///
+/// [onRecorded] is told each recording when it is stopped: the whole
+/// chain's screen records with this panel and hands the recording to its
+/// next step.
+///
 /// A scrolling body without a [Scaffold], to sit under the host's own app
-/// bar or in a tab.
+/// bar or in a tab; with [scrollable] false a column for a host that
+/// scrolls itself.
 class CameraRecorderPanel extends StatefulWidget {
   const CameraRecorderPanel({
     super.key,
@@ -36,6 +41,8 @@ class CameraRecorderPanel extends StatefulWidget {
     this.check = false,
     this.onCheck,
     this.previewHeight = 300,
+    this.onRecorded,
+    this.scrollable = true,
   });
 
   /// The recorder asked what can be recorded and which cameras there are;
@@ -53,6 +60,13 @@ class CameraRecorderPanel extends StatefulWidget {
 
   /// The height of the preview.
   final double previewHeight;
+
+  /// Told each recording when it is stopped.
+  final void Function(MediaRecording recording)? onRecorded;
+
+  /// Whether the panel scrolls itself; false: a column inside the host's
+  /// scrolling view.
+  final bool scrollable;
 
   @override
   State<CameraRecorderPanel> createState() => _CameraRecorderPanelState();
@@ -84,6 +98,7 @@ class _CameraRecorderPanelState extends State<CameraRecorderPanel> {
   }
 
   Future<void> _load() async {
+    await widget.recorder.permission(request: true);
     final VideoRecorderCapabilities can = await widget.recorder.capabilities();
     _show(() => _can = can);
     if (!can.available) {
@@ -152,6 +167,7 @@ class _CameraRecorderPanelState extends State<CameraRecorderPanel> {
         '${recording.duration.inMilliseconds / 1000} s, '
         '${recording.sizeBytes ?? '?'} bytes.',
       );
+      widget.onRecorded?.call(recording);
     } on MediaException catch (error) {
       _say(error.message);
     }
@@ -180,9 +196,8 @@ class _CameraRecorderPanelState extends State<CameraRecorderPanel> {
   }
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(16),
-    children: [
+  Widget build(BuildContext context) {
+    final List<Widget> children = [
       MediaDevicePicker(
         label: 'Camera',
         devices: _cameras,
@@ -215,6 +230,13 @@ class _CameraRecorderPanelState extends State<CameraRecorderPanel> {
       ),
       const SizedBox(height: 12),
       SelectableText(_message),
-    ],
-  );
+    ];
+    return widget.scrollable
+        ? ListView(padding: const EdgeInsets.all(16), children: children)
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: children,
+          );
+  }
 }

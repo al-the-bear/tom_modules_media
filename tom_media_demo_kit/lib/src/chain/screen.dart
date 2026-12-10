@@ -9,12 +9,14 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
-import 'package:tom_media_analysis/tom_media_analysis.dart';
+import 'package:tom_media_capture/tom_media_capture.dart';
 
+import '../camera/camera_recorder_panel.dart';
+import '../camera/opened_video_camera.dart';
+import '../record/audio_recorder_panel.dart';
 import '../storage.dart';
 import 'chain.dart';
 import 'platform.dart';
-import 'record_panels.dart';
 import 'views.dart';
 
 enum _Source { sample, audio, video, file, storage }
@@ -57,6 +59,14 @@ class _ChainScreenState extends State<ChainScreen> {
 
   /// The last recording made here, which can be saved.
   MediaRecording? _recording;
+
+  /// The microphone's recorder while *Record sound* is chosen, made by the
+  /// platform and disposed here.
+  Future<MediaAudioRecorder>? _microphone;
+
+  /// The camera while *Record video* is chosen, made by the platform; its
+  /// recorder is disposed here.
+  ChainCamera? _camera;
 
   /// What the results are named after: the source's file name.
   String _sourceName = 'sample';
@@ -109,8 +119,40 @@ class _ChainScreenState extends State<ChainScreen> {
     }
   }
 
+  /// The recorder of [_microphone], made the first time it is shown.
+  Future<MediaAudioRecorder> get _audioRecorder =>
+      _microphone ??= widget.platform.createAudioRecorder();
+
+  /// [_camera], made the first time it is shown.
+  ChainCamera get _videoCamera => _camera ??= widget.platform.createCamera();
+
+  /// Disposes the recorders [keep] does not show. After the frame: the
+  /// panel that used one closes what it opened when it leaves the tree.
+  void _releaseRecorders([_Source? keep]) {
+    final Future<MediaAudioRecorder>? microphone = _microphone;
+    if (keep != _Source.audio && microphone != null) {
+      _microphone = null;
+      _afterFrame(() async => (await microphone).dispose());
+    }
+    final ChainCamera? camera = _camera;
+    if (keep != _Source.video && camera != null) {
+      _camera = null;
+      _afterFrame(camera.recorder.dispose);
+    }
+  }
+
+  /// The chain's camera as the camera panel opens one.
+  Future<OpenedVideoCamera> _openCamera(
+    VideoRecordingSettings settings, {
+    MediaProgressCallback? onProgress,
+  }) => _videoCamera.open(settings.camera);
+
+  static void _afterFrame(Future<void> Function() action) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(action()));
+
   @override
   void dispose() {
+    _releaseRecorders();
     _cancel?.cancel();
     _path.dispose();
     unawaited(_chain?.dispose());
@@ -513,6 +555,7 @@ class _ChainScreenState extends State<ChainScreen> {
               ? null
               : (Set<_Source> s) {
                   setState(() => _sourceKind = s.single);
+                  _releaseRecorders(s.single);
                   if (s.single == _Source.file) unawaited(_readInbox());
                   if (s.single == _Source.storage) unawaited(_readStorage());
                 },
@@ -527,12 +570,28 @@ class _ChainScreenState extends State<ChainScreen> {
             child: const Text('Use speech_two.mp4 (six readers, 61 s)'),
           ),
         ),
-        _Source.audio => SoundRecordPanel(
-          createRecorder: widget.platform.createAudioRecorder,
-          onRecorded: _recorded,
+        _Source.audio => FutureBuilder<MediaAudioRecorder>(
+          future: _audioRecorder,
+          builder:
+              (BuildContext context, AsyncSnapshot<MediaAudioRecorder> s) =>
+                  switch (s) {
+                    AsyncSnapshot(:final MediaAudioRecorder data) =>
+                      AudioRecorderPanel(
+                        recorder: data,
+                        scrollable: false,
+                        onRecorded: _recorded,
+                      ),
+                    AsyncSnapshot(:final Object error) => Text(
+                      'No microphone recorder: $error',
+                    ),
+                    _ => const LinearProgressIndicator(),
+                  },
         ),
-        _Source.video => CameraRecordPanel(
-          createCamera: widget.platform.createCamera,
+        _Source.video => CameraRecorderPanel(
+          recorder: _videoCamera.recorder,
+          open: _openCamera,
+          previewHeight: 240,
+          scrollable: false,
           onRecorded: _recorded,
         ),
         _Source.file => Column(

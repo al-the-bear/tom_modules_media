@@ -17,6 +17,5 @@ export 'src/chain/chain.dart';
 export 'src/chain/check.dart';
 export 'src/chain/check_screen.dart';
 export 'src/chain/platform.dart';
-export 'src/chain/record_panels.dart';
 export 'src/chain/screen.dart';
 export 'src/chain/views.dart';

@@ -109,7 +109,10 @@ open build/macos/Build/Products/Release/tom_media_example.app
 ```
 
 `screen_test.dart` leaves Apple's recognizer out for that reason; the check
-covers it.
+covers it. It also records about three seconds of sound and of video on the
+screen, with the recording and camera modules' panels, and checks that each
+recording is extracted in the sample's place; it needs a microphone and a
+camera.
 
 ## Results
 

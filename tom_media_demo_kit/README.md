@@ -20,12 +20,12 @@ with whichever implementation is handed to it.
 
 | Library | Screens | Checks | What the host passes |
 | --- | --- | --- | --- |
-| `record.dart` | `AudioRecorderPanel`: devices, formats, level meter, recording | `runAudioRecorderCheck`: every format records and reads back | a `MediaAudioRecorder` |
-| `camera.dart` | `CameraRecorderPanel`, `VideoCameraPreview` | `runCameraCheck`: a recording with its sound, from the live camera | a `MediaVideoRecorder` and a `VideoCameraOpener` (the implementation's camera wrapped in `OpenedVideoCamera`, the live picture the API does not have) |
+| `record.dart` | `AudioRecorderPanel`: devices, formats, level meter, recording; `onRecorded` hands each recording on, `scrollable: false` makes it a column in a host that scrolls (the whole chain records with it) | `runAudioRecorderCheck`: every format records and reads back | a `MediaAudioRecorder` |
+| `camera.dart` | `CameraRecorderPanel`: cameras, live picture, recording, the check; `onRecorded` and `scrollable` as the sound panel's (the whole chain films with it); `VideoCameraPreview` | `runCameraCheck`: a recording with its sound, from the live camera | a `MediaVideoRecorder` and a `VideoCameraOpener` (the implementation's camera wrapped in `OpenedVideoCamera`, the live picture the API does not have) |
 | `extract.dart` | `ExtractFixtureView`: facts, tone and frames of a fixture | `runExtractionCheck` (`ExtractionCheckPage`), `measureLongRead` (time and memory for a long file) | a `MediaExtractor` |
 | `transcribe.dart` | `FixtureTranscriptionPanel`, `LanguageAvailabilityList` | `runTranscriptionCheck`: word error rate per fixture against `measuredWerBounds`, work per second, speakers; `runAvailabilityCheck` | `NamedTranscriber`s: a name, a `TranscriberOpener`, the bounds |
 | `analysis.dart` | `AnalysisView`: levels, waveform, spectrogram, speech, speakers, sound events | `runAnalysisCheck` (`AnalysisCheckPage`) against the design's bounds | a `MediaExtractor` and an `AnalysisModelsOpener` |
-| `chain.dart` | `ChainScreen`, `ChainCheckScreen`, the result views | `runChainCheck`: the sample video through every step | a `ChainPlatform` (processors, recorders, camera, exports) |
+| `chain.dart` | `ChainScreen` (it records with `record.dart`'s and `camera.dart`'s panels), `ChainCheckScreen`, the result views | `runChainCheck`: the sample video through every step | a `ChainPlatform` (processors, recorders, camera, exports) |
 
 What every library shares is `tom_media_demo_kit.dart`: `DemoFixtures`
 (the fixtures, one copy, under `assets/`), `DemoDevice` (the machine a

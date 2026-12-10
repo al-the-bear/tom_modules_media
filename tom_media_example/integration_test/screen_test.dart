@@ -11,9 +11,13 @@
 /// description, and macOS ends the application; the check started with
 /// `open` covers it.
 ///
-/// Last, the sample is opened again as a file (*A file*), from the
+/// Then the sample is opened again as a file (*A file*), from the
 /// application's own folder and by a path typed in; the test uses `dart:io`
 /// for that, so it runs on the native platforms only.
+///
+/// Last, sound and a video are recorded on the screen (*Record sound*,
+/// *Record video*) with the recording and camera modules' panels, and each
+/// recording is handed on to the extraction.
 ///
 /// `flutter test integration_test/screen_test.dart -d <device>` with the
 /// same `--dart-define`s as the check (`MIRROR`, `THREADS`).
@@ -74,6 +78,39 @@ Future<void> scrollAndTap(WidgetTester tester, Finder finder) async {
   await tester.pump(const Duration(milliseconds: 500));
   await tester.tap(finder);
   await tester.pump();
+}
+
+/// Records about three seconds with the panel on the screen and checks that
+/// the recording, not the sample shown before it, was extracted: the
+/// sample's 320×240 facts give way to the recording's, and the panel says
+/// what it saved.
+Future<void> recordAndExtract(WidgetTester tester) async {
+  expect(find.textContaining('320\u00d7240'), findsOneWidget);
+  final Finder record = find.widgetWithIcon(
+    FilledButton,
+    Icons.fiber_manual_record,
+  );
+  await pumpUntilFound(tester, record);
+  await scrollAndTap(tester, record);
+  final Finder stop = find.widgetWithIcon(FilledButton, Icons.stop);
+  await pumpUntilFound(tester, stop);
+  for (int i = 0; i < 12; i++) {
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+  await scrollAndTap(tester, stop);
+  await pumpUntilFound(tester, find.textContaining('Saved '));
+  final Stopwatch clock = Stopwatch()..start();
+  while (find.textContaining('320\u00d7240').evaluate().isNotEmpty) {
+    if (clock.elapsed > const Duration(minutes: 2)) {
+      fail('The recording was not extracted.');
+    }
+    await tester.pump(const Duration(milliseconds: 250));
+  }
+  await pumpUntilIdle(tester);
+  expect(
+    find.textContaining('Extracting the sound and the frames\u2026 done in'),
+    findsOneWidget,
+  );
 }
 
 /// Jumps the page back to its top (a drag would land on a view of its own
@@ -216,6 +253,18 @@ void main() {
       await pumpUntilExtracted(tester);
     } finally {
       await file.delete();
+    }
+
+    // Sound, then a video, recorded with the modules' panels and handed on.
+    for (final String source in ['Record sound', 'Record video']) {
+      // The sample again first, so each recording replaces its facts.
+      await scrollToTop(tester);
+      await scrollAndTap(tester, find.text('Sample video'));
+      await scrollAndTap(tester, find.textContaining('Use speech_two.mp4'));
+      await pumpUntilExtracted(tester);
+      await scrollToTop(tester);
+      await scrollAndTap(tester, find.text(source));
+      await recordAndExtract(tester);
     }
   }, timeout: const Timeout(Duration(minutes: 60)));
 }
