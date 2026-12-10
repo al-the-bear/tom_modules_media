@@ -108,6 +108,7 @@ seek and gives 101):
 | macOS 15.7 | mbp | all; WebM and Matroska refused by AVFoundation |
 | iOS 18.6 | simulator on mbp | all; WebM, Matroska and AMR-NB refused |
 | Android 13 | emulator on mbp | all |
+| Android 14 | emulator on legiondary01 | all |
 | Windows | legiondary01 | all |
 | Linux | bigbeast | all with the libav and bad plug-ins; without them WebM, the others refused naming the plug-in |
 | Web | Chrome 158 | all; AMR-NB refused by the browser |

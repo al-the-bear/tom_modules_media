@@ -104,6 +104,24 @@ Who speaks when undercounts similar voices: among five or six women
 reading in turn the clustering finds two or three. Give the number of
 speakers where it is known.
 
+## Verified
+
+The example's check, every fixture read by the platform's own decoder
+(each one a FLAC file), held to the bounds above:
+
+| Platform | Machine | Result |
+| --- | --- | --- |
+| macOS | mbp | all |
+| iOS | simulator on mbp | all |
+| Android 14 | emulator on legiondary01 | all |
+| Android 16 | emulator on legiondary01 | all |
+| Windows | legiondary01 | all |
+| Linux | bigbeast | all |
+| Web | Chrome | all; sound events unavailable in the browser |
+
+The native platforms give the same figures; Chrome reads FLAC through Web
+Audio and its loudness differs by up to 0.1 LU, within the bounds.
+
 ## Documentation
 
 - [doc/analysis_sherpa_guide.md](doc/analysis_sherpa_guide.md): the three
