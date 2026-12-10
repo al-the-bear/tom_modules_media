@@ -26,7 +26,9 @@ with a file system and in the browser.
 - **A folder on disk or the browser.** `io.dart` keeps models in a folder
   and downloads over `dart:io`; `web.dart` keeps them in the browser's
   origin-private file system (OPFS), so a model downloads once per
-  browser, and downloads through `fetch`.
+  browser, and downloads through `fetch`. That needs a browser with the
+  origin-private file system (Chrome, Edge, Safari, Firefox 111 and
+  later); the browser tests run in Chrome and Safari.
 - **An application's own mirror.** `baseUrl` replaces each model's
   catalogue URL; the checksums hold all the same.
 - **A model the application keeps itself.** `openModelFolder` opens a
