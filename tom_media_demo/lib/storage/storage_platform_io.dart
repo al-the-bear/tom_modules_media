@@ -76,3 +76,6 @@ Future<String> _keepFetched(String name, Uint8List bytes) async {
   await f.writeAsBytes(bytes, flush: true);
   return f.path;
 }
+
+/// A native platform reaches GitHub itself: no server storage.
+Future<DemoStorage?> openServerStorage(String device) async => null;

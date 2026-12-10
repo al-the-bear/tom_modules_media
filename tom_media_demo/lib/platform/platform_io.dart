@@ -14,6 +14,10 @@ Future<String> _support() async =>
 Future<MediaModelStore> demoModelStore({Uri? mirror}) async =>
     folderModelStore('${await _support()}/models', baseUrl: mirror);
 
+/// No mirror unless `MIRROR` names one: a native platform fetches the
+/// catalogue's own URLs.
+Uri? get defaultModelMirror => null;
+
 /// Audio recordings go into `recordings/` of the support directory.
 Future<RecordHost> createRecordHost() async =>
     IoRecordHost(folder: '${await _support()}/recordings');

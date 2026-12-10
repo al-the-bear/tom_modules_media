@@ -22,11 +22,12 @@ final class DemoConfig {
 
   /// From the `--dart-define`s `MIRROR` (a folder holding the model files
   /// with CORS headers; a browser needs one, GitHub's release files carry
-  /// none) and `THREADS`.
+  /// none) and `THREADS`. Without `MIRROR` a browser takes its own origin's
+  /// `/models/` (the demo's server), a native platform none.
   factory DemoConfig.fromEnvironment() {
     const String mirror = String.fromEnvironment('MIRROR');
     return DemoConfig(
-      mirror: mirror.isEmpty ? null : Uri.parse(mirror),
+      mirror: mirror.isEmpty ? defaultModelMirror : Uri.parse(mirror),
       threads: const int.fromEnvironment('THREADS', defaultValue: 2),
     );
   }

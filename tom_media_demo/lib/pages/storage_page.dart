@@ -1,6 +1,6 @@
-/// Where the demo opens and saves: a GitHub repository (every platform but
-/// the browser) or a folder picked on this device (desktop), the token,
-/// and where a save goes.
+/// Where the demo opens and saves: a GitHub repository (with this device's
+/// token; in a browser through the demo server and its token) or a folder
+/// picked on this device (desktop), and where a save goes.
 library;
 
 import 'dart:async';
@@ -104,8 +104,8 @@ class _StoragePageState extends State<StoragePage> {
         return const Padding(
           padding: EdgeInsets.all(16),
           child: Text(
-            'A browser has no storage in the demo yet: the demo server '
-            '(audiovideo22) will open and save on GitHub for it.',
+            'This page has no storage: a browser opens and saves only when '
+            'the demo server (tom_media_demo_server) served the page.',
           ),
         );
       }
@@ -116,7 +116,16 @@ class _StoragePageState extends State<StoragePage> {
         key: const Key('storage-page'),
         padding: const EdgeInsets.all(16),
         children: [
-          if (_hub.folders)
+          if (_hub.throughServer)
+            Text(
+              'This page was served by the demo server: it opens and saves '
+              "with the server's GitHub token, which the browser never "
+              'holds. Everything saved there is as visible as the repository '
+              'is: $defaultDemoRepository is public.',
+              key: const Key('storage-through-server'),
+              style: text.bodyMedium,
+            )
+          else if (_hub.folders)
             SegmentedButton<StorageKind>(
               segments: const [
                 ButtonSegment(
@@ -140,7 +149,9 @@ class _StoragePageState extends State<StoragePage> {
               style: text.bodyMedium,
             ),
           const SizedBox(height: 16),
-          if (s.kind == StorageKind.github || !_hub.folders) ...[
+          if (_hub.throughServer)
+            const SizedBox.shrink()
+          else if (s.kind == StorageKind.github || !_hub.folders) ...[
             TextField(
               key: const Key('storage-repository'),
               controller: _repository,

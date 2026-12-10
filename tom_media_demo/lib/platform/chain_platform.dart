@@ -36,11 +36,12 @@ final class DemoChainPlatform implements ChainPlatform {
   /// sherpa-onnx engine started with [threads] threads.
   const DemoChainPlatform({this.mirror, this.threads = 2});
 
-  /// From the `--dart-define`s `MIRROR` and `THREADS`.
+  /// From the `--dart-define`s `MIRROR` (else the platform's
+  /// [here.defaultModelMirror]) and `THREADS`.
   factory DemoChainPlatform.fromEnvironment() {
     const String mirror = String.fromEnvironment('MIRROR');
     return DemoChainPlatform(
-      mirror: mirror.isEmpty ? null : Uri.parse(mirror),
+      mirror: mirror.isEmpty ? here.defaultModelMirror : Uri.parse(mirror),
       threads: const int.fromEnvironment('THREADS', defaultValue: 2),
     );
   }

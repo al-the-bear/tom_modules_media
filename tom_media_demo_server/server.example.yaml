@@ -1,0 +1,28 @@
+# The Tom Media Demo server's configuration (config=<file>, MEDIA_DEMO_CONFIG,
+# or server.yaml in the working directory). tom_core_server's keys at the
+# top; the environment and key=value arguments override the file.
+
+# The address and port it listens on. On bigbeast the VPN address only.
+host: 10.8.0.1
+port: 47920
+# info, warnings and errors.
+logLevel: production
+# HTTPS. Without certificateChain / privateKey (PEM text) the server serves
+# tom_core's self-signed development pair: the browser asks once to accept
+# it. A browser keeps models and opens the microphone only on HTTPS.
+noSsl: false
+
+mediaDemo:
+  # The repository the storage endpoints work in, and the folder in it.
+  repository: al-the-bear/tom_tsm_demo_vault
+  folder: tom_media_demo
+  # The demo's web build (flutter build web), served at /.
+  webRoot: /web
+  # Where the mirror keeps the verified model files.
+  cacheDirectory: /data/models
+  # The mirror's files (models.json, written from the catalogues).
+  catalogue: /app/models.json
+  # A file holding the GitHub token (else the environment's GITHUB_TOKEN).
+  tokenFile: /config/github_token
+  # Fetch every model file at start, so a browser never waits for GitHub.
+  prefetch: true

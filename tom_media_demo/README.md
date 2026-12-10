@@ -76,7 +76,7 @@ use it.
 | --- | --- |
 | macOS, Windows, Linux | a GitHub repository, or a folder picked with the platform's dialog |
 | iPhone, iPad, Android | a GitHub repository |
-| Web | none (the entries say so) |
+| Web | the GitHub repository of the demo server that served the page (below); none on a page served by anything else |
 
 - **GitHub.** The repository is `owner/name`, by default
   `al-the-bear/tom_tsm_demo_vault`, the Tom Secrets Manager's demo
@@ -88,6 +88,10 @@ use it.
 - **A folder.** *Pick a folder* asks with the platform's dialog. The macOS
   app is sandboxed and may use a picked folder only until it ends: pick it
   again after a restart.
+- **The web.** A browser holds no token. A page served by the demo server
+  (`tom_media_demo_server`) opens and saves through the server's storage
+  endpoints, with the server's token. The Storage page says so and asks for
+  nothing.
 
 Every save goes to `tom_media_demo/<device>/<UTC date>/<UTC time>_<name>`,
 in the repository and in a folder alike; *Where things go* on the Storage
@@ -216,6 +220,19 @@ Copy the Windows and Linux files into the Mac's release folder, then
 missing, files of the same name replaced) with `gh`. Raise the demo's
 version for a new release. No binary is ever committed.
 
+## In a browser: the demo server
+
+The web build runs best served by `tom_media_demo_server`, from one HTTPS
+origin. It finds its model mirror (`/models/`) and its storage
+(`/v1/storage`) there, with no `--dart-define`. On bigbeast it runs at
+`https://10.8.0.1:47920/`, reachable over the VPN only. Open it in Chrome
+once and accept its self-signed certificate. A browser keeps the models and
+opens the microphone only on such a secure page.
+
+The server's README says what it serves, how it is deployed
+(`sysadm/big_beast_admin/mediademo/deploy.sh`) and where its GitHub token
+comes from.
+
 ## Running from the source
 
 ```sh
@@ -223,8 +240,9 @@ flutter run -d macos                                   # or ios, android, window
 flutter run -d chrome --dart-define=MIRROR=http://localhost:8765/
 ```
 
-The models come from the sherpa-onnx project's release files on GitHub; a
-browser needs a mirror with CORS headers (`MIRROR`), as
+The models come from the sherpa-onnx project's release files on GitHub. A
+browser needs a mirror with CORS headers: by default its own origin's
+`/models/` (the demo server), else the folder `MIRROR` names, as
 `tom_media_example`'s README describes. `THREADS` sets sherpa-onnx's
 threads (default 2).
 

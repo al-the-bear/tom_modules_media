@@ -64,6 +64,7 @@ Beside the group, unpublished (`publish_to: none`):
 | [`tom_media_example`](tom_media_example/) | application | How an application uses the modules: the whole chain on one screen. See [The example application](#the-example-application). |
 | [`tom_media_demo`](tom_media_demo/) | application | Every module in one application, with the checks of the by-hand runs and a device page that heads every report. See [The demo application](#the-demo-application). |
 | [`tom_media_demo_kit`](tom_media_demo_kit/) | Flutter, over the API packages only | The screens, checks and fixtures the examples and the demo share; a host passes in its implementations. |
+| [`tom_media_demo_server`](tom_media_demo_server/) | server (`tom_core_server`), not published | The demo's web build, a mirror of its model files with CORS headers and its storage on GitHub with the server's token, from one HTTPS origin; deployed on bigbeast. |
 | [`tom_media_build`](tom_media_build/) | Dart tool | The manually driven CI of this repository. |
 
 ## An application picks its implementations
@@ -256,7 +257,9 @@ has the platform folders of iOS, Android, macOS, Windows, Linux and the
 web; it is started and checked on macOS so far. Its screens and
 checks are [`tom_media_demo_kit`](tom_media_demo_kit/)'s, which the
 packages' examples use too, so a screen is written once and works with
-whichever implementation a host hands it.
+whichever implementation a host hands it. In a browser it is served by
+[`tom_media_demo_server`](tom_media_demo_server/), which also mirrors the
+model files with CORS headers and opens and saves on GitHub for it.
 
 ## Working in this repository
 

@@ -12,6 +12,11 @@ import 'package:web/web.dart' as web;
 Future<MediaModelStore> demoModelStore({Uri? mirror}) async =>
     browserModelStore(baseUrl: mirror);
 
+/// The models' mirror unless `MIRROR` names another: the page's own
+/// origin, `/models/`, as the demo's server (`tom_media_demo_server`)
+/// serves it beside the web build.
+Uri? get defaultModelMirror => Uri.base.resolve('/models/');
+
 /// Recordings are blobs; a WAV is held in memory.
 Future<RecordHost> createRecordHost() async => WebRecordHost();
 

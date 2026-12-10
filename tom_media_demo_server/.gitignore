@@ -1,0 +1,2 @@
+# An application: its lock is kept (the root .gitignore ignores locks).
+!/pubspec.lock

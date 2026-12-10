@@ -16,6 +16,16 @@ typedef TokenGuard = Future<T> Function<T>(Future<T> Function() action);
 
 Future<T> _unguarded<T>(Future<T> Function() action) => action();
 
+/// Where [name] of [device] goes when saved at [at]:
+/// `<device>/<yyyy-mm-dd>/<HHmmss>_<name>` (UTC), in every storage.
+String demoStoragePath(String device, String name, DateTime at) {
+  final DateTime t = at.toUtc();
+  String two(int v) => v.toString().padLeft(2, '0');
+  final String day = '${t.year}-${two(t.month)}-${two(t.day)}';
+  final String time = '${two(t.hour)}${two(t.minute)}${two(t.second)}';
+  return '$device/$day/${time}_$name';
+}
+
 /// The demo's storage: one container, the `tom_media_demo` folder of a
 /// repository or of a picked folder, whose files are listed whole and into
 /// which every save commits one file, at
@@ -80,13 +90,7 @@ final class TomDemoStorage implements DemoStorage {
   }
 
   /// Where [name] goes when saved now: `<device>/<date>/<HHmmss>_<name>`.
-  String pathFor(String name) {
-    final DateTime t = _clock().toUtc();
-    String two(int v) => v.toString().padLeft(2, '0');
-    final String day = '${t.year}-${two(t.month)}-${two(t.day)}';
-    final String time = '${two(t.hour)}${two(t.minute)}${two(t.second)}';
-    return '$device/$day/${time}_$name';
-  }
+  String pathFor(String name) => demoStoragePath(device, name, _clock());
 
   @override
   Future<String> save(String name, Uint8List bytes) {

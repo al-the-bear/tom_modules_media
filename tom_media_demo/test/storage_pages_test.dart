@@ -144,6 +144,25 @@ void main() {
   ) async {
     await tester.pumpWidget(host(StoragePage(hub: StorageHub(device: 'd'))));
     await tester.pumpAndSettle();
-    expect(find.textContaining('A browser has no storage'), findsOneWidget);
+    expect(find.textContaining('This page has no storage'), findsOneWidget);
+  });
+
+  testWidgets('a page served by the demo server saves through it', (
+    WidgetTester tester,
+  ) async {
+    final StorageHub hub = StorageHub(
+      device: 'Web_Chrome',
+      create: (_) => _Recording(),
+      throughServer: true,
+    );
+    await tester.pumpWidget(host(StoragePage(hub: hub)));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('storage-through-server')), findsOneWidget);
+    expect(find.byKey(const Key('storage-set-token')), findsNothing);
+    expect(find.byKey(const Key('storage-repository')), findsNothing);
+    expect(
+      find.textContaining('GitHub owner/repo, tom_media_demo/Web_Chrome/'),
+      findsOneWidget,
+    );
   });
 }

@@ -1,0 +1,37 @@
+name: tom_media_demo_server
+description: >-
+  The Tom Media Demo's server: the demo's web build, a mirror of its model
+  files with CORS headers (verified against the catalogue's SHA-256), and
+  its storage on GitHub with the server's own token, from one HTTPS origin.
+  A tom_core_server application. License: BSD-3-Clause.
+publish_to: none
+version: 0.1.0
+repository: https://github.com/al-the-bear/tom_modules_media
+
+environment:
+  sdk: ^3.10.8
+
+executables:
+  tom_media_demo_server: tom_media_demo_server
+
+dependencies:
+  # The server: endpoints, configuration, health, TLS (with tom_core_kernel).
+  tom_core_server: ^1.13.0
+  tom_core_kernel: ^1.15.1
+  tom_reflection: ^1.0.2
+  # The storage port and its GitHub backend, as the demo uses on the other
+  # platforms.
+  tom_core_storage: ^0.1.5
+  shelf: ^1.4.2
+  shelf_static: ^1.1.3
+  http: ^1.2.0
+  crypto: ^3.0.6
+  path: ^1.9.1
+
+dev_dependencies:
+  # The in-memory GitHub the storage endpoints are tested against.
+  tom_github_api: ^1.6.1
+  lints: ^6.0.0
+  test: ^1.25.6
+  build_runner: ^2.10.4
+  tom_reflection_generator: ^1.10.1

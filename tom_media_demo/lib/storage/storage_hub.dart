@@ -29,6 +29,7 @@ final class StorageHub extends ChangeNotifier {
     this.store,
     StorageSettings settings = const StorageSettings(),
     DemoStorage? Function(StorageSettings settings)? create,
+    this.throughServer = false,
   }) : _settings = settings,
        _create = create;
 
@@ -48,8 +49,20 @@ final class StorageHub extends ChangeNotifier {
         // Settings that no longer read are the defaults again.
       }
     }
+    final String folder = deviceFolderName(device);
+    // A browser saves through the server that served the page, when one did.
+    final DemoStorage? server = await openServerStorage(folder);
+    if (server != null) {
+      return StorageHub(
+        device: folder,
+        store: store,
+        settings: settings,
+        create: (_) => server,
+        throughServer: true,
+      );
+    }
     return StorageHub(
-      device: deviceFolderName(device),
+      device: folder,
       tokens: createDemoTokens(),
       store: store,
       settings: settings,
@@ -58,6 +71,10 @@ final class StorageHub extends ChangeNotifier {
 
   /// This device's folder name.
   final String device;
+
+  /// Whether the storage is the demo server's (a browser's page served by
+  /// it): no token and no choice here.
+  final bool throughServer;
 
   /// The token keeper; null where the platform has no storage (a browser).
   final DemoTokens? tokens;
