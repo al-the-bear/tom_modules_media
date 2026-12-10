@@ -997,10 +997,10 @@ packages:
     dependency: "direct dev"
     description:
       name: tom_reflection_generator
-      sha256: "0718b02edda0360d494c9c9f14b5814d84dbcae7b159809e3c1609c7cd504f64"
+      sha256: "4348b38dbd6cdf7d1b6ad2d6566111d77a47242d0c04ba3aba1d874e05c81009"
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.3"
+    version: "1.14.2"
   tuple:
     dependency: transitive
     description:
