@@ -32,6 +32,13 @@ const diarizers = new Map();
 const detectors = new Map();
 const WINDOW = 512;
 let fileCount = 0;
+// The engine's last lines on stderr: sherpa-onnx says there why a model
+// does not load, then exits; they go with the error.
+const said = [];
+function note(text) {
+  said.push(String(text));
+  if (said.length > 12) said.shift();
+}
 
 function publishClasses(source) {
   return source.replace(/^class (\w+) /gm, 'globalThis.$1 = class $1 ');
@@ -43,7 +50,11 @@ async function init(message) {
   for (const wrapper of message.wrappers) {
     evaluate(publishClasses(wrapper));
   }
-  let result = globalThis.SherpaOnnx({wasmBinary: new Uint8Array(message.wasm)});
+  let result = globalThis.SherpaOnnx({
+    wasmBinary: new Uint8Array(message.wasm),
+    print: note,
+    printErr: note,
+  });
   while (result && typeof result.then === 'function') {
     result = await result;
   }
@@ -315,13 +326,19 @@ self.onmessage = (event) => {
       }
       return;
     }
+    said.length = 0;
     try {
       const handler = handlers[message.op];
       if (!handler) throw new Error('unknown request ' + message.op);
       const result = await handler(message.args);
       self.postMessage({id: message.id, ok: true, result: result});
     } catch (e) {
-      self.postMessage({id: message.id, ok: false, error: String(e && e.message || e)});
+      const error = String(e && e.message || e);
+      self.postMessage({
+        id: message.id,
+        ok: false,
+        error: said.length === 0 ? error : error + ' — ' + said.join(' | '),
+      });
     }
   });
 };

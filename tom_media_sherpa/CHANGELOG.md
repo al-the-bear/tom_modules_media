@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+In the browser, an error of the engine carries the last lines sherpa-onnx
+printed before it, which say why a model did not load.
+
 ## 0.2.0
 
 Sound events: `SherpaEngine.openTagger` with `SherpaTagger` over CED (the
