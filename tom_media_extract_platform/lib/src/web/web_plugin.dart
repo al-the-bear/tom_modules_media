@@ -15,6 +15,7 @@ import 'package:web/web.dart' as web;
 import '../backend.dart';
 import '../demux/demuxer.dart';
 import '../extractor.dart';
+import 'block_placement.dart';
 import 'webcodecs.dart';
 
 /// Registers the browser's backend as every new extractor's default.
@@ -490,8 +491,9 @@ final class _StreamingSession implements _AudioSession {
   late Object? Function() _failure;
   bool _ended = false;
   int _queued = 0;
-  int? _expected;
-  int _lastLabel = -1 << 62;
+
+  /// Where each decoded piece goes in the stream.
+  final BlockPlacement _placement = BlockPlacement();
 
   /// Whether the track is Opus, whose first block is put on its packets'
   /// grid: WebM and Matroska keep the packets' times in whole milliseconds,
@@ -554,20 +556,21 @@ final class _StreamingSession implements _AudioSession {
     for (final AudioData d in _decoded) {
       rate = d.sampleRate;
       final int label = (d.timestamp * rate / 1000000).round();
-      int position = label;
-      final int? grid = _opusPacketFrames;
-      if (first == null && _expected == null && grid != null && grid > 0) {
-        position = _onGrid(
-          label,
-          grid * rate ~/ 48000,
-          _opusDelay * rate ~/ 48000,
-        );
-      }
-      final int? expected = _expected;
-      if (expected != null && label <= _lastLabel) position = expected;
-      _lastLabel = label;
-      first ??= position;
       final int n = d.numberOfFrames;
+      final int? grid = _opusPacketFrames;
+      final int position = _placement.place(
+        label,
+        n,
+        onGrid: grid != null && grid > 0
+            ? (int l) => BlockPlacement.onGrid(
+                l,
+                grid * rate ~/ 48000,
+                _opusDelay * rate ~/ 48000,
+                rate,
+              )
+            : null,
+      );
+      first ??= position;
       final int c = d.numberOfChannels;
       final JSFloat32Array buffer = JSFloat32Array.withLength(n);
       for (int ch = 0; ch < channels; ch++) {
@@ -585,7 +588,6 @@ final class _StreamingSession implements _AudioSession {
       }
       d.close();
       at += n;
-      _expected = position + n;
     }
     _decoded.clear();
     _queued = 0;
@@ -615,16 +617,6 @@ final class _StreamingSession implements _AudioSession {
     if (length == null) return;
     final Duration end = p.packet.timestamp + length - discard;
     _endFrame = (end.inMicroseconds * rate / 1000000).round();
-  }
-
-  /// [position] put on the grid of [grid] frames that starts [delay] frames
-  /// before the media, when it lies within a millisecond of it.
-  int _onGrid(int position, int grid, int delay) {
-    final int off = (position + delay) % grid;
-    final int tolerance = rate ~/ 1000 + 1;
-    if (off <= tolerance) return position - off;
-    if (grid - off <= tolerance) return position + grid - off;
-    return position;
   }
 
   @override

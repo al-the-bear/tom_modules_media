@@ -13,10 +13,11 @@ const MethodChannel channel = MethodChannel('tom_media_extract_platform');
 
 /// The macOS recording: its sound track's edit list holds an empty edit of
 /// 3359 samples, then the media from 2112 (Apple's priming).
-const String recording = 'example/assets/fixtures/recorded_macos.mp4';
+const String recording =
+    '../tom_media_demo_kit/assets/extract/recorded_macos.mp4';
 
 /// ffmpeg's fixture: one edit, the media from 1024.
-const String fixture = 'example/assets/fixtures/h264_aac.mp4';
+const String fixture = '../tom_media_demo_kit/assets/extract/h264_aac.mp4';
 
 /// A platform that answers [edits] and stamps its blocks of [frames]
 /// frames [stamps], as Media Foundation does.

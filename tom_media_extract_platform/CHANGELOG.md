@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+The browser's sound reader places its decoded pieces with `BlockPlacement`,
+plain Dart tested on the VM and in Chrome. It holds no label before the
+first piece instead of a `-1 << 62` sentinel, which is 0 in a browser,
+where a shift is 32-bit. No change in behaviour. The demuxer and channel
+tests read their fixtures from `tom_media_demo_kit/assets/extract/`.
+
 ## 0.1.2
 
 The WebM demuxer's one unbraced `if` statement is braced

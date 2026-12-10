@@ -11,7 +11,7 @@ import 'package:tom_media_extract_platform/src/demux/webm_demuxer.dart';
 import 'package:tom_media_model/tom_media_model.dart';
 
 MemoryMediaByteReader fixture(String name) => MemoryMediaByteReader(
-  File('example/assets/fixtures/$name').readAsBytesSync(),
+  File('../tom_media_demo_kit/assets/extract/$name').readAsBytesSync(),
 );
 
 Future<List<PacketData>> all(AudioDemuxer demuxer, [Duration? start]) async => [
