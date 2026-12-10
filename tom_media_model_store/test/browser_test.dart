@@ -106,6 +106,23 @@ void main() {
     await storage.delete('');
   });
 
+  test('a chunk that is a view of a larger buffer is written as the view '
+      'only', () async {
+    // Safari writes a view's whole buffer when handed the view itself.
+    final OpfsModelStorage storage = OpfsModelStorage('view_test');
+    await storage.delete('');
+    final ModelFileSink sink = await storage.create('file');
+    await sink.add(Uint8List.view(bytes.buffer, 1000, 5000));
+    await sink.add(Uint8List.sublistView(bytes, 6000, 8000));
+    await sink.close();
+    final List<int> read = [
+      for (final List<int> chunk in await storage.read('file').toList())
+        ...chunk,
+    ];
+    expect(read, bytes.sublist(1000, 8000));
+    await storage.delete('');
+  });
+
   test('a file the server does not have fails naming the URL', () async {
     final MediaModelStore store = browserModelStore(
       folder: 'store_test',

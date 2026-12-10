@@ -201,12 +201,20 @@ final class _OpfsSink implements ModelFileSink {
   final web.FileSystemWritableFileStream _stream;
 
   @override
-  Future<void> add(List<int> bytes) => _stream
-      .write(
-        (bytes is Uint8List ? bytes : Uint8List.fromList(bytes)).toJS
-            as web.FileSystemWriteChunkType,
-      )
-      .toDart;
+  Future<void> add(List<int> bytes) =>
+      _stream.write(_own(bytes).toJS as web.FileSystemWriteChunkType).toDart;
+
+  /// [bytes] as a `Uint8Array` of its own buffer. Safari writes the whole
+  /// buffer of a view handed to `write`, not the view's range, so a chunk
+  /// that is a view (as the archive decoder gives) is copied first.
+  static Uint8List _own(List<int> bytes) {
+    if (bytes is Uint8List &&
+        bytes.offsetInBytes == 0 &&
+        bytes.lengthInBytes == bytes.buffer.lengthInBytes) {
+      return bytes;
+    }
+    return Uint8List.fromList(bytes);
+  }
 
   @override
   Future<void> close() => _stream.close().toDart;

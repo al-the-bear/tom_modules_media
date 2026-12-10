@@ -6,7 +6,12 @@ Safari keeps models in the browser: a finished file is renamed with the
 browser's `move(folder, name)`, which every browser with the
 origin-private file system has. Safari has no `move(name)` and answered
 it with "TypeError: Not enough arguments", so every archive failed there
-with *The archive of … cannot be read.* A browser without the
+with *The archive of … cannot be read.* A chunk handed to the browser's
+file as a view of a larger buffer (as the archive decoder gives them) is
+copied first: Safari writes a view's whole buffer, which made every model
+file many times its size there. After each file the store checks the size
+the storage holds, failing with *A file of … was not stored as it came.*
+where they differ. A browser without the
 origin-private file system (Firefox before 111) fails with
 `MediaUnsupported` saying so, instead of a TypeError.
 

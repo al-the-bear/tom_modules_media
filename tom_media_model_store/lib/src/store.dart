@@ -368,6 +368,16 @@ final class MediaModelStore {
               'bytes, ${file.sha256}',
         );
       }
+      // What the storage holds, not only what was handed to it: a storage
+      // that writes more than it is given (Safari, writing a view's whole
+      // buffer) would otherwise keep a broken file under the right name.
+      final int? kept = await storage.length(partial);
+      if (kept != file.size) {
+        throw MediaFailed(
+          'A file of ${model.title} was not stored as it came.',
+          detail: '$from: $kept bytes stored, ${file.size} written',
+        );
+      }
     } on Object {
       await sink.close().catchError((Object _) {});
       await storage.delete(partial);
