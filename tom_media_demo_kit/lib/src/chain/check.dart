@@ -16,6 +16,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:tom_media_capture/tom_media_capture.dart';
 
+import '../analysis/music.dart';
 import '../fixtures.dart';
 import '../report.dart';
 import 'chain.dart';
@@ -244,7 +245,10 @@ Future<ChainCheckResult> runChainCheck(
           {'name': e.name, 'p': _round(e.probability, 2)},
       ],
       'eventsReason': ?analysis.eventsReason,
+      'music': musicFigures(analysis.music),
     });
+    // The sample is speech: no key in it.
+    musicMisses(analysis.music, const {}, expectNoKey: true).forEach(fail);
     if (!((integrated - chainReferenceIntegrated).abs() <=
         chainIntegratedBound)) {
       fail(

@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:tom_media_capture_camera/tom_media_capture_camera.dart';
 import 'package:tom_media_capture_record/tom_media_capture_record.dart';
+import 'package:tom_media_analysis_dart/tom_media_analysis_dart.dart'
+    show DartMusicAnalyzer;
 import 'package:tom_media_demo_kit/analysis.dart';
 import 'package:tom_media_demo_kit/camera.dart';
 import 'package:tom_media_demo_kit/transcribe.dart';
@@ -69,6 +71,10 @@ final class DemoServices {
     mirror: config.mirror,
     threads: config.threads,
   );
+
+  /// `tom_media_analysis_dart`'s tempo and key analyzer, a new one per
+  /// sound.
+  final MusicAnalyzerFactory musicAnalyzer = DartMusicAnalyzer.new;
 
   /// sherpa-onnx's analyzers, opened for each analysis.
   late final AnalysisModelsOpener analysisModels = sherpaAnalysisModels(

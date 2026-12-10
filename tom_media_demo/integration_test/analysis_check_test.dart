@@ -20,6 +20,7 @@ void main() {
     final AnalysisCheck check = await runAnalysisCheck(
       services.extractor,
       openModels: services.analysisModels,
+      musicAnalyzer: services.musicAnalyzer,
       // ignore: avoid_print
       log: (String line) => print('DEMO_ANALYSIS $line'),
     );

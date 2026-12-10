@@ -235,14 +235,15 @@ final List<DemoCheck> demoChecks = [
     id: 'analysis',
     title: 'Analysis',
     description:
-        'Every analysis fixture through loudness, speech stretches, who '
-        'speaks when and sound events, each held to the bound the design '
-        'measured.',
+        'Every analysis fixture through loudness, tempo and key, speech '
+        'stretches, who speaks when and sound events, each held to the bound '
+        'the design measured.',
     tag: 'ANALYSIS_CHECK',
     style: DemoCheckLineStyle.keyedEntries,
     run: (services, options, log) => runAnalysisCheck(
       services.extractor,
       openModels: services.analysisModels,
+      musicAnalyzer: services.musicAnalyzer,
       soundEventsUnavailableBecause: kIsWeb ? 'WebAssembly' : null,
       log: log,
     ),

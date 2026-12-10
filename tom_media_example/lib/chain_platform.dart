@@ -16,6 +16,8 @@
 library;
 
 import 'package:flutter/widgets.dart' show Size, Widget;
+import 'package:tom_media_analysis_dart/tom_media_analysis_dart.dart'
+    show DartMusicAnalyzer;
 import 'package:tom_media_analysis_sherpa/tom_media_analysis_sherpa.dart';
 import 'package:tom_media_capture_camera/tom_media_capture_camera.dart';
 import 'package:tom_media_capture_record/tom_media_capture_record.dart';
@@ -149,6 +151,9 @@ final class _Processors implements ChainProcessors {
     await store.fetch(SherpaAnalysisModels.cedMini, cancel: cancel),
     engine: sherpa,
   );
+
+  @override
+  MediaMusicAnalyzer musicAnalyzer() => DartMusicAnalyzer();
 
   @override
   Future<List<ChainLicence>> licences() async => [

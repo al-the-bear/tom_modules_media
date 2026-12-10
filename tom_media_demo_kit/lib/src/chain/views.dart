@@ -9,6 +9,7 @@ import 'package:tom_media_transcribe/tom_media_transcribe.dart'
     show TranscriberDescription;
 import 'package:tom_media_ui/tom_media_ui.dart';
 
+import '../analysis/music.dart';
 import 'chain.dart';
 
 /// An extraction's facts in one line and, for a video, its frame strip.
@@ -151,8 +152,9 @@ class EngineResultCard extends StatelessWidget {
   }
 }
 
-/// An analysis: loudness, speech and speakers, sound events, and the
-/// waveform and spectrogram, a tap on either telling [onSeek].
+/// An analysis: loudness, tempo and key, speech and speakers, sound
+/// events, and the waveform and spectrogram, a tap on either telling
+/// [onSeek].
 class ChainAnalysisView extends StatelessWidget {
   const ChainAnalysisView({
     super.key,
@@ -181,6 +183,7 @@ class ChainAnalysisView extends StatelessWidget {
           '${db(a.signal.truePeakDbtp, 'dBTP')} · peak '
           '${db(a.signal.peakDbfs, 'dBFS')}',
         ),
+        MusicFiguresView(music: a.music),
         Text(
           '${a.speech.length} stretches of speech · '
           '${{for (final SpeakerTurn t in a.turns) t.speaker}.length} '

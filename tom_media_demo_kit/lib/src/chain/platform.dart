@@ -79,6 +79,11 @@ abstract interface class ChainProcessors {
     TomCancellationToken cancel = TomCancellationToken.none,
   });
 
+  /// A new analyzer of the tempo and the key; the caller disposes it. One
+  /// analyzer measures one sound (`tom_media_analysis_dart`'s
+  /// `DartMusicAnalyzer` in the examples and the demo).
+  MediaMusicAnalyzer musicAnalyzer();
+
   /// The licences and attributions of the models fetched so far, for the
   /// user to read and the check to hold to.
   Future<List<ChainLicence>> licences();

@@ -652,7 +652,7 @@ packages:
     source: path
     version: "0.1.2"
   tom_media_analysis_dart:
-    dependency: transitive
+    dependency: "direct main"
     description:
       path: "../tom_media_analysis_dart"
       relative: true

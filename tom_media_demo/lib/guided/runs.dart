@@ -579,7 +579,9 @@ final List<GuidedRun> guidedRuns = [
       GuidedStep(
         'analysis-check',
         StepKind.check,
-        'Run the analysis check.',
+        'Run the analysis check: loudness, tempo and key (the generated '
+            'music at its tempo and in its key, no key in speech), speech, '
+            'speakers and sound events.',
         target: 'analysis',
       ),
       GuidedStep(
@@ -606,7 +608,7 @@ final List<GuidedRun> guidedRuns = [
         StepKind.observe,
         'A minute of reading with pauses in the Whole chain: whether the '
             'speech stretches match the pauses, what the loudness and the sound '
-            'events say.',
+            'events say, and that tempo and key say none (no beat, no key).',
         target: 'Whole chain',
       ),
       GuidedStep(
@@ -615,6 +617,15 @@ final List<GuidedRun> guidedRuns = [
         'Real music for tempo and key: the pieces and their pieces.md in '
             '~/Music/tom_tempo_key/ on mbp (done for audiovideo14 on '
             '2026-12-09).',
+      ),
+      GuidedStep(
+        'music-chain',
+        StepKind.observe,
+        'A piece of real music in the Whole chain (its file in the '
+            'folder of A file, or recorded as it plays): the tempo and the key '
+            'shown under the loudness, each with its second candidate and its '
+            'confidence, against what the piece is.',
+        target: 'Whole chain',
       ),
       _report,
     ],

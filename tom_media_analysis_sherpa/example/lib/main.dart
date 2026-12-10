@@ -22,6 +22,8 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:tom_media_analysis_dart/tom_media_analysis_dart.dart'
+    show DartMusicAnalyzer;
 import 'package:tom_media_demo_kit/analysis.dart';
 import 'package:tom_media_extract_platform/tom_media_extract_platform.dart'
     show PlatformMediaExtractor;
@@ -55,6 +57,7 @@ Future<AnalysisCheck> runExampleCheck({void Function(String line)? log}) =>
     runAnalysisCheck(
       PlatformMediaExtractor(),
       openModels: exampleModels,
+      musicAnalyzer: DartMusicAnalyzer.new,
       transcript: checkTranscript,
       soundEventsUnavailableBecause: soundEventsUnavailableBecause,
       log: log,
@@ -76,6 +79,7 @@ class AnalysisExampleApp extends StatelessWidget {
           : AnalysisView(
               extractor: PlatformMediaExtractor(),
               openModels: exampleModels,
+              musicAnalyzer: DartMusicAnalyzer.new,
             ),
     ),
   );

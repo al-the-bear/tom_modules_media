@@ -1,6 +1,6 @@
 /// The screen driven as a user would: the sample video taken, transcribed by
-/// several engines side by side, analysed, its transcript shown with the
-/// export buttons.
+/// several engines side by side, analysed (tempo and key shown as none: it
+/// is speech), its transcript shown with the export buttons.
 ///
 /// The engines are Whisper base and Parakeet (fetched with their Download
 /// buttons where they are not in the store), Whisper small to show a model
@@ -54,6 +54,9 @@ Future<void> pumpUntilFound(
   Finder finder, {
   Duration limit = const Duration(minutes: 10),
 }) async {
+  // The log says where a run waits, should it hang.
+  // ignore: avoid_print
+  print('SCREEN_WAIT ${finder.describeMatch(Plurality.one)}');
   final Stopwatch clock = Stopwatch()..start();
   while (finder.evaluate().isEmpty) {
     if (clock.elapsed > limit) {
@@ -74,18 +77,21 @@ Future<void> pumpUntilIdle(WidgetTester tester) async {
 
 /// Scrolls [finder] into the middle of the page and taps it.
 Future<void> scrollAndTap(WidgetTester tester, Finder finder) async {
-  await tester.ensureVisible(finder);
+  // ignore: avoid_print
+  print('SCREEN_TAP ${finder.describeMatch(Plurality.one)}');
+  // The middle, not the edge `tester.ensureVisible` scrolls to: at the top
+  // edge a tap can land beside the widget.
+  await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
   await tester.pump(const Duration(milliseconds: 500));
   await tester.tap(finder);
   await tester.pump();
 }
 
 /// Records about three seconds with the panel on the screen and checks that
-/// the recording, not the sample shown before it, was extracted: the
-/// sample's 320×240 facts give way to the recording's, and the panel says
-/// what it saved.
+/// the recording, not the sample shown before it, was extracted: the panel
+/// says what it saved, and with the extraction step in view the sample's
+/// 320×240 facts give way to the recording's and the extraction is done.
 Future<void> recordAndExtract(WidgetTester tester) async {
-  expect(find.textContaining('320\u00d7240'), findsOneWidget);
   final Finder record = find.widgetWithIcon(
     FilledButton,
     Icons.fiber_manual_record,
@@ -99,14 +105,17 @@ Future<void> recordAndExtract(WidgetTester tester) async {
   }
   await scrollAndTap(tester, stop);
   await pumpUntilFound(tester, find.textContaining('Saved '));
+  // The extraction step below the panel, in view: a list builds only what
+  // it shows, so a fact out of view would be absent whatever it says.
+  await scrollDownTo(tester, find.text('2. Extraction'));
   final Stopwatch clock = Stopwatch()..start();
-  while (find.textContaining('320\u00d7240').evaluate().isNotEmpty) {
+  while (find.textContaining('320\u00d7240').evaluate().isNotEmpty ||
+      find.text('Cancel').evaluate().isNotEmpty) {
     if (clock.elapsed > const Duration(minutes: 2)) {
       fail('The recording was not extracted.');
     }
     await tester.pump(const Duration(milliseconds: 250));
   }
-  await pumpUntilIdle(tester);
   expect(
     find.textContaining('Extracting the sound and the frames\u2026 done in'),
     findsOneWidget,
@@ -226,6 +235,9 @@ void main() {
     await tester.pump();
     await pumpUntilFound(tester, find.byType(MediaWaveformView));
     expect(find.textContaining('Loudness -2'), findsOneWidget);
+    // The sample is speech: tempo and key say so.
+    expect(find.text('Tempo: none (no beat)'), findsOneWidget);
+    expect(find.text('Key: none (no key)'), findsOneWidget);
     expect(find.byType(MediaSpectrogramView), findsOneWidget);
 
     await scrollDownTo(tester, find.text('5. Transcript'));

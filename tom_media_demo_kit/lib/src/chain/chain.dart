@@ -97,6 +97,7 @@ final class ChainAnalysis {
     required this.speech,
     required this.turns,
     required this.events,
+    required this.music,
     this.eventsReason,
   });
 
@@ -116,6 +117,10 @@ final class ChainAnalysis {
   /// Why no sound events are named, where they are not.
   final String? eventsReason;
 
+  /// The tempo and the key, each with its second candidate; null where the
+  /// sound has none.
+  final MusicAnalysis music;
+
   /// Every figure as JSON, for saving.
   Map<String, Object?> toJson() => {
     'signal': signal.toJson(),
@@ -123,6 +128,7 @@ final class ChainAnalysis {
     'turns': [for (final SpeakerTurn t in turns) t.toJson()],
     'events': [for (final SoundEvent e in events) e.toJson()],
     'eventsReason': ?eventsReason,
+    'music': music.toJson(),
   };
 }
 
@@ -244,15 +250,40 @@ final class MediaChain {
     ),
   );
 
-  /// The [levels] of [extraction]'s source; its speech stretches, who
-  /// speaks when ([speakers] when the number is known) and the sound
-  /// events, where the host's processors name them.
+  /// The tempo and the key of [extraction]'s source, read as [levels]
+  /// reads it, by the host's music analyzer.
+  Future<MusicAnalysis> music(
+    Extraction extraction, {
+    TomCancellationToken cancel = TomCancellationToken.none,
+  }) async {
+    final MediaMusicAnalyzer analyzer = processors.musicAnalyzer();
+    try {
+      return await analyzer.analyze(
+        processors.extractor.audio(
+          extraction.source,
+          format: PcmFormat(
+            sampleRate: 48000,
+            channels: math.max(1, extraction.info.channels ?? 1),
+          ),
+          cancel: cancel,
+        ),
+        cancel: cancel,
+      );
+    } finally {
+      await analyzer.dispose();
+    }
+  }
+
+  /// The [levels] and the [music] of [extraction]'s source; its speech
+  /// stretches, who speaks when ([speakers] when the number is known) and
+  /// the sound events, where the host's processors name them.
   Future<ChainAnalysis> analyse(
     Extraction extraction, {
     int? speakers,
     TomCancellationToken cancel = TomCancellationToken.none,
   }) async {
     final AudioAnalysis signal = await levels(extraction, cancel: cancel);
+    final MusicAnalysis tempoAndKey = await music(extraction, cancel: cancel);
 
     final MediaSpeechDetector detector = await processors.speechDetector(
       cancel: cancel,
@@ -280,6 +311,7 @@ final class MediaChain {
         speech: speech,
         turns: turns,
         events: const [],
+        music: tempoAndKey,
         eventsReason: tagging.reason,
       );
     }
@@ -296,6 +328,7 @@ final class MediaChain {
       speech: speech,
       turns: turns,
       events: events,
+      music: tempoAndKey,
     );
   }
 

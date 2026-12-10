@@ -9,4 +9,14 @@ export 'src/analysis/check.dart'
 export 'src/analysis/check_page.dart' show AnalysisCheckPage;
 export 'src/analysis/fixtures.dart' show AnalysisFixtures;
 export 'src/analysis/models.dart' show AnalysisModels, AnalysisModelsOpener;
+export 'src/analysis/music.dart'
+    show
+        MusicAnalyzerFactory,
+        MusicFiguresView,
+        musicFigures,
+        musicKeyName,
+        musicKeyText,
+        musicMisses,
+        musicTempoBound,
+        musicTempoText;
 export 'src/analysis/view.dart' show AnalysisView;

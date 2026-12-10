@@ -1,5 +1,5 @@
 name: tom_media_analysis_sherpa_example
-description: "Audio analysis with tom_media_analysis_sherpa and tom_media_analysis_dart: a screen that analyses a fixture (loudness, waveform, spectrogram, speech, speakers, sound events), and a check of every fixture against its bounds."
+description: "Audio analysis with tom_media_analysis_sherpa and tom_media_analysis_dart: a screen that analyses a fixture (loudness, tempo and key, waveform, spectrogram, speech, speakers, sound events), and a check of every fixture against its bounds."
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   path_provider: ^2.1.5
+  tom_media_analysis_dart:
+    path: ../../tom_media_analysis_dart
   tom_media_analysis_sherpa:
     path: ..
   tom_media_demo_kit:

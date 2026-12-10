@@ -6,6 +6,9 @@
 ///   largest short-term) and 0.5 LU (range) of FFmpeg's references, the
 ///   tones at -23.0 LUFS within 0.1; the stereo fixtures measured in
 ///   stereo;
+/// - tempo and key by the host's music analyzer: the generated music at the
+///   tempo it was made with (either candidate within 4 %) and in its key
+///   (the first or the second candidate), and no key in the speech;
 /// - speech stretches by F1 over 10 ms frames, each fixture's bound the
 ///   design's measurement less 0.03, and nothing in the music;
 /// - who speaks when by diarization error rate (no collar), each fixture's
@@ -35,6 +38,7 @@ import 'package:tom_media_transcribe/tom_media_transcribe.dart'
 import '../report.dart';
 import 'fixtures.dart';
 import 'models.dart';
+import 'music.dart';
 
 /// The bounds the check holds the analysis to (§ 14.2 of the audio/video
 /// research).
@@ -91,7 +95,8 @@ final class AnalysisCheck implements DemoCheckResult {
 }
 
 /// Runs the analysis check: [extractor] decodes the fixtures, [openModels]
-/// opens the analyzers that work with models.
+/// opens the analyzers that work with models, [musicAnalyzer] makes the
+/// tempo and key analyzer.
 ///
 /// [transcript] also joins a transcript with the turns of `en_two` and
 /// `en_dialogue` (the models are then opened with a transcriber).
@@ -103,6 +108,7 @@ final class AnalysisCheck implements DemoCheckResult {
 Future<AnalysisCheck> runAnalysisCheck(
   MediaExtractor extractor, {
   required AnalysisModelsOpener openModels,
+  required MusicAnalyzerFactory musicAnalyzer,
   bool transcript = false,
   String? soundEventsUnavailableBecause,
   void Function(String line)? log,
@@ -194,6 +200,30 @@ Future<AnalysisCheck> runAnalysisCheck(
       if (seconds > 0 && (_seconds(a.duration) - seconds).abs() > 0.1) {
         fail('read ${_seconds(a.duration)} s of $seconds s');
       }
+    });
+    // Tempo and key, from the same sound.
+    await step('music', () async {
+      final MediaMusicAnalyzer analyzer = musicAnalyzer();
+      final MusicAnalysis music;
+      try {
+        music = await analyzer.analyze(
+          extractor.audio(
+            source,
+            format: PcmFormat(
+              sampleRate: 48000,
+              channels: AnalysisFixtures.channelsOf(fixture),
+            ),
+          ),
+        );
+      } finally {
+        await analyzer.dispose();
+      }
+      out['music'] = musicFigures(music);
+      musicMisses(
+        music,
+        truth,
+        expectNoKey: AnalysisFixtures.speech.contains(fixture),
+      ).forEach(fail);
     });
     if (AnalysisFixtures.stereo.contains(fixture)) {
       log?.call('$fixture $out');

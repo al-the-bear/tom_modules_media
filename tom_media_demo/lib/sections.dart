@@ -95,6 +95,7 @@ List<DemoSection> demoSections(DemoServices services, CheckOptions options) {
       build: (BuildContext context, DemoSession session) => AnalysisView(
         extractor: services.extractor,
         openModels: services.analysisModels,
+        musicAnalyzer: services.musicAnalyzer,
       ),
     ),
     DemoSection(

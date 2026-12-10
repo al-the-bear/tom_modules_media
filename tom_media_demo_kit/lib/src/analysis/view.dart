@@ -11,21 +11,25 @@ import 'package:tom_media_ui/tom_media_ui.dart';
 
 import 'fixtures.dart';
 import 'models.dart';
+import 'music.dart';
 
 /// Analyses one of the [AnalysisFixtures] on request and shows what came
 /// out: the loudness, the waveform with the speech stretches and the
 /// speakers marked under it, the spectrogram, and the sound events; a tap
-/// on the waveform or the spectrogram marks a time in both.
+/// on the waveform or the spectrogram marks a time in both; and the tempo
+/// and the key, each with its second candidate and its confidence.
 ///
 /// The body only, without a scaffold, so the example and the demo
 /// application place it alike. [extractor] decodes the fixture; the signal
-/// is measured by `tom_media_analysis_dart`; [openModels] opens the
-/// analyzers with models for each analysis, which are disposed after it.
+/// is measured by `tom_media_analysis_dart`; [musicAnalyzer] makes the
+/// tempo and key analyzer; [openModels] opens the analyzers with models for
+/// each analysis, which are disposed after it.
 class AnalysisView extends StatefulWidget {
   const AnalysisView({
     super.key,
     required this.extractor,
     required this.openModels,
+    required this.musicAnalyzer,
     this.initialFixture = 'en_two',
   });
 
@@ -34,6 +38,9 @@ class AnalysisView extends StatefulWidget {
 
   /// Opens the speech, speaker and sound-event analyzers.
   final AnalysisModelsOpener openModels;
+
+  /// Makes the tempo and key analyzer.
+  final MusicAnalyzerFactory musicAnalyzer;
 
   /// The fixture chosen at the start, one of [AnalysisFixtures.all].
   final String initialFixture;
@@ -48,6 +55,7 @@ class _AnalysisViewState extends State<AnalysisView> {
   bool _busy = false;
   Duration? _tapped;
   AudioAnalysis? _analysis;
+  MusicAnalysis? _music;
   List<TimeSpan> _speech = const [];
   List<SpeakerTurn> _speakers = const [];
   List<SoundEvent> _events = const [];
@@ -60,23 +68,33 @@ class _AnalysisViewState extends State<AnalysisView> {
     setState(() {
       _busy = true;
       _analysis = null;
+      _music = null;
     });
     AnalysisModels? models;
     try {
       final MediaExtractor extractor = widget.extractor;
       final MediaSource source = await AnalysisFixtures.source(_fixture);
       _show(() => _status = 'measuring');
+      final PcmFormat format = PcmFormat(
+        sampleRate: 48000,
+        channels: AnalysisFixtures.channelsOf(_fixture),
+      );
       final AudioAnalysis analysis = await DartSignalAnalyzer().analyze(
-        extractor.audio(
-          source,
-          format: PcmFormat(
-            sampleRate: 48000,
-            channels: AnalysisFixtures.channelsOf(_fixture),
-          ),
-        ),
+        extractor.audio(source, format: format),
       );
       _show(() {
         _analysis = analysis;
+        _status = 'finding the tempo and the key';
+      });
+      final MediaMusicAnalyzer music = widget.musicAnalyzer();
+      final MusicAnalysis figures;
+      try {
+        figures = await music.analyze(extractor.audio(source, format: format));
+      } finally {
+        await music.dispose();
+      }
+      _show(() {
+        _music = figures;
         _status = 'fetching the models';
       });
       models = await widget.openModels();
@@ -151,6 +169,7 @@ class _AnalysisViewState extends State<AnalysisView> {
             'range ${figure(a.loudness.range, 'LU')}, '
             'true peak ${figure(a.truePeakDbtp, 'dBTP')}',
           ),
+          MusicFiguresView(music: _music),
           const SizedBox(height: 8),
           MediaWaveformView(
             waveform: a.waveform!,
