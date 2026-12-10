@@ -202,6 +202,21 @@ app asks itself. Every line is printed (`DEMO_CHECK_START`, the check lines,
 check ids are `record`, `camera`, `extract`, `hour`, `transcript`, `apple`,
 `android`, `analysis` and `chain`.
 
+In a browser the page's address carries the same switches without the
+dashes, and `save-reports` saves the run's report (Markdown, JSON and one
+file per check) to the storage, which is the demo server's in a browser. A
+report that cannot be saved fails the run. The lines go to the browser's
+console. This is how the deployed server is checked from mbp:
+
+```sh
+"/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new \
+  --ignore-certificate-errors --user-data-dir=<scratch folder> --enable-logging=stderr \
+  'https://10.8.0.1:47920/?run-checks=transcript,analysis&models=whisper-base&save-reports'
+```
+
+Wait for `DEMO_DONE` in the output, then end Chrome. A desktop run with
+`--save-reports` saves through the Storage entry's place too.
+
 ## Building a release
 
 The manual CI (`tom_media_build`) builds what the host it runs on can build
