@@ -13,6 +13,7 @@ import 'package:tom_media_demo/pages/storage_page.dart';
 import 'package:tom_media_demo/services.dart';
 import 'package:tom_media_demo/session.dart';
 import 'package:tom_media_demo/storage/storage_hub.dart';
+import 'package:tom_media_demo/storage/storage_settings.dart';
 import 'package:tom_media_demo_kit/tom_media_demo_kit.dart';
 import 'package:tom_media_model/tom_media_model.dart' show MediaSource;
 
@@ -135,6 +136,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text('2 media files: a/2026-12-09/1_x.m4a, a/2026-12-09/2_y.mp4'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('an empty list says what is listed and which folder to pick', (
+    WidgetTester tester,
+  ) async {
+    final _Recording storage = _Recording()..media = const [];
+    final StorageHub hub = StorageHub(
+      device: 'd',
+      settings: const StorageSettings(
+        kind: StorageKind.folder,
+        folder: '/Users/me/Media',
+      ),
+      create: (_) => storage,
+    );
+    await tester.pumpWidget(host(StoragePage(hub: hub)));
+    await tester.tap(find.byKey(const Key('storage-list')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('reports and transcripts saved there are not listed'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        'Pick the folder that holds tom_media_demo, not a folder inside it.',
+      ),
       findsOneWidget,
     );
   });

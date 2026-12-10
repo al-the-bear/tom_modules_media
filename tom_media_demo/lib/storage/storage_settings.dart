@@ -25,6 +25,7 @@ final class StorageSettings {
     this.kind = StorageKind.github,
     this.repository = defaultDemoRepository,
     this.folder,
+    this.folderBookmark,
   });
 
   factory StorageSettings.fromJson(Map<String, Object?> json) =>
@@ -36,6 +37,7 @@ final class StorageSettings {
             StorageKind.github,
         repository: (json['repository'] as String?) ?? defaultDemoRepository,
         folder: json['folder'] as String?,
+        folderBookmark: json['folderBookmark'] as String?,
       );
 
   final StorageKind kind;
@@ -45,6 +47,11 @@ final class StorageSettings {
 
   /// The picked folder's path, or null before one is picked.
   final String? folder;
+
+  /// The macOS app's security-scoped bookmark of [folder] (base64), which
+  /// gives the sandboxed app the folder back at the next start; null
+  /// elsewhere.
+  final String? folderBookmark;
 
   /// Whether [repository] reads as `owner/name`.
   bool get repositoryValid =>
@@ -58,11 +65,24 @@ final class StorageSettings {
     kind: kind ?? this.kind,
     repository: repository ?? this.repository,
     folder: folder ?? this.folder,
+    folderBookmark: folder == null || folder == this.folder
+        ? folderBookmark
+        : null,
   );
+
+  /// These settings with [folder] and its [bookmark] (both null: no folder).
+  StorageSettings withFolder(String? folder, {String? bookmark}) =>
+      StorageSettings(
+        kind: kind,
+        repository: repository,
+        folder: folder,
+        folderBookmark: folder == null ? null : bookmark,
+      );
 
   Map<String, Object?> toJson() => {
     'kind': kind.name,
     'repository': repository,
     'folder': ?folder,
+    'folderBookmark': ?folderBookmark,
   };
 }

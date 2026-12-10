@@ -75,7 +75,7 @@ class _StoragePageState extends State<StoragePage> {
     );
     // A desktop answers a file URI; the folder is kept as its path.
     if (folder != null && folder.scheme == 'file') {
-      await _hub.update(_hub.settings.copyWith(folder: folder.toFilePath()));
+      await _hub.useFolder(folder.toFilePath());
     }
   }
 
@@ -87,7 +87,9 @@ class _StoragePageState extends State<StoragePage> {
     try {
       final List<String> files = await storage.listMedia();
       text = files.isEmpty
-          ? 'No media there yet.'
+          ? 'No sound or video files under ${storage.description} yet '
+                '(reports and transcripts saved there are not listed).'
+                '${_hub.settings.kind == StorageKind.folder && !_hub.throughServer ? ' Pick the folder that holds $demoStorageFolder, not a folder inside it.' : ''}'
           : '${files.length} media files: ${files.take(20).join(', ')}'
                 '${files.length > 20 ? ', …' : ''}';
     } on Object catch (e) {
@@ -212,6 +214,14 @@ class _StoragePageState extends State<StoragePage> {
                 ),
               ],
             ),
+          if (_hub.folderNotice case final String notice) ...[
+            const SizedBox(height: 8),
+            Text(
+              notice,
+              key: const Key('storage-folder-notice'),
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
+          ],
           const SizedBox(height: 16),
           Text('Where things go', style: text.titleMedium),
           const SizedBox(height: 4),

@@ -85,9 +85,14 @@ use it.
   GitHub is reached) and kept in the platform's secret store (the login
   keychain on macOS, the Keychain on iOS), never in a file; *Forget it*
   removes it.
-- **A folder.** *Pick a folder* asks with the platform's dialog. The macOS
-  app is sandboxed and may use a picked folder only until it ends: pick it
-  again after a restart.
+- **A folder.** *Pick a folder* asks with the platform's dialog. Pick the
+  folder that is to hold `tom_media_demo/`, not a folder inside it.
+  - **macOS:** the app is sandboxed. It keeps a security-scoped bookmark of
+    the picked folder with its settings, so the folder is listed and saved
+    into after a restart too.
+  - **A folder that was moved, deleted or whose permission was withdrawn:**
+    the Storage page says so in red, and the folder is picked again.
+  - **Windows and Linux** need no bookmark.
 - **The web.** A browser holds no token. A page served by the demo server
   (`tom_media_demo_server`) opens and saves through the server's storage
   endpoints, with the server's token. The Storage page says so and asks for
@@ -164,7 +169,7 @@ a new app needs only its App ID and profile, which Xcode makes.
 | Camera | the Camera page and check | all; on Windows the same switch for the camera |
 | Speech recognition | Apple's recognizer (Transcribe, Apple's check) | macOS, iOS; Siri and Dictation must be on |
 | Network | the models' first download from sherpa-onnx's GitHub release (about 1.3 GB for all three transcript models); opening and saving on GitHub | all |
-| Files | *Pick a file* in the long-file check; *Pick a folder* on the Storage page | all; the macOS app is sandboxed and reads only what is picked, until it ends |
+| Files | *Pick a file* in the long-file check; *Pick a folder* on the Storage page | all; the macOS app is sandboxed and reads only what is picked; a picked folder is kept across restarts by a security-scoped bookmark |
 
 ### Where the report goes
 
@@ -268,7 +273,14 @@ flutter test integration_test/analysis_check_test.dart -d macos  # the Analysis 
 flutter test integration_test/checks_test.dart -d macos          # every automatic check, and the report
 flutter test integration_test/checks_test.dart -d <emulator> --dart-define=MODELS=whisper-base,parakeet-v3
 flutter test integration_test/storage_live_test.dart -d macos --dart-define-from-file=<token.json>
+flutter test integration_test/folder_bookmark_test.dart -d macos # a folder's bookmark made, resolved, listed and saved into
 ```
+
+`folder_bookmark_test.dart` runs the runner's bookmarks through the real
+channel, on a folder the sandboxed app may always reach. A test cannot pick
+a folder outside the app with the dialog. That this survives a restart is
+checked by hand: pick a folder, quit, open the app again, then *List the
+media there* and *Save the reports*.
 
 `storage_live_test.dart` saves, lists, opens and removes a report and a
 recording on GitHub (and in a folder on a desktop) through the platform's
