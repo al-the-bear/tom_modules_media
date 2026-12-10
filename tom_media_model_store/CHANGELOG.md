@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2
+
+Safari keeps models in the browser: a finished file is renamed with the
+browser's `move(folder, name)`, which every browser with the
+origin-private file system has. Safari has no `move(name)` and answered
+it with "TypeError: Not enough arguments", so every archive failed there
+with *The archive of … cannot be read.* A browser without the
+origin-private file system (Firefox before 111) fails with
+`MediaUnsupported` saying so, instead of a TypeError.
+
 ## 0.1.1
 
 A download that breaks off while its bytes come (a connection closed

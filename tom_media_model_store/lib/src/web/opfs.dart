@@ -41,8 +41,18 @@ final class OpfsModelStorage implements ModelStorage {
     ...path.split('/'),
   ].where((String p) => p.isNotEmpty).toList();
 
-  Future<web.FileSystemDirectoryHandle> _top() =>
-      web.window.navigator.storage.getDirectory().toDart;
+  /// The root of the origin-private file system; a browser without one
+  /// (Firefox before 111) cannot keep models.
+  Future<web.FileSystemDirectoryHandle> _top() {
+    if (!(web.window.navigator.storage as JSObject).has('getDirectory')) {
+      throw MediaUnsupported(
+        'This browser cannot keep models: it has no origin-private file '
+        'system. Use a current Chrome, Edge, Safari or Firefox.',
+        detail: web.window.navigator.userAgent,
+      );
+    }
+    return web.window.navigator.storage.getDirectory().toDart;
+  }
 
   /// The folder [parts] lead to; null when it is not there and [create] is
   /// false.
@@ -125,15 +135,16 @@ final class OpfsModelStorage implements ModelStorage {
     final web.FileSystemFileHandle? handle = await _file(from);
     if (handle == null) throw StateError('no file $from');
     final List<String> target = _parts(to);
-    final List<String> source = _parts(from);
-    final bool sameFolder =
-        target.length == source.length &&
-        target.sublist(0, target.length - 1).join('/') ==
-            source.sublist(0, source.length - 1).join('/');
-    if (sameFolder && (handle as JSObject).has('move')) {
-      // Chrome's `move(name)`: a rename within the folder, without a copy.
+    if ((handle as JSObject).has('move')) {
+      // `move(folder, name)`, without a copy. Chrome also takes
+      // `move(name)`; Safari takes only the two-argument form and answers
+      // the other with "TypeError: Not enough arguments".
+      final web.FileSystemDirectoryHandle folder = (await _folder(
+        target.sublist(0, target.length - 1),
+        create: true,
+      ))!;
       await (handle as JSObject)
-          .callMethod<JSPromise<JSAny?>>('move'.toJS, target.last.toJS)
+          .callMethod<JSPromise<JSAny?>>('move'.toJS, folder, target.last.toJS)
           .toDart;
       return;
     }

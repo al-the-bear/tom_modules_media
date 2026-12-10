@@ -83,6 +83,29 @@ void main() {
     expect(await storage.children(''), isEmpty);
   });
 
+  test('a file is renamed within its folder and into another one, keeping '
+      'its bytes', () async {
+    // The browser's `move(folder, name)`: Safari has no `move(name)`.
+    final OpfsModelStorage storage = OpfsModelStorage('rename_test');
+    await storage.delete('');
+    final ModelFileSink sink = await storage.create('a/file.part');
+    await sink.add(bytes);
+    await sink.close();
+
+    await storage.rename('a/file.part', 'a/file');
+    expect(await storage.children('a'), ['file']);
+    expect(await storage.length('a/file'), bytes.length);
+
+    await storage.rename('a/file', 'b/moved');
+    expect(await storage.children('a'), isEmpty);
+    final List<int> read = [
+      for (final List<int> chunk in await storage.read('b/moved').toList())
+        ...chunk,
+    ];
+    expect(read, bytes);
+    await storage.delete('');
+  });
+
   test('a file the server does not have fails naming the URL', () async {
     final MediaModelStore store = browserModelStore(
       folder: 'store_test',

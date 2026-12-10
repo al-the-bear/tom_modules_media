@@ -108,7 +108,7 @@ class _ChainScreenState extends State<ChainScreen> {
       setState(() => _chain = chain);
       await _refreshReady();
     } on MediaException catch (e) {
-      if (mounted) setState(() => _chainError = e.message);
+      if (mounted) setState(() => _chainError = _said(e));
     }
   }
 
@@ -185,7 +185,7 @@ class _ChainScreenState extends State<ChainScreen> {
       if (mounted) setState(() => _status = 'Cancelled.');
     } on MediaException catch (e) {
       if (mounted) {
-        setState(() => _status = [e.message, ?e.detail].join(' '));
+        setState(() => _status = _said(e));
       }
     } finally {
       if (mounted) {
@@ -334,7 +334,7 @@ class _ChainScreenState extends State<ChainScreen> {
         },
       );
     } on MediaException catch (e) {
-      if (mounted) setState(() => _status = e.message);
+      if (mounted) setState(() => _status = _said(e));
     }
     if (mounted) setState(() => _fetching.remove(engine.id));
     await _refreshReady();
@@ -848,3 +848,7 @@ class _ChainScreenState extends State<ChainScreen> {
     );
   }
 }
+
+/// [e] in words for the status line: the message, then the platform's own
+/// reason where it gave one, so the user can see why.
+String _said(MediaException e) => [e.message, ?e.detail].join(' ');
