@@ -9,6 +9,13 @@
 /// tom_media_demo --run-checks=extract,hour,transcript --models=whisper-base
 /// tom_media_demo --run-checks --no-platform-recognizers --report-dir=C:\tmp
 /// ```
+///
+/// In a browser the page's address carries the same switches without the
+/// dashes, `--save-reports` saving the report through the demo server:
+///
+/// ```text
+/// https://10.8.0.1:47920/?run-checks=transcript,analysis&models=whisper-base&save-reports
+/// ```
 library;
 
 import 'package:tom_media_demo_kit/tom_media_demo_kit.dart';
@@ -16,6 +23,7 @@ import '../report/run_report.dart';
 import '../services.dart';
 import '../session.dart';
 import '../session_store.dart';
+import '../report/save_reports.dart';
 import 'catalogue.dart';
 
 /// What an unattended run was asked to do.
@@ -25,6 +33,7 @@ final class UnattendedRun {
     this.models,
     this.platformRecognizers = true,
     this.reportDir,
+    this.saveReports = false,
   });
 
   /// The run [args] ask for; null when they hold no `--run-checks`.
@@ -35,7 +44,9 @@ final class UnattendedRun {
   /// - `--models=whisper-base,parakeet-v3` the transcript check's models;
   /// - `--no-platform-recognizers` Apple's and Android's left out;
   /// - `--report-dir=<folder>` where the report goes instead of the
-  ///   application's documents folder.
+  ///   application's documents folder;
+  /// - `--save-reports` the report saved to the storage too (the Storage
+  ///   entry's place; in a browser the demo server's).
   ///
   /// Arguments without `--` are the system's and are left alone. Throws a
   /// [FormatException] for an id, a model or a `--` switch it does not know.
@@ -77,6 +88,7 @@ final class UnattendedRun {
       models: models,
       platformRecognizers: value('no-platform-recognizers') == null,
       reportDir: dir == null || dir.isEmpty ? null : dir,
+      saveReports: value('save-reports') != null,
     );
   }
 
@@ -85,6 +97,7 @@ final class UnattendedRun {
     '--models',
     '--no-platform-recognizers',
     '--report-dir',
+    '--save-reports',
   };
 
   static List<String>? _list(String text) {
@@ -103,14 +116,18 @@ final class UnattendedRun {
   final bool platformRecognizers;
   final String? reportDir;
 
+  /// Whether the report is saved to the storage too.
+  final bool saveReports;
+
   CheckOptions get options =>
       CheckOptions(models: models, platformRecognizers: platformRecognizers);
 
   /// Runs the checks into a session of their own (the one kept for the
   /// by-hand runs stays as it was) and writes the report. [out] is told
   /// every line: `DEMO_CHECK_START <id>`, the check's lines,
-  /// `DEMO_REPORT <path>`, `DEMO_RESULT <tag> passed|<failures>`, last
-  /// `DEMO_DONE passed|failed`.
+  /// `DEMO_REPORT <path>`, `DEMO_SAVED <where>` (with [saveReports]),
+  /// `DEMO_RESULT <tag> passed|<failures>`, last `DEMO_DONE
+  /// passed|failed`. A report that could not be saved fails the run.
   Future<UnattendedOutcome> run(
     DemoServices services,
     DemoDevice device, {
@@ -141,6 +158,23 @@ final class UnattendedRun {
         'DEMO_REPORT ${await writeReportFile(folder, '${report.fileStem}.json', report.toJsonText())}',
       );
     }
+    bool saved = true;
+    if (saveReports) {
+      final DemoStorage? storage = services.storage.storage;
+      if (storage == null) {
+        saved = false;
+        out('DEMO_SAVED none: this platform has no storage here');
+      } else {
+        try {
+          for (final String where in await saveRunReports(storage, session)) {
+            out('DEMO_SAVED $where');
+          }
+        } on Object catch (e) {
+          saved = false;
+          out('DEMO_SAVED failed: $e');
+        }
+      }
+    }
     for (final DemoReport r in reports) {
       out('DEMO_RESULT ${r.tag} ${r.passed ? 'passed' : r.result.failures}');
     }
@@ -148,6 +182,7 @@ final class UnattendedRun {
       reports,
       report,
       markdown,
+      saved: saved,
     );
     out('DEMO_DONE ${outcome.passed ? 'passed' : 'failed'}');
     return outcome;
@@ -157,13 +192,21 @@ final class UnattendedRun {
 /// What an unattended run left: each check's report, the run's report and
 /// where its Markdown was written.
 final class UnattendedOutcome {
-  const UnattendedOutcome(this.reports, this.report, this.markdownPath);
+  const UnattendedOutcome(
+    this.reports,
+    this.report,
+    this.markdownPath, {
+    this.saved = true,
+  });
 
   final List<DemoReport> reports;
   final RunReport report;
   final String? markdownPath;
 
-  bool get passed => reports.every((DemoReport r) => r.passed);
+  /// False when the report was to be saved to the storage and was not.
+  final bool saved;
+
+  bool get passed => saved && reports.every((DemoReport r) => r.passed);
 
   /// 0 when every check passed, 1 otherwise.
   int get exitCode => passed ? 0 : 1;

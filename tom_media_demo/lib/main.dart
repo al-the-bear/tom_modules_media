@@ -14,6 +14,7 @@ import 'checks/catalogue.dart';
 import 'checks/quit.dart';
 import 'checks/unattended.dart';
 import 'device.dart';
+import 'platform/platform.dart' show pageArguments;
 import 'sections.dart';
 import 'services.dart';
 import 'session.dart';
@@ -32,7 +33,8 @@ Future<void> main(List<String> args) async {
   }
   final UnattendedRun? unattended;
   try {
-    unattended = UnattendedRun.parse(args);
+    // A browser's page address carries the switches (`?run-checks=...`).
+    unattended = UnattendedRun.parse([...args, ...pageArguments]);
   } on FormatException catch (e) {
     // ignore: avoid_print
     print('DEMO_USAGE ${e.message}');
@@ -41,7 +43,10 @@ Future<void> main(List<String> args) async {
   if (unattended != null) {
     runApp(const _UnattendedApp());
     final UnattendedOutcome outcome = await unattended.run(
-      DemoServices(DemoConfig.fromEnvironment()),
+      DemoServices(
+        DemoConfig.fromEnvironment(),
+        storage: await StorageHub.open(device),
+      ),
       device,
       // ignore: avoid_print
       out: print,

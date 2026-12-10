@@ -18,6 +18,9 @@ Future<MediaModelStore> demoModelStore({Uri? mirror}) async =>
 /// catalogue's own URLs.
 Uri? get defaultModelMirror => null;
 
+/// A native application takes its switches from its arguments alone.
+List<String> get pageArguments => const [];
+
 /// Audio recordings go into `recordings/` of the support directory.
 Future<RecordHost> createRecordHost() async =>
     IoRecordHost(folder: '${await _support()}/recordings');

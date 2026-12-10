@@ -17,6 +17,13 @@ Future<MediaModelStore> demoModelStore({Uri? mirror}) async =>
 /// serves it beside the web build.
 Uri? get defaultModelMirror => Uri.base.resolve('/models/');
 
+/// The page address's query as switches: `?run-checks=a,b&save-reports`
+/// is `--run-checks=a,b --save-reports`.
+List<String> get pageArguments => [
+  for (final MapEntry<String, String> q in Uri.base.queryParameters.entries)
+    q.value.isEmpty ? '--${q.key}' : '--${q.key}=${q.value}',
+];
+
 /// Recordings are blobs; a WAV is held in memory.
 Future<RecordHost> createRecordHost() async => WebRecordHost();
 

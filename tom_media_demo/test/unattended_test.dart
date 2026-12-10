@@ -1,5 +1,37 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_media_demo/checks/unattended.dart';
+import 'package:tom_media_demo/services.dart';
+import 'package:tom_media_demo/storage/storage_hub.dart';
+import 'package:tom_media_demo_kit/tom_media_demo_kit.dart';
+import 'package:tom_media_model/tom_media_model.dart';
+
+/// Keeps what is saved, by name.
+final class _Kept implements DemoStorage {
+  final Map<String, String> saved = {};
+
+  @override
+  String get description => 'the server: ';
+
+  @override
+  Future<List<String>> listMedia() async => const [];
+
+  @override
+  Future<MediaSource> open(String path) => throw UnimplementedError();
+
+  @override
+  Future<String> save(String name, Uint8List bytes) async {
+    saved[name] = utf8.decode(bytes);
+    return '$description$name';
+  }
+
+  @override
+  Future<String> saveSource(String name, MediaSource source) =>
+      throw UnimplementedError();
+}
 
 void main() {
   test('a start without --run-checks is a normal start, whatever the system '
@@ -70,5 +102,64 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('--save-reports is chosen, also from a page address', () {
+    expect(
+      UnattendedRun.parse(const [
+        '--run-checks',
+        '--save-reports',
+      ])!.saveReports,
+      isTrue,
+    );
+    expect(UnattendedRun.parse(const ['--run-checks'])!.saveReports, isFalse);
+  });
+
+  group('a run with --save-reports', () {
+    late Directory dir;
+    setUp(() => dir = Directory.systemTemp.createTempSync('unattended'));
+    tearDown(() => dir.deleteSync(recursive: true));
+
+    // `apple` is not available under the test's platform, so no check runs
+    // and the report is the device page alone.
+    UnattendedRun run() => UnattendedRun.parse([
+      '--run-checks=apple',
+      '--save-reports',
+      '--report-dir=${dir.path}',
+    ])!;
+    final DemoDevice device = DemoDevice.here(appName: 'test');
+
+    test('saves the report to the storage and says where', () async {
+      final _Kept kept = _Kept();
+      final List<String> lines = [];
+      final UnattendedOutcome outcome = await run().run(
+        DemoServices(
+          const DemoConfig(),
+          storage: StorageHub(device: 'd', create: (_) => kept),
+        ),
+        device,
+        out: lines.add,
+      );
+      expect(kept.saved.keys, ['report.md', 'report.json']);
+      expect(kept.saved['report.md'], contains(device.toText()));
+      expect(lines, contains('DEMO_SAVED the server: report.md'));
+      expect(lines.last, 'DEMO_DONE passed');
+      expect(outcome.exitCode, 0);
+    });
+
+    test('fails the run when there is no storage to save to', () async {
+      final List<String> lines = [];
+      final UnattendedOutcome outcome = await run().run(
+        DemoServices(const DemoConfig(), storage: StorageHub(device: 'd')),
+        device,
+        out: lines.add,
+      );
+      expect(
+        lines,
+        contains('DEMO_SAVED none: this platform has no storage here'),
+      );
+      expect(lines.last, 'DEMO_DONE failed');
+      expect(outcome.exitCode, 1);
+    });
   });
 }

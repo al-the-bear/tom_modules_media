@@ -1,6 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -13,7 +11,7 @@ import 'package:tom_media_model_store/tom_media_model_store.dart'
 import '../checks/catalogue.dart';
 import '../checks/test_hour.dart';
 import '../platform/sherpa_transcribers.dart';
-import '../report/run_report.dart';
+import '../report/save_reports.dart';
 import '../services.dart';
 import '../session.dart';
 
@@ -52,17 +50,7 @@ class _ChecksPageState extends State<ChecksPage> {
     setState(() => _saved = 'Saving the reports…');
     String text;
     try {
-      Uint8List utf(String s) => Uint8List.fromList(utf8.encode(s));
-      final RunReport report = RunReport(widget.session);
-      final List<String> where = [
-        await storage.save('report.md', utf(report.toMarkdown())),
-        await storage.save('report.json', utf(report.toJsonText())),
-        for (final Map<String, Object?> c in widget.session.checks)
-          await storage.save(
-            'check_${c['tag'] ?? c['title']}.txt',
-            utf((c['text'] as String?) ?? const JsonEncoder().convert(c)),
-          ),
-      ];
+      final List<String> where = await saveRunReports(storage, widget.session);
       text = 'Saved ${where.length} files, the first ${where.first}';
     } on Object catch (e) {
       text = 'Could not save the reports: $e';
