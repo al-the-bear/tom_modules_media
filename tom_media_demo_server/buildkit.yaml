@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../../../../../../.tom/json-schema/buildkit/buildkit.schema.json
+# buildkit configuration of tom_media_demo_server
+
+project_id: MEDDMSRV
+
+tom_reflection_generator:
+  generate_for:
+    # The reflection root: the generator follows its import graph to
+    # the configuration class and the storage service, and through the
+    # tom_core_server barrel to the framework's own reflected types.
+    # Emits bin/tom_media_demo_server.reflection.dart.
+    - bin/tom_media_demo_server.dart
