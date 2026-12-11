@@ -133,10 +133,12 @@ reboot of bigbeast, start it again with `docker compose up -d` in
 
 ## Development
 
-- `./reflection_generation.sh` regenerates
+- `buildkit :reflectiongenerator` regenerates
   `bin/tom_media_demo_server.reflection.dart`, the reflection metadata of
-  the configuration class and the storage service. Run it after changing a
-  reflected type; `--check` verifies the file instead.
+  the configuration class and the storage service (configured in the
+  `tom_reflection_generator:` section of `buildkit.yaml`). Run it after
+  changing a reflected type; `buildkit :reflectiongenerator --check`
+  verifies the file instead and writes nothing.
 - `dart test`, or `testkit :test`, runs the tests:
   - `mirror_test.dart`: the mirror's verification by size and SHA-256, one
     fetch for concurrent requests, CORS, `models.json`;

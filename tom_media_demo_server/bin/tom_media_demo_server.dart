@@ -12,8 +12,8 @@
 /// server's own under `mediaDemo:`; the environment and `key=value`
 /// arguments override it.
 ///
-/// This file is the reflection root (`build.yaml`): regenerate
-/// `tom_media_demo_server.reflection.dart` with `./reflection_generation.sh`
+/// This file is the reflection root (`buildkit.yaml`): regenerate
+/// `tom_media_demo_server.reflection.dart` with `buildkit :reflectiongenerator`
 /// after changing a reflected type.
 library;
 
