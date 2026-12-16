@@ -413,10 +413,10 @@ packages:
     dependency: transitive
     description:
       name: postgres
-      sha256: cdc4cb9c3dccf830780ac5c46672a33d842ca11087ca73e28d2ed7cb6a35e177
+      sha256: "373876997402698c7c0e8f0a20faf0797eaf928fd8cb6f6f00387ad20b3b79d3"
       url: "https://pub.dev"
     source: hosted
-    version: "3.7.1"
+    version: "3.7.2"
   protobuf:
     dependency: transitive
     description:
@@ -589,10 +589,10 @@ packages:
     dependency: transitive
     description:
       name: tom_basics
-      sha256: "4b88293273173c3f245f69e83ff335f1256da85248c07daa8ff1f46c526fd499"
+      sha256: "9ecaad1232ead9a846b1aed1ba0006f960d3016bd18c5142e633c27c1e1dc8e9"
       url: "https://pub.dev"
     source: hosted
-    version: "3.5.0"
+    version: "3.6.0"
   tom_basics_console:
     dependency: transitive
     description:
@@ -605,34 +605,34 @@ packages:
     dependency: transitive
     description:
       name: tom_core_cloud_credentials
-      sha256: eda5536a7473044988e3cd666eed1fc25932c8b26439e7adcc5978817730b9da
+      sha256: cb5a94d20e587aced1170fe797ac5a6688cd46a9b1f465b0af93ddfc79477f21
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
+    version: "1.2.0"
   tom_core_kernel:
     dependency: "direct main"
     description:
       name: tom_core_kernel
-      sha256: "880c67a1f5a00d416d2d1be46f409e24dc53b39983b54d7ffdc1f035883ffa80"
+      sha256: fbe1ecd535be025cdde227b2e277d7187cbdacf0ed863721a787c669d2a082c2
       url: "https://pub.dev"
     source: hosted
-    version: "1.15.1"
+    version: "1.16.1"
   tom_core_kernel_base:
     dependency: transitive
     description:
       name: tom_core_kernel_base
-      sha256: "5f5d825ed486c6a0b38c51d44ac759d42cbb1fbd45d087535ffe705d53e5f811"
+      sha256: "20e1e55ce61f1cbffb59da3ba7d2bbf330928fd98bc8450f748ed25d2f9a0270"
       url: "https://pub.dev"
     source: hosted
-    version: "1.1.0"
+    version: "1.2.0"
   tom_core_message_bus:
     dependency: transitive
     description:
       name: tom_core_message_bus
-      sha256: "0b1076767cc697017c27b1652a4077903de7f9276d2009beec66f3f647d7f48e"
+      sha256: "88c4677707df565595054cada35e7703def49a2cab1f8832df8b116dd4963172"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.1"
+    version: "0.1.2"
   tom_core_secrets:
     dependency: transitive
     description:
@@ -645,10 +645,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_core_server
-      sha256: "466297cd42c23373735e0b64db6e9640402b4123089856109c24d2cbc8c2a042"
+      sha256: f385903763bb72b302e08297cd45364af0c91a8b7f787ee391d8113640552f36
       url: "https://pub.dev"
     source: hosted
-    version: "1.13.0"
+    version: "1.16.0"
   tom_core_storage:
     dependency: "direct main"
     description:
@@ -661,10 +661,10 @@ packages:
     dependency: transitive
     description:
       name: tom_crypto
-      sha256: "8a49fb0b6d3dd94c79aba043c9a186ae2bacbc9c9d4d51bcdc57fda509b40461"
+      sha256: d4ff82bc6e8ae24992b5554f3818d3b5138a4314bfb982185a3fbcfec42e24b2
       url: "https://pub.dev"
     source: hosted
-    version: "1.7.0"
+    version: "1.8.1"
   tom_file_system:
     dependency: transitive
     description:
