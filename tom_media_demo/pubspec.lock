@@ -25,6 +25,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.7.0"
+  asn1lib:
+    dependency: transitive
+    description:
+      name: asn1lib
+      sha256: ee77cac69a65f809e24c902f68c0e7c733312d301b367cc698cc3aed8b6c884a
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.6.9"
   async:
     dependency: transitive
     description:
@@ -145,6 +153,22 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.8"
+  cryptography:
+    dependency: transitive
+    description:
+      name: cryptography
+      sha256: "3eda3029d34ec9095a27a198ac9785630fe525c0eb6a49f3d575272f8e792ef0"
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.9.0"
+  dart_jsonwebtoken:
+    dependency: transitive
+    description:
+      name: dart_jsonwebtoken
+      sha256: ad84e60181696513d04d5f2078e0bbc20365b911f46f647797317414bdc88fbe
+      url: "https://pub.dev"
+    source: hosted
+    version: "3.4.1"
   dbus:
     dependency: transitive
     description:
@@ -840,10 +864,10 @@ packages:
     dependency: "direct main"
     description:
       name: tom_core_storage
-      sha256: "4e111c74aa9b5c58b9a1e1a04d5215cd469f24e09d6a6e664f698cb7ec83d920"
+      sha256: "41d8d66f364820ad1b69d9cfb4380b73728f88ea45d0a0c6789b2411dbaa6fa3"
       url: "https://pub.dev"
     source: hosted
-    version: "0.1.6"
+    version: "0.1.7"
   tom_credentials_ui:
     dependency: "direct main"
     description:
@@ -852,6 +876,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.1.0"
+  tom_crypto:
+    dependency: transitive
+    description:
+      name: tom_crypto
+      sha256: "287eb2cac81aa9f48b9e8ccf778cdefd451146ba00af716f2cdfb2b3cdf7dc46"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.12.0"
   tom_file_system:
     dependency: transitive
     description:
@@ -1003,6 +1035,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.4.0"
+  unorm_dart:
+    dependency: transitive
+    description:
+      name: unorm_dart
+      sha256: aed23e9145c2998dfeafc2a0aa6d8d4a44e97427a826db80b587a2d6688f69a8
+      url: "https://pub.dev"
+    source: hosted
+    version: "0.3.4"
   url_launcher_linux:
     dependency: transitive
     description:
