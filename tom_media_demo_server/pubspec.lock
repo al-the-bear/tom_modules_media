@@ -645,10 +645,10 @@ packages:
     dependency: transitive
     description:
       name: tom_core_secrets
-      sha256: fec2d4e839983ebd5b18843cb61c13ff11d54eec82e1a30912054ff8c9c3754c
+      sha256: "8595524a25c5d3053e3a53cad0a3f82b285a4a83773dcab875a3c72afcfb0389"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.0"
+    version: "1.1.0"
   tom_core_server:
     dependency: "direct main"
     description:
