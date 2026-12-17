@@ -173,10 +173,10 @@ packages:
     dependency: transitive
     description:
       name: dart_jsonwebtoken
-      sha256: ad84e60181696513d04d5f2078e0bbc20365b911f46f647797317414bdc88fbe
+      sha256: "10e8d97e1b15f386b41f42743d39eb4773bcf6a32086b9971a685932495af4c2"
       url: "https://pub.dev"
     source: hosted
-    version: "3.4.1"
+    version: "3.4.2"
   ffi:
     dependency: transitive
     description:
@@ -613,10 +613,10 @@ packages:
     dependency: transitive
     description:
       name: tom_core_cloud_credentials
-      sha256: "3b2c2335a46d019b1146db85544468fa4401229364546774088252bb87e86653"
+      sha256: aa59243532c274a88b5ac422d3c5f6b0eeab455f2b444ebb188e2a0d48a7ea7c
       url: "https://pub.dev"
     source: hosted
-    version: "1.3.0"
+    version: "1.4.0"
   tom_core_kernel:
     dependency: "direct main"
     description:
@@ -693,10 +693,10 @@ packages:
     dependency: "direct dev"
     description:
       name: tom_github_api
-      sha256: dcf902665fc91404ba9a0fa9a737c6d8eb9474265a53fe63f0f1149064f388ec
+      sha256: "95550eaf3475a46c7291b084f3d3467e94154e118fe91c2ff7b586bcef192d6b"
       url: "https://pub.dev"
     source: hosted
-    version: "1.6.1"
+    version: "1.7.0"
   tom_reflection:
     dependency: "direct main"
     description:
