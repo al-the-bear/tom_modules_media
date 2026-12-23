@@ -613,10 +613,10 @@ packages:
     dependency: transitive
     description:
       name: tom_core_cloud_credentials
-      sha256: aa59243532c274a88b5ac422d3c5f6b0eeab455f2b444ebb188e2a0d48a7ea7c
+      sha256: "17d30ca62143129bd88cefe80199788bb7724ac0c7ea79531085e8e383a8d230"
       url: "https://pub.dev"
     source: hosted
-    version: "1.4.0"
+    version: "1.5.0"
   tom_core_kernel:
     dependency: "direct main"
     description:
