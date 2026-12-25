@@ -32,7 +32,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_transcribe_apple: ^0.1.0
+  tom_media_transcribe_apple: ^0.2.0
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_transcribe_apple`).

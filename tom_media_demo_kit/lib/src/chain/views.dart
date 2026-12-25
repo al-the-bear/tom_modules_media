@@ -3,7 +3,7 @@
 /// screen can show a single step the same way.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_analysis/tom_media_analysis.dart';
 import 'package:tom_media_transcribe/tom_media_transcribe.dart'
     show TranscriberDescription;

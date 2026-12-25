@@ -1,7 +1,7 @@
 /// The camera's live picture, with a waiting state while it starts.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'recorder.dart';
 

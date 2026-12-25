@@ -32,7 +32,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_transcribe_sherpa: ^0.1.0
+  tom_media_transcribe_sherpa: ^0.2.0
   tom_media_model_store: ^0.1.0
 ```
 

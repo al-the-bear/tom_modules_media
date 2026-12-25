@@ -1,7 +1,7 @@
 /// The extraction check as a page a user starts and copies the report of.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_extract/tom_media_extract.dart';
 
 import '../check_lines.dart';

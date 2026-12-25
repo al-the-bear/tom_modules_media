@@ -13,7 +13,7 @@
 /// after the check (with 1 when it failed).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_demo_kit/chain.dart';
 
 import 'chain_platform.dart';

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0
+
+- Flutter 3.50 and Dart 3.14: the widgets are built on `package:material_ui` instead of the Material library inside the Flutter SDK; the floors are `sdk: ^3.14.0` and `flutter: ">=3.50.0"`.
+
 ## 0.3.0
 
 `MediaWaveformView` (with speech and speaker marks) and

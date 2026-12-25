@@ -1,7 +1,7 @@
 name: tom_media_transcribe_apple
 description: >-
   Transcripts with Apple's Speech framework on macOS and iOS, on the device only, for the Tom media packages: utterances with their words, times and confidence.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_modules_media
 issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
 topics:
@@ -15,8 +15,8 @@ platforms:
   macos:
 
 environment:
-  sdk: ^3.10.8
-  flutter: ">=3.38.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:

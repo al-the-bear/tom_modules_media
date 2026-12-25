@@ -1,7 +1,7 @@
 name: tom_media_analysis_sherpa
 description: >-
   Audio analysis on the device over sherpa-onnx for the Tom media packages: speech stretches (Silero VAD), who speaks when (pyannote, CAM++) and sound events (CED).
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_modules_media
 issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
 topics:
@@ -12,8 +12,8 @@ topics:
   - audio
 
 environment:
-  sdk: ^3.10.8
-  flutter: ">=3.38.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:

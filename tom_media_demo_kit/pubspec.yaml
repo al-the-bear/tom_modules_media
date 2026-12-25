@@ -7,12 +7,13 @@ publish_to: none
 version: 0.1.0
 
 environment:
-  sdk: ^3.10.8
-  flutter: ">=3.38.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   # The API packages only: a host (an example, the demo application) passes
   # in the implementations it has, so taking the kit adds no plugin and no
   # native library to it.

@@ -1,7 +1,7 @@
 /// The analysis check as a page: what it holds, a button, its report.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_extract/tom_media_extract.dart' show MediaExtractor;
 
 import '../check_lines.dart';

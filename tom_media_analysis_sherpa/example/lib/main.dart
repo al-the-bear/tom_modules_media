@@ -21,7 +21,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_analysis_dart/tom_media_analysis_dart.dart'
     show DartMusicAnalyzer;
 import 'package:tom_media_demo_kit/analysis.dart';

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.0
+
+- Flutter 3.50 and Dart 3.14: the widgets are built on `package:material_ui` instead of the Material library inside the Flutter SDK; the floors are `sdk: ^3.14.0` and `flutter: ">=3.50.0"`.
+
 ## 0.1.1
 
 The pubspec declares the six platforms the package runs on. pub.dev worked

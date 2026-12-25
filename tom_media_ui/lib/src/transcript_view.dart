@@ -1,7 +1,7 @@
 /// A transcript as a list of segments.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_model/tom_media_model.dart';
 
 /// A transcript, one row per segment: its time, its speaker where a speaker

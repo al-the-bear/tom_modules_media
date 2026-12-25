@@ -2,7 +2,7 @@
 /// and pictures shown.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_analysis/tom_media_analysis.dart';
 import 'package:tom_media_analysis_dart/tom_media_analysis_dart.dart'
     show DartSignalAnalyzer;
