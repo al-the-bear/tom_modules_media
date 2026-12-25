@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+- `lib/` formatted with the Dart 3.14 formatter (pub.dev's static-analysis points).
+
 ## 0.3.0
 
 - Flutter 3.50 and Dart 3.14: the floors are `sdk: ^3.14.0` and `flutter: ">=3.50.0"`.

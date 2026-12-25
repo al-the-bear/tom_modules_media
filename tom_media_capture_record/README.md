@@ -41,7 +41,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_capture_record: ^0.2.0
+  tom_media_capture_record: ^0.2.1
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_capture_record`).

@@ -7,11 +7,10 @@ import 'dart:typed_data';
 import 'engine.dart';
 
 /// Answers a recognizer's [samples] as a test wants it.
-typedef FakeRecognition =
-    SherpaRecognition Function(
-      SherpaRecognizerModel model,
-      Float32List samples,
-    );
+typedef FakeRecognition = SherpaRecognition Function(
+  SherpaRecognizerModel model,
+  Float32List samples,
+);
 
 /// Answers a tagger's window (16 kHz mono) as a test wants it.
 typedef FakeTagging = List<SherpaEvent> Function(Float32List samples);

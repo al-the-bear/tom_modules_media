@@ -7,5 +7,6 @@
 library;
 
 export 'package:tom_media_model/io.dart' show FileMediaByteReader;
+
 export 'src/io_host.dart';
 export 'tom_media_capture_record.dart';

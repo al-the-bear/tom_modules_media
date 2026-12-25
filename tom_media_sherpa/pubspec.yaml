@@ -1,7 +1,7 @@
 name: tom_media_sherpa
 description: >-
   sherpa-onnx for the Tom media packages: the engine run off the UI thread (an isolate, or a Web Worker in the browser), Silero VAD, and its models for the model store.
-version: 0.3.0
+version: 0.3.1
 repository: https://github.com/al-the-bear/tom_modules_media
 issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
 topics:
