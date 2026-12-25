@@ -1,7 +1,7 @@
 /// The record button and its states.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Where a recording stands, as the record button shows it.
 enum MediaRecordButtonState {

@@ -8,7 +8,7 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_capture_record/tom_media_capture_record.dart';
 import 'package:tom_media_demo_kit/record.dart';
 

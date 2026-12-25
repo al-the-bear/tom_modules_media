@@ -10,7 +10,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   const package = 'tom_media_ui';
-  const allowedDependencies = <String>{'flutter', 'tom_media_model'};
+  const allowedDependencies = <String>{
+    'flutter',
+    'material_ui',
+    'tom_media_model',
+  };
 
   /// Each entry point, with the platform libraries it may reach beyond the
   /// ones every platform has.

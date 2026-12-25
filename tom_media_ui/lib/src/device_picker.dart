@@ -1,7 +1,7 @@
 /// Choosing a microphone or a camera.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_model/tom_media_model.dart';
 
 /// A drop-down of [devices] with the system's default first: choosing it

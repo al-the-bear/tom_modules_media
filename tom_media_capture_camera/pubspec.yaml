@@ -1,7 +1,7 @@
 name: tom_media_capture_camera
 description: >-
   Video recording with sound for the Tom media packages over camera and camera_desktop: sizes in pixels, the camera preview, the recording as a file or a WebM blob.
-version: 0.1.1
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_modules_media
 issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
 topics:
@@ -18,14 +18,15 @@ platforms:
   web:
 
 environment:
-  sdk: ^3.10.8
-  flutter: ">=3.38.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   camera: ^0.12.2
   camera_desktop: ^2.0.0
   flutter:
     sdk: flutter
+  material_ui: ^1.14.0
   tom_media_capture:
     path: ../tom_media_capture
   tom_media_model:

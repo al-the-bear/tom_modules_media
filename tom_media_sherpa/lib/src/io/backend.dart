@@ -54,9 +54,8 @@ final class _Backend {
         );
         return null;
       case SherpaOp.setLanguage:
-        _recognizer(
-          handle,
-        ).setConfig(_config(args['model']! as Map, args['threads']! as int));
+        _recognizer(handle)
+            .setConfig(_config(args['model']! as Map, args['threads']! as int));
         return null;
       case SherpaOp.recognize:
         return _recognize(_recognizer(handle), args['samples']! as Float32List);
