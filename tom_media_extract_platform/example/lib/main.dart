@@ -13,7 +13,7 @@
 library;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_demo_kit/extract.dart';
 import 'package:tom_media_extract_platform/tom_media_extract_platform.dart';
 import 'package:tom_media_demo_kit/tom_media_demo_kit.dart'

@@ -10,7 +10,7 @@
 /// them Android's recognizer ([openAndroid]).
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_demo_kit/transcribe.dart';
 import 'package:tom_media_transcribe_android/tom_media_transcribe_android.dart';
 import 'package:tom_media_demo_kit/tom_media_demo_kit.dart' show demoCheckLines;

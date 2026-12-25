@@ -4,7 +4,7 @@ library;
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_ui/tom_media_ui.dart';
 
 void main() => runApp(const MediaUiExampleApp());

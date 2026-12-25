@@ -53,7 +53,7 @@ Add it from pub.dev:
 
 ```yaml
 dependencies:
-  tom_media_sherpa: ^0.2.0
+  tom_media_sherpa: ^0.3.1
 ```
 
 Inside the Tom workspace the packages are taken by path (`path: ../tom_media_sherpa`).

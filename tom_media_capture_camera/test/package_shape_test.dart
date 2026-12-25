@@ -14,6 +14,7 @@ void main() {
     'camera',
     'camera_desktop',
     'flutter',
+    'material_ui',
     'tom_media_capture',
     'tom_media_model',
     'web',

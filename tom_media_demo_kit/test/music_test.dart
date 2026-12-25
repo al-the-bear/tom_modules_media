@@ -1,7 +1,7 @@
 // Tempo and key: how they read, how the check holds a fixture to them, and
 // that the Analyse page and the whole chain's analysis show them.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tom_media_analysis/testing.dart';
 import 'package:tom_media_demo_kit/analysis.dart';

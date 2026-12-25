@@ -1,7 +1,7 @@
 /// A meter of the sound's level.
 library;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:tom_media_model/tom_media_model.dart';
 
 /// A bar that shows how loud the sound is: [level] on a scale of [range]

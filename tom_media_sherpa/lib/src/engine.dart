@@ -16,8 +16,10 @@ const PcmFormat sherpaFormat = PcmFormat.speech;
 
 /// Sends one request to a backend and answers its result; a backend that
 /// cannot answer throws [SherpaBackendError].
-typedef SherpaSend =
-    Future<Object?> Function(String op, Map<String, Object?> args);
+typedef SherpaSend = Future<Object?> Function(
+  String op,
+  Map<String, Object?> args,
+);
 
 /// What a backend reports when a call fails inside the engine.
 final class SherpaBackendError implements Exception {

@@ -1,7 +1,7 @@
 name: tom_media_transcribe_android
 description: >-
   Transcripts with Android's on-device SpeechRecognizer over a file (Android 13+) for the Tom media packages; refused when the language's pack is not installed.
-version: 0.1.0
+version: 0.2.0
 repository: https://github.com/al-the-bear/tom_modules_media
 issue_tracker: https://github.com/al-the-bear/tom_modules_media/issues
 topics:
@@ -13,8 +13,8 @@ platforms:
   android:
 
 environment:
-  sdk: ^3.10.8
-  flutter: ">=3.38.0"
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:

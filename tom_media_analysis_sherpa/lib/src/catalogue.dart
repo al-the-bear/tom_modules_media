@@ -39,8 +39,7 @@ abstract final class SherpaAnalysisModels {
           ModelFile(
             'model.int8.onnx',
             size: 1540506,
-            sha256:
-                'd582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d',
+            sha256: 'd582f4b4c6b48205de7e0643c57df0df5615a3c176189be3fc461e9d18827b5d',
             member: 'sherpa-onnx-pyannote-segmentation-3-0/model.int8.onnx',
           ),
         ],
@@ -86,16 +85,14 @@ abstract final class SherpaAnalysisModels {
           ModelFile(
             'model.int8.onnx',
             size: 10451715,
-            sha256:
-                'ff29f39f9fbe637f72535160e9d006d61d872fdab0fce838672265b9b38cf946',
+            sha256: 'ff29f39f9fbe637f72535160e9d006d61d872fdab0fce838672265b9b38cf946',
             member:
                 'sherpa-onnx-ced-mini-audio-tagging-2024-04-19/model.int8.onnx',
           ),
           ModelFile(
             'class_labels_indices.csv',
             size: 14675,
-            sha256:
-                'cdd1049833c4b86127c2773ac0d14a2754b6a6d0d1798002ed5c66e699708429',
+            sha256: 'cdd1049833c4b86127c2773ac0d14a2754b6a6d0d1798002ed5c66e699708429',
             member:
                 'sherpa-onnx-ced-mini-audio-tagging-2024-04-19/'
                 'class_labels_indices.csv',
