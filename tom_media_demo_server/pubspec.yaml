@@ -9,7 +9,7 @@ version: 0.1.0
 repository: https://github.com/al-the-bear/tom_modules_media
 
 environment:
-  sdk: ^3.10.8
+  sdk: ^3.14.0
 
 executables:
   tom_media_demo_server: tom_media_demo_server

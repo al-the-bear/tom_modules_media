@@ -8,7 +8,7 @@ version: 0.1.0
 repository: https://github.com/al-the-bear/tom_modules_media
 
 environment:
-  sdk: ^3.10.8
+  sdk: ^3.13.0
 
 dependencies:
   # The workspace rule for CLI tools: the CI run, the lock, the logs and the
