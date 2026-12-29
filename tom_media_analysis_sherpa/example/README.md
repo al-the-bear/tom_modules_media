@@ -62,7 +62,8 @@ sentences with their speakers):
   voices are theirs.
 - **Music and tones:** generated.
 - **Stereo:** `stereo_split` (speech left, music right) and `stereo_tone`,
-  written by `tool/make_stereo_fixtures.py`.
+  written by `buildkit -p MEDKIT :pipeline stereo-fixtures` (a D4rt step of
+  tom_media_demo_kit, `tool/steps/stereo_fixtures.dart`; needs ffmpeg).
 
 The mono fixtures were written by the media probe's fixture scripts,
 archived with the probe in `tom_archived` (`code/261207_tom-media-probe/`).

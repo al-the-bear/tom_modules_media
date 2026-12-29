@@ -6,14 +6,17 @@ made and published, strictly serially, with every step's full log kept. A
 person starts it from the repository; nothing schedules it.
 
 ```bash
-./ci.sh :all        # analyze, test and demo, in order, past any red
-./ci.sh :analyze    # one stage (several may be named)
-./ci.sh :release    # the demo's release builds this host makes
-./ci.sh :publish    # those builds uploaded to the GitHub release
-./ci.sh --help      # the stages
+buildkit -p MEDBUILD :tool ci -- :all        # analyze, test and demo, in order, past any red
+buildkit -p MEDBUILD :tool ci -- :analyze    # one stage (several may be named)
+buildkit -p MEDBUILD :tool ci -- :release    # the demo's release builds this host makes
+buildkit -p MEDBUILD :tool ci -- :publish    # those builds uploaded to the GitHub release
+buildkit -p MEDBUILD :tool ci -- --help      # the stages
 ```
 
-On Windows it runs from Git Bash.
+The tool is `bin/tom_media_build.dart`, the `ci` program of this package's
+`buildkit.yaml`: buildkit compiles it on first use and runs it in this folder,
+with the `dart` and `flutter` on the `PATH`; `buildkit ci` here runs `:all`.
+The same command works on macOS, Linux and Windows.
 
 | Stage | What it does |
 | --- | --- |

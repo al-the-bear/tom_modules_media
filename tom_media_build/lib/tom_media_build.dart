@@ -4,7 +4,8 @@
 ///
 /// The run itself — the flutter lock, the streamed, kept-in-full logs and
 /// the one summary line — is `package:tom_build_base/ci.dart`'s. Started by
-/// a person with `ci.sh`; nothing schedules it.
+/// a person with `buildkit -p MEDBUILD :tool ci -- :all` (the `ci` program
+/// of buildkit.yaml); nothing schedules it.
 library;
 
 import 'dart:io';
@@ -90,10 +91,14 @@ String demoReleaseTag(String version) => 'tom_media_demo-v$version';
 final class MediaCiWorkspace {
   MediaCiWorkspace(this.repoRoot);
 
-  /// The repository is the parent of this package (`tom_media_build`).
+  /// The repository is the parent of this package (`tom_media_build`): found
+  /// from the running script under `dart run`, else from the current
+  /// directory, the package's own when buildkit runs the compiled program
+  /// (`buildkit -p MEDBUILD :tool ci`), whose script lies in buildkit's tool
+  /// cache.
   factory MediaCiWorkspace.find() {
     final Uri script = Platform.script;
-    final String here = script.isScheme('file')
+    final String here = script.isScheme('file') && script.path.endsWith('.dart')
         ? File.fromUri(script).parent.parent.path
         : Directory.current.path;
     return MediaCiWorkspace(p.dirname(p.absolute(here)));
@@ -382,8 +387,9 @@ final ToolDefinition mediaCiTool = ciToolDefinition(
   description:
       'Manually driven CI for tom_modules_media: analyze and test every '
       'package and example, and build the demo application, strictly '
-      'serially, keeping every log. Started by a person (ci.sh); nothing '
-      'schedules it.',
+      'serially, keeping every log. Started by a person (buildkit -p '
+      'MEDBUILD :tool ci -- <stages>); nothing schedules it.',
+  examplePrefix: 'buildkit -p MEDBUILD :tool ci --',
   version: mediaCiVersion,
   stages: mediaCiStages,
   descriptions: mediaCiStageDescriptions,

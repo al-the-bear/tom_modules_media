@@ -8,3 +8,21 @@ doccheck:
   skip: >-
     The repository's manually driven CI (publish_to: none), tooling and not a
     library: its README is its guide; it has no changelog or API summary.
+
+# The CI, driven by hand: `buildkit -p MEDBUILD :tool ci -- <stages>` runs
+# bin/tom_media_build.dart compiled (`:all`, `:test`, `:release`,
+# `:publish`, `--help`); `buildkit ci` in this folder runs `:all` (analyze,
+# test, demo). Nothing schedules either (README.md).
+tools:
+  ci:
+    entry: bin/tom_media_build.dart
+    description: >-
+      Manually driven CI for tom_modules_media: analyze, test, build the
+      demo, make its release builds and publish them, strictly serially,
+      keeping every log in testlog/.
+pipelines:
+  ci:
+    description: Analyze, test and demo, in that order, past any red (`:all`).
+    core:
+      - commands:
+          - buildkit :tool ci -- :all

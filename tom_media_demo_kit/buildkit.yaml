@@ -9,3 +9,12 @@ doccheck:
     The screens, checks and fixtures the examples and the demo application
     share (publish_to: none), not a published library: its README is its
     guide; it has no changelog or API summary of its own.
+
+# The two stereo analysis fixtures (assets/analysis/stereo_tone,
+# stereo_split) and their loudness references, written with FFmpeg by a D4rt
+# step: `buildkit -p MEDKIT :pipeline stereo-fixtures`. Needs ffmpeg.
+pipelines:
+  stereo-fixtures:
+    core:
+      - commands:
+          - d4rt tool/steps/stereo_fixtures.dart

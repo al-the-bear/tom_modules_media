@@ -228,14 +228,14 @@ The manual CI (`tom_media_build`) builds what the host it runs on can build
 into `tom_media_build/release/<version>/` (gitignored), the version being
 the demo's pubspec version without its build number:
 
-| Host | `./ci.sh :release` makes |
+| Host | `buildkit -p MEDBUILD :tool ci -- :release` makes |
 | --- | --- |
 | a Mac | the macOS zip, signed with the team's Developer ID Application identity, notarised and stapled (`tool/macos_release.sh`; `MEDIA_TEAM_ID`, `MEDIA_MACOS_SIGNING_IDENTITY`, `MEDIA_NOTARY_PROFILE`, default the team's `tsm-notary` profile); the Android APK; the signed iOS build (checked, not kept) |
 | Windows (from Git Bash) | the Windows zip |
 | Linux | the Linux tarball |
 
 Copy the Windows and Linux files into the Mac's release folder, then
-`./ci.sh :publish` uploads every file there to the GitHub release
+`buildkit -p MEDBUILD :tool ci -- :publish` uploads every file there to the GitHub release
 `tom_media_demo-v<version>` of `al-the-bear/tom_modules_media` (made when
 missing, files of the same name replaced) with `gh`. Raise the demo's
 version for a new release. No binary is ever committed.

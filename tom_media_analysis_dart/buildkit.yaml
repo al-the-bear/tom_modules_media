@@ -3,3 +3,14 @@
 
 project_id: MEDANDRT
 natures: [tom-framework]
+
+# The package's own programs: `buildkit -p MEDANDRT :tool <name> [-- <args>]`
+# runs one compiled; `dart run tool/<file>` from this folder still works.
+tools:
+  measure-music:
+    entry: tool/measure_music.dart
+    description: >-
+      The music analyzer's tempo and key against real music named by a
+      manifest (default ~/Music/tom_tempo_key/manifest.tsv), where it lies;
+      prints the tallies per category (`--manifest`, `--out`, `--jobs`,
+      `--only`, `--preferred`). Needs ffmpeg.

@@ -1,7 +1,8 @@
-/// `tom_media_build` — started by `ci.sh`.
+/// `tom_media_build` — started by buildkit, as the `ci` program of
+/// buildkit.yaml.
 ///
 /// ```bash
-/// ./ci.sh :all
+/// buildkit -p MEDBUILD :tool ci -- :all
 /// ```
 library;
 

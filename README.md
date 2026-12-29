@@ -273,7 +273,7 @@ The repository's manual CI is [`tom_media_build`](tom_media_build/),
 started by a person, never scheduled:
 
 ```bash
-tom_media_build/ci.sh :all   # analyze and test every package and example, build the demo
+buildkit -p MEDBUILD :tool ci -- :all   # analyze and test every package and example, build the demo
 ```
 
 A package's `test/package_shape_test.dart` holds its place in the design:
