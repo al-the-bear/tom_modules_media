@@ -119,7 +119,7 @@ A model whose files are there.
 | `web.dart` | `OpfsModelStorage(root)` | Files under a folder of the origin-private file system; `locate` gives `opfs:<path>` (`opfsScheme`). |
 | `web.dart` | `FetchModelDownloader()` | The browser's `fetch`, aborted on cancellation. |
 | `testing.dart` | `MemoryModelStorage` | Files in the map `files`. |
-| `testing.dart` | `MemoryModelDownloader(files, {chunk})` | Serves a map of URLs in chunks; `requests` lists what was asked; `failing` makes the next requests fail as a dropped connection. |
+| `testing.dart` | `MemoryModelDownloader(files, {chunk})` | Serves a map of URLs in chunks; `requests` lists what was asked; `failing` makes the next requests fail as a dropped connection; `breakingOff` makes the next answers break off halfway through the file. |
 
 ## Functions
 
