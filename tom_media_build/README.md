@@ -23,7 +23,7 @@ The same command works on macOS, Linux and Windows.
 | `:analyze` | `pub get` and `analyze` in every `tom_media_*` package, every package's `example/`, the demo kit and the demo application |
 | `:test` | every package or example suite that has one, one log each |
 | `:demo` | `tom_media_demo` built for release for the host's desktop platform, and for the web |
-| `:release` | the demo's release builds this host makes, into `release/<version>/` (gitignored): on a Mac the macOS zip signed with the team's Developer ID, notarised and stapled (`tool/macos_release.sh`), the Android APK and the signed iOS build (checked, not kept); on Windows the Windows zip; on Linux the Linux tarball. Not part of `:all` |
+| `:release` | the demo's release builds this host makes, into `release/<version>/` (gitignored): on a Mac the macOS zip signed with the team's Developer ID, notarised and stapled (`buildkit -p MEDDEMO :package --only macos --sign`, the demo's `package: macos:`), the Android APK and the signed iOS build (checked, not kept); on Windows the Windows zip; on Linux the Linux tarball. Not part of `:all` |
 | `:publish` | every file in `release/<version>/` uploaded to the GitHub release `tom_media_demo-v<version>` of `al-the-bear/tom_modules_media` with `gh` (made when missing, files of the same name replaced). Not part of `:all` |
 
 The packages are found, not listed: every `tom_media_*` directory with a

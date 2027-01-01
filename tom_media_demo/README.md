@@ -230,7 +230,7 @@ the demo's pubspec version without its build number:
 
 | Host | `buildkit -p MEDBUILD :tool ci -- :release` makes |
 | --- | --- |
-| a Mac | the macOS zip, signed with the team's Developer ID Application identity, notarised and stapled (`tool/macos_release.sh`; `MEDIA_TEAM_ID`, `MEDIA_MACOS_SIGNING_IDENTITY`, `MEDIA_NOTARY_PROFILE`, default the team's `tsm-notary` profile); the Android APK; the signed iOS build (checked, not kept) |
+| a Mac | the macOS zip, signed with the team's Developer ID Application identity, notarised with the team's `tsm-notary` profile and stapled (`buildkit :package --only macos --sign` over this package's `package: macos:`; `MEDIA_TEAM_ID` passed as `--team`, default 76GL2352WM, or `MEDIA_MACOS_SIGNING_IDENTITY` as `--identity`); the Android APK; the signed iOS build (checked, not kept) |
 | Windows (from Git Bash) | the Windows zip |
 | Linux | the Linux tarball |
 

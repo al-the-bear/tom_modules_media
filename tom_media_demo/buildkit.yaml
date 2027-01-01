@@ -10,3 +10,14 @@ doccheck:
     library: it has no API, changelog or doc/ of its own; its README is the
     guide to running it and its check, and the repository README the guide
     to the modules.
+
+# The macOS release build signed, notarised and zipped (buildkit :package
+# --only macos --sign). The media CI's :release passes the team
+# (`--team`, MEDIA_TEAM_ID, default 76GL2352WM) or an identity
+# (`--identity`, MEDIA_MACOS_SIGNING_IDENTITY) and the zip under
+# tom_media_build/release/<version>/ (`--output`).
+package:
+  macos:
+    app: build/macos/Build/Products/Release/tom_media_demo.app
+    entitlements: macos/Runner/Release.entitlements
+    notarize-profile: tsm-notary

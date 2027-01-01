@@ -208,6 +208,19 @@ Future<void> _stage(MediaCiWorkspace ws, CiRun run, String stage) async {
   }
 }
 
+/// Who signs the macOS release: the identity `MEDIA_MACOS_SIGNING_IDENTITY`
+/// names, else the Developer ID Application identity of the team
+/// `MEDIA_TEAM_ID` (default the team's, 76GL2352WM) in the keychain.
+List<String> _macosSigner() {
+  final Map<String, String> env = Platform.environment;
+  final String? identity = env['MEDIA_MACOS_SIGNING_IDENTITY'];
+  if (identity != null && identity.isNotEmpty) {
+    return ['--identity', identity];
+  }
+  final String? team = env['MEDIA_TEAM_ID'];
+  return ['--team', team != null && team.isNotEmpty ? team : '76GL2352WM'];
+}
+
 Future<void> _release(MediaCiWorkspace ws, CiRun run, String stage) async {
   final CiPackage demo = ws.package('tom_media_demo');
   final String version = ws.demoVersion();
@@ -231,10 +244,18 @@ Future<void> _release(MediaCiWorkspace ws, CiRun run, String stage) async {
         'release.macos.log',
         [
           run.tool(demo, ['build', 'macos', '--release']),
-          CiCommand('bash', [
-            p.join(ws.repoRoot, 'tom_media_build', 'tool', 'macos_release.sh'),
-            built('build/macos/Build/Products/Release/tom_media_demo.app'),
-            built('macos/Runner/Release.entitlements'),
+          // Signed inside out with the team's Developer ID Application
+          // identity (ad hoc without one), notarised, stapled and zipped:
+          // the demo's `package: macos:` (its buildkit.yaml).
+          CiCommand('buildkit', [
+            '-p',
+            'MEDDEMO',
+            ':package',
+            '--only',
+            'macos',
+            '--sign',
+            ..._macosSigner(),
+            '--output',
             zip,
           ], workingDirectory: demo.directory),
         ],
