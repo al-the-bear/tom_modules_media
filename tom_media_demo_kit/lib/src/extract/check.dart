@@ -31,7 +31,8 @@ bool _mayRefuse(String file, MediaException error) {
       (defaultTargetPlatform == TargetPlatform.macOS ||
           defaultTargetPlatform == TargetPlatform.iOS);
   final String detail = '${error.detail}';
-  // Apple's AVFoundation opens no WebM and no Matroska (research § 12.1).
+  // Apple's AVFoundation opens no WebM and no Matroska
+  // (`media_measurements.md` §3).
   if (apple && (file.endsWith('.webm') || file.endsWith('.mkv'))) return true;
   // GStreamer without its libav and bad plug-ins names what is missing.
   if (detail.contains('missing a plug-in') || detail.contains('missing')) {

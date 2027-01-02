@@ -24,7 +24,7 @@ import 'platform.dart';
 
 /// The word error rate (%) each engine is held to on the sample, by
 /// [ChainEngine.id]: the bound of its measurements on the same passage
-/// (§ 13.2 of the audio/video research), the highest measured value plus 3
+/// (`media_measurements.md` §5), the highest measured value plus 3
 /// points. An engine not named here is reported without a bound.
 const Map<String, int> chainWerBounds = {
   'sherpa:whisper-base-int8': 17,
@@ -34,8 +34,8 @@ const Map<String, int> chainWerBounds = {
   'android': 21,
 };
 
-/// The sample's loudness by FFmpeg's `ebur128` filter (§ 14.2), and how far
-/// the analysis may be from it.
+/// The sample's loudness by FFmpeg's `ebur128` filter
+/// (`media_measurements.md` §7), and how far the analysis may be from it.
 const double chainReferenceIntegrated = -24.9;
 const double chainReferenceRange = 9.0;
 const double chainIntegratedBound = 0.5;

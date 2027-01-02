@@ -1,6 +1,6 @@
 /// The highest word error rate each engine is held to on each speech
 /// fixture, in percent: the highest value measured for it in the design's
-/// prototypes (§ 13.2 of the audio/video research) plus three points.
+/// prototypes (`media_measurements.md` §5) plus three points.
 ///
 /// Measured figures, not engine code: they are here so that every host
 /// holds an engine to the same bounds (an example and the demo application

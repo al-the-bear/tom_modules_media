@@ -1,6 +1,6 @@
 /// The analysis check: every fixture through every kind of analysis, read
 /// by the host's extractor, each result held to the bound the design
-/// measured (§ 14.2 of the audio/video research):
+/// measured (`media_measurements.md` §7):
 ///
 /// - loudness by `tom_media_analysis_dart` within 0.4 LU (integrated and
 ///   largest short-term) and 0.5 LU (range) of FFmpeg's references, the
@@ -24,6 +24,8 @@
 /// implementation the host opens to the same bounds.
 library;
 
+// Section references: media_measurements.md
+
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -40,10 +42,9 @@ import 'fixtures.dart';
 import 'models.dart';
 import 'music.dart';
 
-/// The bounds the check holds the analysis to (§ 14.2 of the audio/video
-/// research).
+/// The bounds the check holds the analysis to (`media_measurements.md` §7).
 abstract final class AnalysisBounds {
-  /// The lowest F1 of the speech stretches allowed per fixture: § 14.2's
+  /// The lowest F1 of the speech stretches allowed per fixture: §7's
   /// measurement less 0.03.
   static const Map<String, double> speechF1 = {
     'en_clean': 0.89,
@@ -55,7 +56,7 @@ abstract final class AnalysisBounds {
     'de_two': 0.94,
   };
 
-  /// The highest diarization error rate allowed per fixture: § 14.2's
+  /// The highest diarization error rate allowed per fixture: §7's
   /// measurement plus 3 points. The noisy fixtures are not separated (the
   /// design measured them without).
   static const Map<String, double> diarizationError = {
@@ -79,7 +80,7 @@ abstract final class AnalysisBounds {
   static const double tone = 0.1;
 
   /// The lowest share of joined transcript segments carrying the marked
-  /// speaker: § 14.2 measured 67 % (32 of 48).
+  /// speaker: §7 measured 67 % (32 of 48).
   static const double joined = 0.55;
 }
 

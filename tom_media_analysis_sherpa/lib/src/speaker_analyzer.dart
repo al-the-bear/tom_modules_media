@@ -19,8 +19,9 @@ import 'catalogue.dart';
 /// separates once it has ended. Speakers are named `S1`, `S2`, … in the
 /// order they first speak. Given the number of [separate]'s `speakers`,
 /// the clustering forms exactly that many; without it a cluster threshold
-/// (0.5) decides, which undercounts similar voices (§ 14.2 of the design:
-/// two or three found among five or six women reading in turn).
+/// (0.5) decides, which undercounts similar voices
+/// (`media_measurements.md` §7: two or three found among five or six women
+/// reading in turn).
 ///
 /// In the browser the same models run in `tom_media_sherpa`'s Web Worker,
 /// through sherpa-onnx's JavaScript wrapper.

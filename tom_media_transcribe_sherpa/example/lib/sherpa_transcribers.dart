@@ -1,6 +1,6 @@
 /// The sherpa models as the kit's transcribers: each fetched into the
 /// platform's store and opened over Silero VAD, held to the word error
-/// rates measured for it (§ 13.2 of the audio/video research, the highest
+/// rates measured for it (`media_measurements.md` §5, the highest
 /// measured value plus three points); and the check that runs them with
 /// the speaker separation.
 library;

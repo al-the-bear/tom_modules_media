@@ -165,8 +165,8 @@ The gaps:
   service, a description of the sound by an AI model (an application gives
   the transcript and the figures as text to its own model).
 
-The measurements behind this, and the full table, are in the Webwork
-quest's audio/video research, sections 12 to 15.
+The measurements the packages' checks and bounds rest on are in
+[doc/media_measurements.md](doc/media_measurements.md).
 
 ## Models
 

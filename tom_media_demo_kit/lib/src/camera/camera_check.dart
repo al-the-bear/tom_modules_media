@@ -96,7 +96,7 @@ Future<CameraCheck> runCameraCheck(
     final double seconds = recording.duration.inMilliseconds / 1000;
     final double target = length.inMilliseconds / 1000;
     // A camera keeps recording while it starts and stops: up to a second
-    // each on Android's CameraX (research § 11.2).
+    // each on Android's CameraX (`media_measurements.md` §2).
     if (seconds < target - 1 || seconds > target + 1.5) {
       failures.add('$seconds s recorded');
     }

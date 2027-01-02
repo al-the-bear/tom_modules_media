@@ -31,7 +31,7 @@ per result and `ANALYSIS_CHECK_FAILURES [...]` last. Its `--dart-define`s:
 
 Every fixture goes through every kind of analysis, read by the platform's
 own decoders (`tom_media_extract_platform`), each result held to the bound
-the design measured (§ 14.2 of the audio/video research):
+the design measured (§7 of [media_measurements.md](../../doc/media_measurements.md)):
 
 - **Loudness** by `tom_media_analysis_dart` within 0.4 LU (integrated and
   largest short-term) and 0.5 LU (range) of FFmpeg's references, the tones

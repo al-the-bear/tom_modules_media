@@ -129,7 +129,7 @@ application's licence page.
 The example application (`example/`) runs every kind of analysis over
 eleven fixtures of the media probe and two stereo ones, each read by the
 platform's own decoder (`tom_media_extract_platform`), and holds each
-result to the design's measurement (§ 14.2 of the audio/video research):
+result to the design's measurement (§7 of [media_measurements.md](../../doc/media_measurements.md)):
 
 | Analysis | Measure | Bound |
 | --- | --- | --- |

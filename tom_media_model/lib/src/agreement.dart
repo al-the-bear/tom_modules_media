@@ -3,7 +3,7 @@
 /// ones, speaker turns against marked speakers.
 ///
 /// For comparing engines and holding them to a bound; the measures of the
-/// design's measurements (§ 13.2 and § 14.2 of the audio/video research).
+/// design's measurements (`media_measurements.md` §5 and §7).
 library;
 
 import 'dart:math' as math;

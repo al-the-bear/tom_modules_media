@@ -91,7 +91,7 @@ fixture on any device.
 
 Measured by the example's check on the media probe's fixtures (FLEURS and
 LibriSpeech speech, generated music), each held to the design's
-measurement (§ 14.2 of the audio/video research):
+measurement (§7 of [media_measurements.md](../doc/media_measurements.md)):
 
 | Analysis | Measure | Bound |
 | --- | --- | --- |
